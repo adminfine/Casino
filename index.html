@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game Portal - Protected Admin & User Panel</title>
+  <title>Arcade Portal - Play Games</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
@@ -11,55 +11,101 @@
     /* Navigation Bar */
     nav { background: #1e293b; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
     nav h1 { font-size: 1.25rem; color: #38bdf8; }
-    .nav-buttons button { background: #334155; color: #fff; border: none; padding: 0.5rem 1rem; margin-left: 0.5rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
-    .nav-buttons button.active { background: #0284c7; }
-    .nav-buttons button:hover { opacity: 0.9; }
+    .user-info { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; color: #cbd5e1; }
 
     /* Containers */
     .container { max-width: 1100px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
     .hidden { display: none !important; }
 
-    /* Cards & Forms */
-    .card { background: #1e293b; padding: 1.5rem; border-radius: 8px; border: 1px solid #334155; margin-bottom: 1.5rem; }
-    .login-card { max-width: 400px; margin: 4rem auto; text-align: center; }
+    /* Auth Card */
+    .card { background: #1e293b; padding: 1.75rem; border-radius: 10px; border: 1px solid #334155; margin-bottom: 1.5rem; }
+    .auth-card { max-width: 420px; margin: 3rem auto; }
+    .auth-tabs { display: flex; border-bottom: 1px solid #334155; margin-bottom: 1.5rem; }
+    .auth-tab { flex: 1; padding: 0.75rem; background: none; border: none; color: #94a3b8; font-weight: bold; cursor: pointer; font-size: 1rem; border-bottom: 2px solid transparent; }
+    .auth-tab.active { color: #38bdf8; border-bottom-color: #38bdf8; }
+
     .form-group { margin-bottom: 1rem; text-align: left; }
-    label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #cbd5e1; }
-    input[type="text"], input[type="password"], textarea { width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f8fafc; font-family: monospace; }
-    textarea { height: 220px; resize: vertical; }
+    label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: #cbd5e1; font-size: 0.9rem; }
+    input[type="text"], input[type="password"] { width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f8fafc; font-family: inherit; }
     
     /* Buttons */
-    .btn-primary { background: #10b981; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; }
-    .btn-primary:hover { background: #059669; }
-    .btn-danger { background: #ef4444; color: #fff; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; }
-    .btn-secondary { background: #475569; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: #0284c7; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; width: 100%; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-success { background: #10b981; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; width: 100%; }
+    .btn-success:hover { background: #059669; }
+    .btn-secondary { background: #334155; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn-secondary:hover { background: #475569; }
 
     /* User Panel Grid */
-    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; }
+    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
     .game-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; }
     .game-card h3 { margin-bottom: 0.5rem; color: #f8fafc; }
-    .game-card p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; }
-    .btn-play { background: #0284c7; color: #fff; border: none; padding: 0.6rem; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; }
+    .game-card p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.25rem; }
+    .btn-play { background: #10b981; color: #fff; border: none; padding: 0.65rem; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; }
+    .btn-play:hover { background: #059669; }
 
     /* Game Player View */
     .player-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
     iframe { width: 100%; height: 600px; border: 2px solid #334155; border-radius: 8px; background: #fff; }
-    .error-msg { color: #f87171; font-size: 0.9rem; margin-top: 0.5rem; }
+    .msg-error { color: #f87171; font-size: 0.85rem; margin-top: 0.5rem; }
   </style>
 </head>
 <body>
 
   <nav>
     <h1>🎮 Arcade Portal</h1>
-    <div class="nav-buttons">
-      <button id="btn-user-tab" class="active" onclick="switchPanel('user')">User Panel</button>
-      <button id="btn-admin-tab" onclick="switchPanel('admin')">🔒 Admin Panel</button>
+    <div id="nav-user-controls" class="user-info hidden">
+      <span>Welcome, <strong id="display-username" style="color:#38bdf8;">Player</strong></span>
+      <button class="btn-secondary" onclick="logoutUser()">Logout</button>
     </div>
   </nav>
 
-  <!-- USER PANEL -->
-  <div id="user-panel" class="container">
+  <!-- USER LOGIN & REGISTER SCREEN -->
+  <div id="user-auth-screen" class="container">
+    <div class="card auth-card">
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">User Login</button>
+        <button id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="form-login">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="Enter your username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Enter your password" onkeydown="if(event.key==='Enter') loginUser()">
+        </div>
+        <p id="login-msg" class="msg-error hidden"></p>
+        <button class="btn-primary" style="margin-top: 0.5rem;" onclick="loginUser()">Login to Play</button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="form-register" class="hidden">
+        <div class="form-group">
+          <label>Choose Username</label>
+          <input type="text" id="reg-username" placeholder="Create a username">
+        </div>
+        <div class="form-group">
+          <label>Create Password</label>
+          <input type="password" id="reg-password" placeholder="Create a password">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="reg-confirm" placeholder="Repeat password" onkeydown="if(event.key==='Enter') registerUser()">
+        </div>
+        <p id="reg-msg" class="msg-error hidden"></p>
+        <button class="btn-success" style="margin-top: 0.5rem;" onclick="registerUser()">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER PANEL (GAMES LIBRARY & PLAYER) -->
+  <div id="user-panel" class="container hidden">
     <div id="library-view">
-      <h2 style="margin-bottom: 1rem;">Available Games</h2>
+      <h2 style="margin-bottom: 1rem;">Game Library</h2>
       <div id="games-container" class="game-grid"></div>
     </div>
 
@@ -72,105 +118,18 @@
     </div>
   </div>
 
-  <!-- ADMIN LOGIN SCREEN -->
-  <div id="admin-login-panel" class="container hidden">
-    <div class="card login-card">
-      <h2 style="margin-bottom: 0.5rem;">🔒 Admin Access</h2>
-      <p style="color: #94a3b8; margin-bottom: 1.5rem; font-size: 0.9rem;">Enter password to manage games</p>
-      <div class="form-group">
-        <input type="password" id="admin-password-input" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter') checkLogin()">
-        <p id="login-error" class="error-msg hidden">Incorrect password. Try again.</p>
-      </div>
-      <button class="btn-primary" style="width: 100%;" onclick="checkLogin()">Unlock Admin Panel</button>
-    </div>
-  </div>
-
-  <!-- ADMIN PANEL (PROTECTED) -->
-  <div id="admin-panel" class="container hidden">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-      <h2>Admin Dashboard</h2>
-      <button class="btn-secondary" onclick="logoutAdmin()">Lock & Logout</button>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-bottom: 1rem;">Add New HTML Game</h3>
-      <div class="form-group">
-        <label for="game-title">Game Title</label>
-        <input type="text" id="game-title" placeholder="e.g., Flappy Bird Clone">
-      </div>
-      <div class="form-group">
-        <label for="game-desc">Short Description</label>
-        <input type="text" id="game-desc" placeholder="e.g., Use Spacebar to jump">
-      </div>
-      <div class="form-group">
-        <label for="game-html">Paste Full GitHub HTML Code Here</label>
-        <textarea id="game-html" placeholder="<!DOCTYPE html><html>...</html>"></textarea>
-      </div>
-      <button class="btn-primary" onclick="addGame()">Save & Publish to User Panel</button>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-bottom: 1rem;">Manage Published Games</h3>
-      <div id="admin-games-list"></div>
-    </div>
-  </div>
-
   <script>
-    // ADMIN PASSWORD SET TO 'admin'
-    const ADMIN_PASSWORD = 'admin';
-
     const defaultGames = [
       {
         id: 'sample-1',
         title: 'Click Counter Demo',
-        desc: 'Sample built-in HTML game. Add your own in Admin Panel!',
+        desc: 'Built-in sample game.',
         html: `<!DOCTYPE html><html><body style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#111;color:#0f0;font-family:sans-serif;"><h1>Score: <span id="s">0</span></h1><button onclick="document.getElementById('s').innerText++" style="padding:15px 30px;font-size:20px;cursor:pointer;">CLICK ME!</button></body></html>`
       }
     ];
 
-    function isAuthenticated() {
-      return sessionStorage.getItem('admin_unlocked') === 'true';
-    }
-
-    function checkLogin() {
-      const input = document.getElementById('admin-password-input');
-      const error = document.getElementById('login-error');
-
-      if (input.value === ADMIN_PASSWORD) {
-        sessionStorage.setItem('admin_unlocked', 'true');
-        input.value = '';
-        error.classList.add('hidden');
-        switchPanel('admin');
-      } else {
-        error.classList.remove('hidden');
-      }
-    }
-
-    function logoutAdmin() {
-      sessionStorage.removeItem('admin_unlocked');
-      switchPanel('user');
-    }
-
-    function switchPanel(panel) {
-      closeGame();
-      
-      document.getElementById('user-panel').classList.add('hidden');
-      document.getElementById('admin-login-panel').classList.add('hidden');
-      document.getElementById('admin-panel').classList.add('hidden');
-
-      document.getElementById('btn-user-tab').classList.toggle('active', panel === 'user');
-      document.getElementById('btn-admin-tab').classList.toggle('active', panel === 'admin');
-
-      if (panel === 'user') {
-        document.getElementById('user-panel').classList.remove('hidden');
-      } else if (panel === 'admin') {
-        if (isAuthenticated()) {
-          document.getElementById('admin-panel').classList.remove('hidden');
-        } else {
-          document.getElementById('admin-login-panel').classList.remove('hidden');
-          document.getElementById('admin-password-input').focus();
-        }
-      }
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('portal_users') || '[]');
     }
 
     function getGames() {
@@ -182,45 +141,89 @@
       return JSON.parse(stored);
     }
 
-    function saveGames(games) {
-      localStorage.setItem('portal_games', JSON.stringify(games));
-      renderUserGames();
-      renderAdminGames();
+    function switchAuthTab(tab) {
+      document.getElementById('login-msg').classList.add('hidden');
+      document.getElementById('reg-msg').classList.add('hidden');
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+      document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
     }
 
-    function addGame() {
-      if (!isAuthenticated()) return;
+    function registerUser() {
+      const username = document.getElementById('reg-username').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm').value;
+      const msg = document.getElementById('reg-msg');
 
-      const title = document.getElementById('game-title').value.trim();
-      const desc = document.getElementById('game-desc').value.trim();
-      const html = document.getElementById('game-html').value.trim();
-
-      if (!title || !html) {
-        alert('Please enter both a Game Title and the HTML code.');
+      if (!username || !password) {
+        msg.innerText = 'Please fill in all fields.';
+        msg.classList.remove('hidden');
+        return;
+      }
+      if (password !== confirm) {
+        msg.innerText = 'Passwords do not match.';
+        msg.classList.remove('hidden');
         return;
       }
 
-      const games = getGames();
-      games.push({
-        id: 'game-' + Date.now(),
-        title: title,
-        desc: desc || 'HTML5 Web Game',
-        html: html
-      });
+      const users = getUsers();
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        msg.innerText = 'Username already taken.';
+        msg.classList.remove('hidden');
+        return;
+      }
 
-      saveGames(games);
+      users.push({ username, password, joined: new Date().toLocaleDateString() });
+      localStorage.setItem('portal_users', JSON.stringify(users));
 
-      document.getElementById('game-title').value = '';
-      document.getElementById('game-desc').value = '';
-      document.getElementById('game-html').value = '';
-      
-      switchPanel('user');
+      sessionStorage.setItem('logged_in_user', username);
+      document.getElementById('reg-username').value = '';
+      document.getElementById('reg-password').value = '';
+      document.getElementById('reg-confirm').value = '';
+      updateView();
     }
 
-    function deleteGame(id) {
-      if (!isAuthenticated()) return;
-      const games = getGames().filter(g => g.id !== id);
-      saveGames(games);
+    function loginUser() {
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const msg = document.getElementById('login-msg');
+
+      const users = getUsers();
+      const validUser = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+
+      if (!validUser) {
+        msg.innerText = 'Invalid username or password. Please register if you are new.';
+        msg.classList.remove('hidden');
+        return;
+      }
+
+      sessionStorage.setItem('logged_in_user', validUser.username);
+      document.getElementById('login-username').value = '';
+      document.getElementById('login-password').value = '';
+      msg.classList.add('hidden');
+      updateView();
+    }
+
+    function logoutUser() {
+      closeGame();
+      sessionStorage.removeItem('logged_in_user');
+      updateView();
+    }
+
+    function updateView() {
+      const currentUser = sessionStorage.getItem('logged_in_user');
+      if (currentUser) {
+        document.getElementById('user-auth-screen').classList.add('hidden');
+        document.getElementById('user-panel').classList.remove('hidden');
+        document.getElementById('nav-user-controls').classList.remove('hidden');
+        document.getElementById('display-username').innerText = currentUser;
+        renderUserGames();
+      } else {
+        document.getElementById('user-auth-screen').classList.remove('hidden');
+        document.getElementById('user-panel').classList.add('hidden');
+        document.getElementById('nav-user-controls').classList.add('hidden');
+      }
     }
 
     function renderUserGames() {
@@ -228,7 +231,7 @@
       const games = getGames();
       
       if (games.length === 0) {
-        container.innerHTML = '<p style="color:#94a3b8;">No games published yet.</p>';
+        container.innerHTML = '<p style="color:#94a3b8;">No games available right now.</p>';
         return;
       }
 
@@ -243,28 +246,15 @@
       `).join('');
     }
 
-    function renderAdminGames() {
-      const list = document.getElementById('admin-games-list');
-      const games = getGames();
-
-      list.innerHTML = games.map(game => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 0; border-bottom:1px solid #334155;">
-          <span><strong>${escapeHtml(game.title)}</strong></span>
-          <button class="btn-danger" onclick="deleteGame('${game.id}')">Delete</button>
-        </div>
-      `).join('');
-    }
-
     function playGame(id) {
+      if (!sessionStorage.getItem('logged_in_user')) return;
       const game = getGames().find(g => g.id === id);
       if (!game) return;
 
       document.getElementById('library-view').classList.add('hidden');
       document.getElementById('player-view').classList.remove('hidden');
       document.getElementById('playing-title').innerText = game.title;
-
-      const frame = document.getElementById('game-frame');
-      frame.srcdoc = game.html;
+      document.getElementById('game-frame').srcdoc = game.html;
     }
 
     function closeGame() {
@@ -277,9 +267,12 @@
       return str.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
     }
 
-    // Initialize
-    renderUserGames();
-    renderAdminGames();
+    // Auto-refresh game list if admin adds a game in another tab
+    window.addEventListener('storage', () => {
+      if (sessionStorage.getItem('logged_in_user')) renderUserGames();
+    });
+
+    updateView();
   </script>
 </body>
 </html>
