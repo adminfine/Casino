@@ -2,395 +2,601 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Live Gaming Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BetX — Crypto & INR Casino</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg: #f6f7fb;
-      --white: #ffffff;
-      --gold: #eab308;
-      --gold-dark: #ca8a04;
-      --gold-grad: linear-gradient(180deg, #fde047 0%, #eab308 100%);
-      --navy-grad: linear-gradient(135deg, #0b1636 0%, #162b66 60%, #1e3a8a 100%);
-      --text-main: #1f2937;
-      --text-muted: #6b7280;
-      --border: #e5e7eb;
+      --bg-base: #0b161e;
+      --bg-main: #0f212e;
+      --bg-panel: #1a2c38;
+      --bg-card: #213743;
+      --bg-hover: #294352;
+      --border: #2f4553;
+      --neon: #00e701;
+      --neon-hover: #1fff20;
+      --danger: #ed4163;
+      --gold: #f59e0b;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --text-main: #ffffff;
+      --text-muted: #b1bad3;
     }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: #e5e7eb; color: var(--text-main); display: flex; justify-content: center; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
 
-    /* Mobile App Frame */
-    .app-shell {
-      width: 100%;
-      max-width: 460px;
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
       min-height: 100vh;
-      background: var(--bg);
-      padding-bottom: 84px;
-      position: relative;
-      box-shadow: 0 0 25px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
     }
 
-    /* 1. Top Header */
-    .header {
+    /* Header */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--white);
-      height: 54px;
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #f1f5f9;
-    }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-icon {
-      width: 30px; height: 30px; border-radius: 50%;
-      background: #1e293b; color: #facc15;
-      display: grid; place-items: center; font-weight: 900; font-size: 14px;
-    }
-    .brand-name {
-      font-weight: 900; font-size: 20px; letter-spacing: 0.5px; font-style: italic;
-      background: linear-gradient(180deg, #facc15, #d97706);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .wallet-pill {
-      background: #fef9c3; border: 1px solid #fde047; color: #854d0e;
-      padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 800;
-    }
-    .icon-btn {
-      width: 32px; height: 32px; border-radius: 8px; background: #fef9c3;
-      color: #ca8a04; display: grid; place-items: center; font-size: 16px; border: none; cursor: pointer;
     }
 
-    .content { padding: 12px 12px 24px; }
-
-    /* 2. Hero Promo Banner */
-    .hero-banner {
-      background: var(--navy-grad);
-      border-radius: 14px;
-      padding: 16px;
-      color: #fff;
-      position: relative;
-      overflow: hidden;
-      min-height: 148px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
-    }
-    .hero-banner::after {
-      content: "";
-      position: absolute; right: -20px; bottom: -25px;
-      width: 140px; height: 140px; border-radius: 50%;
-      background: radial-gradient(circle, rgba(250,204,21,0.35) 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .hero-tag { font-size: 11px; color: #fde047; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; }
-    .hero-title {
-      font-size: 22px; font-weight: 900; line-height: 1.15; margin: 4px 0;
-      text-transform: uppercase; font-style: italic;
-      background: linear-gradient(180deg, #fff 20%, #fde047 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      max-width: 72%;
-    }
-    .hero-sub {
-      background: rgba(255,255,255,0.14); backdrop-filter: blur(4px);
-      border: 1px solid rgba(253,224,71,0.35);
-      border-radius: 999px; padding: 4px 10px;
-      font-size: 11px; color: #fef08a; width: fit-content; max-width: 75%;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .hero-multiplier {
-      position: absolute; right: 14px; bottom: 14px;
-      background: radial-gradient(circle at 30% 30%, #fde047, #d97706);
-      color: #451a03; font-weight: 900; font-size: 16px;
-      padding: 12px 10px; border-radius: 50%;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-      border: 2px solid #fef9c3;
-    }
-
-    /* 3. Announcement Ticker Bar */
-    .notice-bar {
-      background: var(--white);
-      border-radius: 999px;
-      padding: 6px 8px 6px 12px;
-      margin-top: 12px;
+    .brand {
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .speaker-icon { color: #eab308; font-size: 16px; flex-shrink: 0; }
-    .notice-text {
-      flex: 1; font-size: 12px; color: #374151; line-height: 1.35;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .detail-btn {
-      background: var(--gold-grad); color: #fff; font-weight: 700; font-size: 12px;
-      border: none; border-radius: 999px; padding: 6px 14px; cursor: pointer; flex-shrink: 0;
-      text-shadow: 0 1px 1px rgba(0,0,0,0.15);
-    }
-
-    /* 4. Category Tabs */
-    .cat-bar {
-      background: var(--white);
-      border-radius: 14px;
-      padding: 6px;
-      margin-top: 12px;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 4px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .cat-tab {
-      border: none; background: transparent; border-radius: 10px;
-      padding: 8px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-      cursor: pointer; color: #4b5563; font-size: 11px; font-weight: 600;
-    }
-    .cat-tab .cat-ico { font-size: 18px; color: #2563eb; }
-    .cat-tab.active {
-      background: var(--gold-grad);
-      color: #1f2937;
-      box-shadow: 0 3px 8px rgba(234, 179, 8, 0.35);
-    }
-    .cat-tab.active .cat-ico { color: #1e3a8a; }
-
-    /* 5. Section Header */
-    .section-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin: 16px 0 10px;
-    }
-    .section-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: #111827; }
-    .count-pill {
-      background: var(--white); border: 1px solid var(--border);
-      padding: 2px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #374151;
-    }
-
-    /* 6. 3-Column Game Cards Grid */
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    .game-card {
-      background: var(--white);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      display: flex;
-      flex-direction: column;
       cursor: pointer;
-      transition: transform 0.12s ease;
     }
-    .game-card:active { transform: scale(0.97); }
-    .game-cover {
-      height: 116px;
-      padding: 8px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: #fff;
-    }
-    .bg-style-0 { background: linear-gradient(160deg, #1f2937 0%, #111827 100%); }
-    .bg-style-1 { background: linear-gradient(160deg, #2563eb 0%, #1d4ed8 100%); }
-    .bg-style-2 { background: linear-gradient(160deg, #0284c7 0%, #0369a1 100%); }
-    .bg-style-3 { background: linear-gradient(160deg, #7c3aed 0%, #4c1d95 100%); }
-    .bg-style-4 { background: linear-gradient(160deg, #dc2626 0%, #7f1d1d 100%); }
-    .bg-style-5 { background: linear-gradient(160deg, #059669 0%, #064e3b 100%); }
 
-    .game-badge {
-      align-self: flex-start;
-      background: #ef4444; color: #fff;
-      font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
-      text-transform: uppercase;
-    }
-    .game-emoji { font-size: 36px; text-align: center; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35)); }
-    .game-name {
-      font-size: 12px; font-weight: 900; text-align: center;
-      text-transform: uppercase; letter-spacing: 0.4px;
-      color: #fde047; text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .rtp-row {
-      background: #f9fafb;
-      padding: 5px 8px;
+    .brand span { color: var(--neon); }
+
+    .wallet-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 10px;
-      font-weight: 700;
-      color: #6b7280;
-      border-top: 1px solid #f3f4f6;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
     }
-    .rtp-val { color: #111827; font-weight: 800; }
 
-    /* Floating Add-to-Desktop Pill */
-    .floating-pill {
-      position: fixed;
-      bottom: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--gold-grad);
-      color: #fff;
+    .wallet-bal {
+      padding: 8px 14px;
       font-weight: 800;
-      font-size: 13px;
-      padding: 9px 20px;
-      border-radius: 999px;
-      box-shadow: 0 6px 16px rgba(202, 138, 4, 0.4);
-      border: 1.5px solid #fef9c3;
-      z-index: 35;
+      font-size: 0.92rem;
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .wallet-bal .sym { color: var(--neon); }
+
+    .wallet-btn {
+      background: var(--neon);
+      color: #041606;
+      border: none;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
-    /* 7. Bottom Navigation Bar */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 460px;
-      height: 64px;
-      background: var(--white);
-      border-top: 1px solid #e5e7eb;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      z-index: 40;
-    }
-    .nav-item {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; font-size: 11px; font-weight: 600; color: #6b7280;
-      background: none; border: none; cursor: pointer; position: relative;
-    }
-    .nav-item.active { color: #eab308; font-weight: 700; }
-    .nav-ico { font-size: 20px; }
-    .wheel-btn-wrap { display: flex; flex-direction: column; align-items: center; margin-top: -22px; }
-    .wheel-circle {
-      width: 52px; height: 52px; border-radius: 50%;
-      background: conic-gradient(#ef4444 0deg 60deg, #facc15 60deg 120deg, #22c55e 120deg 180deg, #3b82f6 180deg 240deg, #a855f7 240deg 300deg, #f97316 300deg 360deg);
-      border: 3px solid #fde047;
-      display: grid; place-items: center;
-      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.45);
-    }
-    .wheel-go {
-      background: #ef4444; color: #fff; font-size: 10px; font-weight: 900;
-      width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-      border: 2px solid #fff;
-    }
-    .wheel-label { font-size: 11px; font-weight: 800; color: #ca8a04; margin-top: 2px; }
+    .wallet-btn:hover { background: var(--neon-hover); }
 
-    /* Maintenance & Modal */
-    #maintenanceScreen {
-      display: none; margin: 24px 16px; padding: 36px 20px;
-      background: var(--white); border-radius: 16px; text-align: center;
-      border: 2px solid #ef4444;
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { background: var(--bg-hover); }
+
+    /* Layout */
+    .layout {
+      display: flex;
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .main-area {
+      flex: 1;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #162b38 0%, #0d1d27 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      max-width: 480px;
+    }
+
+    /* Category Pills */
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
+      background: var(--bg-card);
+      border-color: var(--neon);
+      color: var(--neon);
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .game-tile {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      position: relative;
+    }
+
+    .game-tile:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon);
+    }
+
+    .tile-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--gold);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+
+    .tile-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      margin-top: 6px;
+    }
+
+    .tile-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .tile-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Live Bets Table */
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th { color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
+
+    /* Chat Drawer */
+    .chat-sidebar {
+      width: 300px;
+      background: var(--bg-base);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 61px);
+      position: sticky;
+      top: 61px;
+    }
+
+    .chat-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-bubble {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .chat-bubble.rain {
+      border-color: var(--neon);
+      background: rgba(0, 231, 1, 0.08);
+    }
+
+    .chat-input-bar {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Inputs & Buttons */
+    input, select {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--neon); }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-neon { background: var(--neon); color: #041606; border-color: var(--neon); }
+    .btn-neon:hover { background: var(--neon-hover); }
+
+    /* Game Stage View */
+    #gameStageView { display: none; }
+    #gameStageView.active { display: block; }
+    #lobbyView.hidden { display: none; }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-container {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 500px;
+    }
+
+    /* Built-in Quick Game UI */
+    .builtin-wrap {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: 480px;
+    }
+
+    .builtin-controls {
+      background: var(--bg-base);
+      padding: 18px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .builtin-arena {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    /* Modal */
     .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-      z-index: 60; place-items: center; padding: 20px;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 12, 18, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
     }
-    .modal-card {
-      background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 340px; text-align: center;
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-card);
+      border: 1px solid var(--neon);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+    }
+
+    @media (max-width: 920px) {
+      .chat-sidebar {
+        position: fixed;
+        right: 0;
+        top: 61px;
+        bottom: 0;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+        z-index: 50;
+      }
+      .chat-sidebar.open { transform: translateX(0); }
+      .builtin-wrap { grid-template-columns: 1fr; }
+      .builtin-controls { border-right: none; border-bottom: 1px solid var(--border); }
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top App Header -->
-    <header class="header">
-      <div class="brand">
-        <div class="brand-icon">N</div>
-        <div class="brand-name">IN999</div>
-      </div>
-      <div class="header-actions">
-        <div class="wallet-pill" id="userBalance">₹0.00</div>
-        <button class="icon-btn" title="User ID" onclick="showUserInfo()">👤</button>
-        <button class="icon-btn" title="Support" onclick="openNoticeModal()">🎧</button>
-      </div>
-    </header>
 
-    <!-- Maintenance Screen (Controlled from admin.html) -->
-    <div id="maintenanceScreen">
-      <h2 style="color:#ef4444; margin:0 0 8px;">System Maintenance</h2>
-      <p style="color:#6b7280; font-size:14px; margin:0;">We are upgrading our servers. Please check back shortly.</p>
+  <header>
+    <div class="brand" onclick="closeGameStage()">⚡ BET<span>X</span></div>
+
+    <div class="wallet-bar">
+      <div class="wallet-bal">
+        <span class="sym">₹</span>
+        <span id="userBalanceEl">1,000.00</span>
+      </div>
+      <button class="wallet-btn" onclick="openCashierModal()">Wallet</button>
     </div>
 
-    <!-- Main Portal Content -->
-    <main class="content" id="mainContent">
-      <!-- Hero Promo Banner -->
-      <section class="hero-banner">
-        <div class="hero-tag">⚡ LIVE OFFICIAL PORTAL</div>
-        <div class="hero-title" id="liveBanner">DOWNLOAD APP NOW</div>
-        <div class="hero-sub" id="liveSubBanner">Get daily gift codes &amp; instant rewards!</div>
-        <div class="hero-multiplier" id="liveHighlight">2208x</div>
-      </section>
+    <div class="header-actions">
+      <button class="icon-btn" id="userBadgeBtn" onclick="openProfileModal()">👤 Player</button>
+      <button class="icon-btn" onclick="toggleChat()">💬</button>
+    </div>
+  </header>
 
-      <!-- Speaker Announcement Strip -->
-      <div class="notice-bar">
-        <span class="speaker-icon">🔊</span>
-        <div class="notice-text" id="liveMessage">Dear Valued Member, welcome to the live portal!</div>
-        <button class="detail-btn" onclick="openNoticeModal()">Detail</button>
-      </div>
+  <div class="layout">
+    <main class="main-area">
 
-      <!-- Category Filter Tabs -->
-      <div class="cat-bar" id="catBar">
-        <button class="cat-tab active" data-cat="ALL"><span class="cat-ico">❖</span>All</button>
-        <button class="cat-tab" data-cat="LOTTERY"><span class="cat-ico">🎟️</span>Lottery</button>
-        <button class="cat-tab" data-cat="ORIGINAL"><span class="cat-ico">🎯</span>Original</button>
-        <button class="cat-tab" data-cat="SLOTS"><span class="cat-ico">🎮</span>Slots</button>
-        <button class="cat-tab" data-cat="SPORTS"><span class="cat-ico">⚽</span>Sports</button>
-        <button class="cat-tab" data-cat="CASINO"><span class="cat-ico">🎰</span>Casino</button>
-      </div>
+      <!-- LOBBY VIEW -->
+      <div id="lobbyView">
+        <div class="hero">
+          <div>
+            <div style="color:var(--neon);font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:4px">● Live Connected • Instant INR & Crypto</div>
+            <h1>Welcome to BetX Originals</h1>
+            <p>Provably fair crash, mines, dice, and instant arcade games synchronized live with real-time payouts.</p>
+          </div>
+          <button class="btn btn-neon" onclick="playFeaturedGame()">▶ Play Featured Game</button>
+        </div>
 
-      <!-- Popular Games Section -->
-      <div class="section-head">
-        <div class="section-title">
-          <span>🏅 Popular</span>
-          <span class="count-pill" id="gameCount">ALL 0</span>
+        <div class="cat-bar" id="catBar">
+          <button class="cat-pill active" onclick="filterCategory('ALL', this)">All Games</button>
+          <button class="cat-pill" onclick="filterCategory('Originals', this)">Originals</button>
+          <button class="cat-pill" onclick="filterCategory('Crash & Multiplier', this)">Crash & Multiplier</button>
+          <button class="cat-pill" onclick="filterCategory('Instant & Table', this)">Instant & Table</button>
+          <button class="cat-pill" onclick="filterCategory('Slots', this)">Slots</button>
+        </div>
+
+        <div class="games-grid" id="lobbyGamesGrid">
+          <div style="color:var(--text-muted);padding:20px">Loading live games from BetX server...</div>
+        </div>
+
+        <div class="panel-box">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="font-size:0.98rem">Live Casino Wagers</h3>
+            <span style="font-size:0.75rem;color:var(--neon);font-weight:700" id="syncIndicator">● Live Feed</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Game</th>
+                  <th>Player</th>
+                  <th>Bet (₹)</th>
+                  <th>Multiplier</th>
+                  <th>Payout (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="lobbyBetsBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- 3-Column Game Cards Grid -->
-      <div class="games-grid" id="itemsGrid"></div>
+      <!-- ACTIVE GAME STAGE VIEW -->
+      <div id="gameStageView">
+        <div class="stage-header">
+          <button class="btn" onclick="closeGameStage()">← Back to Lobby</button>
+          <div style="font-weight:800;font-size:1.05rem" id="activeGameTitle">Game</div>
+          <span style="font-size:0.78rem;color:var(--neon);font-weight:700" id="activeGameRtp">RTP 98.0%</span>
+        </div>
+        <div class="stage-container" id="gameStageContainer"></div>
+      </div>
+
     </main>
 
-    <!-- Floating Action Pill -->
-    <button class="floating-pill" onclick="showUserInfo()">📲 Add to Desktop</button>
-
-    <!-- Bottom App Navigation -->
-    <nav class="bottom-nav">
-      <button class="nav-item active"><span class="nav-ico">🏠</span>Home</button>
-      <button class="nav-item" onclick="openNoticeModal()"><span class="nav-ico">🎁</span>Activity</button>
-      <div class="wheel-btn-wrap" onclick="showUserInfo()">
-        <div class="wheel-circle"><span class="wheel-go">GO</span></div>
-        <span class="wheel-label">Get ₹500</span>
+    <!-- LIVE CHAT SIDEBAR -->
+    <aside class="chat-sidebar" id="chatSidebar">
+      <div class="chat-head">
+        <span>💬 Lobby Chat & Rain</span>
+        <button class="icon-btn" style="padding:4px 8px" onclick="toggleChat()">✕</button>
       </div>
-      <button class="nav-item" onclick="showUserInfo()"><span class="nav-ico">💰</span>Promotion</button>
-      <button class="nav-item" onclick="showUserInfo()"><span class="nav-ico">😊</span>Account</button>
-    </nav>
+      <div class="chat-msgs" id="chatMsgsEl"></div>
+      <div class="chat-input-bar">
+        <input type="text" id="chatTextInput" placeholder="Say something..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
+        <button class="btn btn-neon" onclick="sendChatMsg()">Send</button>
+      </div>
+    </aside>
   </div>
 
-  <!-- Info / Detail Modal -->
-  <div class="modal-backdrop" id="infoModal" onclick="closeModal()">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 id="modalTitle" style="margin:0 0 8px; color:#111827;">Notice</h3>
-      <p id="modalBody" style="font-size:14px; color:#4b5563; line-height:1.5; margin:0 0 16px;"></p>
-      <button class="detail-btn" style="width:100%; padding:10px;" onclick="closeModal()">Close</button>
+  <!-- CASHIER MODAL -->
+  <div class="modal-backdrop" id="cashierModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3>INR & Crypto Cashier</h3>
+        <button class="icon-btn" onclick="closeModal('cashierModal')">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+        <button class="btn btn-neon" id="tabDepBtn" onclick="setTxType('Deposit')">Deposit</button>
+        <button class="btn" id="tabWitBtn" onclick="setTxType('Withdraw')">Withdraw</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Payment Method</label>
+          <select id="txMethodSelect">
+            <option value="UPI">UPI Instant (GPay / PhonePe / Paytm)</option>
+            <option value="IMPS">IMPS Bank Transfer</option>
+            <option value="USDT (TRC20)">USDT (TRC20)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Amount (INR)</label>
+          <input type="number" id="txAmountInput" value="500" min="100" />
+        </div>
+        <button class="btn btn-neon" style="width:100%" onclick="submitCashierRequest()">Submit Request to Cashier</button>
+      </div>
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+  <!-- PROFILE MODAL -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3>Player Account</h3>
+        <button class="icon-btn" onclick="closeModal('profileModal')">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Display Username</label>
+          <input type="text" id="usernameInput" />
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-muted)">Player UID: <strong id="profileUidText"></strong></div>
+        <button class="btn btn-neon" onclick="saveUsername()">Save Username</button>
+      </div>
+    </div>
+  </div>
 
-    // PASTE YOUR FIREBASE CONFIG HERE (Must match admin.html)
-    const firebaseConfig = {
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    // Pre-configured with your live-site-sync Firebase project
+    const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
   authDomain: "live-site-sync.firebaseapp.com",
   databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -400,124 +606,379 @@
   appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
 
-    // Persistent User ID
-    let uid = localStorage.getItem("portal_uid");
+    // Player Session
+    let uid = localStorage.getItem('betx_player_uid');
     if (!uid) {
-      uid = "USR-" + Math.floor(100000 + Math.random() * 900000);
-      localStorage.setItem("portal_uid", uid);
+      uid = 'usr_' + Math.floor(10000 + Math.random() * 89999);
+      localStorage.setItem('betx_player_uid', uid);
     }
 
-    let currentBalance = 0;
-    let latestMessage = "Welcome to the portal!";
-    let allItems = [];
-    let selectedCategory = "ALL";
+    let player = {
+      uid,
+      name: localStorage.getItem('betx_player_name') || ('Player_' + uid.slice(-4)),
+      vip: 'Bronze',
+      balance: 1000,
+      wagered: 0,
+      banned: false
+    };
 
-    // 1. Live User Wallet Sync
-    const userRef = ref(db, "users/" + uid);
-    onValue(userRef, (snapshot) => {
-      if (!snapshot.exists()) {
-        set(userRef, { balance: 0, joinedAt: Date.now() });
+    let gamesList = [];
+    let selectedCategory = 'ALL';
+    let playerTarget = { rtpOffset: 0, maxPayout: 100000, maxMult: 1000, wagerLock: false };
+    let currentTxType = 'Deposit';
+    let claimedRains = JSON.parse(localStorage.getItem('betx_claimed_rains') || '[]');
+
+    function formatINR(v) {
+      return Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function toggleChat() { document.getElementById('chatSidebar').classList.toggle('open'); }
+
+    // Sync Player Node with Firebase
+    function initPlayerSync() {
+      const playerRef = db.ref('betx/players/' + uid);
+      playerRef.once('value', snap => {
+        if (!snap.exists()) {
+          playerRef.set(player);
+        }
+      });
+
+      playerRef.on('value', snap => {
+        const val = snap.val();
+        if (val) {
+          player = { ...player, ...val };
+          document.getElementById('userBalanceEl').textContent = formatINR(player.balance);
+          document.getElementById('userBadgeBtn').textContent = '👤 ' + player.name;
+          if (player.banned) {
+            alert('Your account has been suspended by an administrator.');
+          }
+        }
+      });
+
+      // Listen for Admin Player Targeting rules
+      db.ref('betx/player_targets/' + uid).on('value', snap => {
+        if (snap.exists()) {
+          playerTarget = { ...playerTarget, ...snap.val() };
+        }
+      });
+    }
+
+    // Listen to Games pushed from Admin Panel
+    function initGamesSync() {
+      db.ref('betx/games').on('value', snap => {
+        const val = snap.val();
+        if (val && typeof val === 'object') {
+          gamesList = Object.values(val)
+            .filter(g => g && g.enabled !== false)
+            .sort((a, b) => (a.rank || 99) - (b.rank || 99));
+        } else {
+          gamesList = [];
+        }
+        renderLobbyGames();
+      });
+    }
+
+    function filterCategory(cat, btn) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderLobbyGames();
+    }
+
+    function renderLobbyGames() {
+      const grid = document.getElementById('lobbyGamesGrid');
+      const filtered = gamesList.filter(g => selectedCategory === 'ALL' || g.category === selectedCategory);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="color:var(--text-muted);padding:20px;grid-column:1/-1">No active games in this category yet.</div>`;
         return;
       }
-      currentBalance = Number(snapshot.val().balance || 0);
-      document.getElementById("userBalance").textContent = "₹" + currentBalance.toLocaleString("en-IN", { minimumFractionDigits: 2 });
-    });
 
-    // 2. Live Site Settings Sync
-    onValue(ref(db, "siteSettings"), (snapshot) => {
-      const data = snapshot.val() || {};
-      const isMaint = Boolean(data.maintenance);
-      document.getElementById("maintenanceScreen").style.display = isMaint ? "block" : "none";
-      document.getElementById("mainContent").style.display = isMaint ? "none" : "block";
+      const bgMap = {
+        neon: 'rgba(0, 231, 1, 0.16)',
+        gold: 'rgba(245, 158, 11, 0.16)',
+        blue: 'rgba(59, 130, 246, 0.16)',
+        purple: 'rgba(168, 85, 247, 0.16)'
+      };
 
-      document.getElementById("liveBanner").textContent = data.banner || "DOWNLOAD APP NOW";
-      document.getElementById("liveHighlight").textContent = data.highlight || "2208x";
-      latestMessage = data.message || "Dear Valued Member, welcome to the live portal!";
-      document.getElementById("liveMessage").textContent = latestMessage;
-      document.getElementById("liveSubBanner").textContent = latestMessage;
-    });
+      grid.innerHTML = filtered.map(g => `
+        <div class="game-tile" onclick="launchGame('${g.id}')">
+          ${g.badge && g.badge !== 'NONE' ? `<span class="tile-badge">${g.badge}</span>` : ''}
+          <div class="tile-icon" style="background:${bgMap[g.color] || bgMap.neon}">${g.glyph || '🎮'}</div>
+          <div class="tile-title">${g.title}</div>
+          <div class="tile-sub">RTP ${Number(g.rtp || 98).toFixed(1)}% • Max ${g.maxMult || 1000}×</div>
+        </div>
+      `).join('');
+    }
 
-    // 3. Live Dynamic Game Cards Sync
-    const defaultGames = [
-      { title: "Aviator", badge: "HOT", desc: "96.33%", emoji: "✈️" },
-      { title: "Aviator 10s", badge: "FAST", desc: "97.10%", emoji: "🛩️" },
-      { title: "Cricket", badge: "LIVE", desc: "97.36%", emoji: "🏏" },
-      { title: "Mines", badge: "TOP", desc: "98.00%", emoji: "💣" },
-      { title: "Chicken Road", badge: "2208x", desc: "96.80%", emoji: "🐔" },
-      { title: "Dice", badge: "NEW", desc: "99.00%", emoji: "🎲" }
-    ];
+    function playFeaturedGame() {
+      const feat = gamesList.find(g => g.featured) || gamesList[0];
+      if (feat) launchGame(feat.id);
+    }
 
-    onValue(ref(db, "items"), (snapshot) => {
-      const data = snapshot.val();
-      if (!data) {
-        allItems = defaultGames;
-      } else {
-        allItems = Object.entries(data)
-          .filter(([, item]) => item.active !== false)
-          .map(([, item]) => item);
+    // Launch Either Custom Uploaded/Pasted HTML, External URL, or Built-in Engine
+    function launchGame(gameId) {
+      if (player.banned) {
+        showToast('Account suspended.');
+        return;
       }
-      renderGames();
-    });
+      const g = gamesList.find(x => x.id === gameId);
+      if (!g) return;
 
-    function renderGames() {
-      const grid = document.getElementById("itemsGrid");
-      grid.innerHTML = "";
+      document.getElementById('lobbyView').classList.add('hidden');
+      document.getElementById('gameStageView').classList.add('active');
+      document.getElementById('activeGameTitle').textContent = `${g.glyph || '🎮'} ${g.title}`;
+      document.getElementById('activeGameRtp').textContent = `RTP ${g.rtp}% • Min ₹${g.minBet}`;
 
-      const filtered = selectedCategory === "ALL"
-        ? allItems
-        : allItems.filter(item => (item.badge || "").toUpperCase().includes(selectedCategory));
+      const container = document.getElementById('gameStageContainer');
 
-      const listToShow = filtered.length ? filtered : allItems;
-      document.getElementById("gameCount").textContent = `${selectedCategory} ${listToShow.length}`;
+      if ((g.sourceType === 'upload' || g.sourceType === 'paste') && g.customHtml) {
+        const iframe = document.createElement('iframe');
+        iframe.style.width = '100%';
+        iframe.style.height = '620px';
+        iframe.style.border = 'none';
+        iframe.srcdoc = g.customHtml;
+        container.innerHTML = '';
+        container.appendChild(iframe);
+      } else if (g.sourceType === 'url' && g.launchUrl) {
+        container.innerHTML = `<iframe src="${g.launchUrl}" style="width:100%;height:620px;border:none"></iframe>`;
+      } else {
+        renderBuiltInEngine(g, container);
+      }
+    }
 
-      listToShow.forEach((item, idx) => {
-        const rtpMatch = (item.desc || "").match(/\d+(\.\d+)?%/);
-        const rtpValue = rtpMatch ? rtpMatch[0] : (96 + (idx % 3) + 0.36).toFixed(2) + "%";
-        const emojis = ["✈️", "🛩️", "🏏", "💣", "🐔", "🎲"];
-        const icon = item.emoji || emojis[idx % emojis.length];
+    function closeGameStage() {
+      document.getElementById('gameStageContainer').innerHTML = '';
+      document.getElementById('gameStageView').classList.remove('active');
+      document.getElementById('lobbyView').classList.remove('hidden');
+    }
 
-        const card = document.createElement("div");
-        card.className = "game-card";
-        card.onclick = () => showModal(item.title || "Game", `${item.desc || "Tap to play"} • RTP ${rtpValue}`);
-        card.innerHTML = `
-          <div class="game-cover bg-style-${idx % 6}">
-            <span class="game-badge">${item.badge || "HOT"}</span>
-            <div class="game-emoji">${icon}</div>
-            <div class="game-name">${item.title || "GAME"}</div>
+    // Built-In Interactive Instant Multiplier Engine
+    function renderBuiltInEngine(g, container) {
+      container.innerHTML = `
+        <div class="builtin-wrap">
+          <div class="builtin-controls">
+            <div>
+              <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Bet Amount (₹${g.minBet} – ₹${g.maxBet})</label>
+              <input type="number" id="biBetInput" value="${Math.max(g.minBet, 100)}" min="${g.minBet}" max="${g.maxBet}" />
+            </div>
+            <div>
+              <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Target Cashout Multiplier (x)</label>
+              <input type="number" id="biTargetMult" value="2.00" min="1.10" max="${g.maxMult}" step="0.10" />
+            </div>
+            <button class="btn btn-neon" style="padding:14px;font-size:0.95rem" onclick="playBuiltInRound('${g.id}')">Place Bet</button>
           </div>
-          <div class="rtp-row">
-            <span>RTP</span>
-            <span class="rtp-val">${rtpValue}</span>
+          <div class="builtin-arena">
+            <div style="font-size:4rem" id="biGlyph">${g.glyph || '🎲'}</div>
+            <div style="font-size:2.4rem;font-weight:900;color:var(--neon)" id="biResultMult">1.00×</div>
+            <div style="font-size:0.95rem;color:var(--text-muted)" id="biResultMsg">Set your bet & target multiplier to play ${g.title}</div>
           </div>
-        `;
-        grid.appendChild(card);
+        </div>
+      `;
+    }
+
+    function playBuiltInRound(gameId) {
+      const g = gamesList.find(x => x.id === gameId);
+      if (!g) return;
+      const wager = parseFloat(document.getElementById('biBetInput').value);
+      const targetMult = parseFloat(document.getElementById('biTargetMult').value);
+
+      if (isNaN(wager) || wager < g.minBet || wager > g.maxBet) {
+        showToast(`Bet must be between ₹${g.minBet} and ₹${g.maxBet}`);
+        return;
+      }
+      if (wager > player.balance) {
+        showToast('Insufficient INR balance. Open Wallet to deposit.');
+        return;
+      }
+      if (isNaN(targetMult) || targetMult < 1.05) {
+        showToast('Target multiplier must be at least 1.05×');
+        return;
+      }
+
+      // Apply Admin RTP + Player Target Offset
+      const effectiveRtp = Math.max(50, Math.min(99.5, (g.rtp || 98) + (playerTarget.rtpOffset || 0)));
+      const winChance = (effectiveRtp / 100) / targetMult;
+      const isWin = Math.random() < winChance;
+
+      let appliedMult = isWin ? Math.min(targetMult, playerTarget.maxMult || 1000) : 0;
+      let payout = isWin ? Math.min(wager * appliedMult, playerTarget.maxPayout || 100000) : 0;
+
+      const newBalance = +(player.balance - wager + payout).toFixed(2);
+      const newWagered = +(Number(player.wagered || 0) + wager).toFixed(2);
+
+      db.ref('betx/players/' + uid).update({ balance: newBalance, wagered: newWagered });
+
+      // Stream Bet to Admin Live Wager Feed
+      const betRecord = {
+        id: 'B-' + Math.floor(100000 + Math.random() * 900000),
+        uid,
+        user: player.name,
+        game: g.title,
+        wager,
+        mult: appliedMult,
+        payout,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+      db.ref('betx/bets').push(betRecord);
+
+      const multEl = document.getElementById('biResultMult');
+      const msgEl = document.getElementById('biResultMsg');
+      if (isWin) {
+        multEl.style.color = 'var(--neon)';
+        multEl.textContent = `${appliedMult.toFixed(2)}×`;
+        msgEl.textContent = `You won +₹${formatINR(payout)}!`;
+      } else {
+        multEl.style.color = 'var(--danger)';
+        multEl.textContent = '0.00×';
+        msgEl.textContent = `Lost ₹${formatINR(wager)}. Try again!`;
+      }
+    }
+
+    // Live Bets Feed
+    function initBetsFeed() {
+      db.ref('betx/bets').limitToLast(15).on('value', snap => {
+        const val = snap.val();
+        const tbody = document.getElementById('lobbyBetsBody');
+        if (!val) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No live bets yet. Be the first!</td></tr>`;
+          return;
+        }
+        const rows = Object.values(val).reverse();
+        tbody.innerHTML = rows.map(b => `
+          <tr>
+            <td><strong>${b.game}</strong></td>
+            <td>${b.user}</td>
+            <td>₹${formatINR(b.wager)}</td>
+            <td style="color:${b.mult > 0 ? 'var(--neon)' : 'var(--danger)'};font-weight:700">${Number(b.mult).toFixed(2)}×</td>
+            <td style="color:${b.payout > 0 ? 'var(--neon)' : 'var(--text-muted)'};font-weight:700">₹${formatINR(b.payout)}</td>
+          </tr>
+        `).join('');
       });
     }
 
-    // Category Tabs Click Handler
-    document.querySelectorAll(".cat-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".cat-tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        selectedCategory = btn.dataset.cat;
-        renderGames();
-      });
-    });
+    // Cashier
+    function openCashierModal() { openModal('cashierModal'); }
+    function setTxType(type) {
+      currentTxType = type;
+      document.getElementById('tabDepBtn').className = type === 'Deposit' ? 'btn btn-neon' : 'btn';
+      document.getElementById('tabWitBtn').className = type === 'Withdraw' ? 'btn btn-neon' : 'btn';
+    }
 
-    // Modal Helpers
-    window.showModal = (title, body) => {
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalBody").textContent = body;
-      document.getElementById("infoModal").style.display = "grid";
-    };
-    window.closeModal = () => {
-      document.getElementById("infoModal").style.display = "none";
-    };
-    window.openNoticeModal = () => showModal("Latest Announcement", latestMessage);
-    window.showUserInfo = () => showModal("Account Details", `Your User ID: ${uid}\nLive Wallet Balance: ₹${currentBalance.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`);
+    function submitCashierRequest() {
+      const amount = parseFloat(document.getElementById('txAmountInput').value);
+      const method = document.getElementById('txMethodSelect').value;
+      if (isNaN(amount) || amount < 100) {
+        showToast('Minimum amount is ₹100');
+        return;
+      }
+      if (currentTxType === 'Withdraw') {
+        if (playerTarget.wagerLock) {
+          showToast('Withdrawal locked until wagering rollover is completed.');
+          return;
+        }
+        if (amount > player.balance) {
+          showToast('Insufficient balance for withdrawal.');
+          return;
+        }
+        db.ref('betx/players/' + uid + '/balance').set(+(player.balance - amount).toFixed(2));
+      }
+
+      const txId = 'TX-' + Math.floor(1000 + Math.random() * 9000);
+      db.ref('betx/transactions/' + txId).set({
+        uid,
+        user: player.name,
+        type: currentTxType,
+        method,
+        amount,
+        status: 'Pending',
+        timestamp: Date.now()
+      });
+
+      closeModal('cashierModal');
+      showToast(`${currentTxType} request of ₹${formatINR(amount)} sent to Admin Cashier!`);
+    }
+
+    // Lobby Chat & Rain Claiming
+    function initChatSync() {
+      db.ref('betx/chat').limitToLast(30).on('value', snap => {
+        const val = snap.val();
+        const box = document.getElementById('chatMsgsEl');
+        if (!val) return;
+        box.innerHTML = Object.entries(val).map(([key, m]) => {
+          if (m.type === 'rain') {
+            const perUser = Math.max(10, Math.floor((m.amount || 500) / (m.claimsLeft || 10)));
+            const alreadyClaimed = claimedRains.includes(key);
+            return `
+              <div class="chat-bubble rain">
+                <div style="font-weight:800;color:var(--neon)">🌧️ RAIN DROP • ₹${formatINR(m.amount)}</div>
+                <div style="font-size:0.74rem;color:var(--text-muted);margin:4px 0">Claim ₹${perUser} free bonus now!</div>
+                <button class="btn btn-neon" style="padding:5px 10px;font-size:0.75rem;width:100%" ${alreadyClaimed ? 'disabled' : ''} onclick="claimRain('${key}', ${perUser})">
+                  ${alreadyClaimed ? 'Claimed ✓' : `Claim ₹${perUser}`}
+                </button>
+              </div>
+            `;
+          }
+          return `
+            <div class="chat-bubble">
+              <strong style="color:var(--neon)">${m.sender || 'Player'}:</strong> ${m.text || ''}
+            </div>
+          `;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    function sendChatMsg() {
+      const inp = document.getElementById('chatTextInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      db.ref('betx/chat').push({ type: 'msg', sender: player.name, text, timestamp: Date.now() });
+      inp.value = '';
+    }
+
+    function claimRain(rainKey, reward) {
+      if (claimedRains.includes(rainKey)) return;
+      claimedRains.push(rainKey);
+      localStorage.setItem('betx_claimed_rains', JSON.stringify(claimedRains));
+      db.ref('betx/players/' + uid + '/balance').set(+(player.balance + reward).toFixed(2));
+      showToast(`🌧️ Claimed ₹${reward} Rain Bonus!`);
+    }
+
+    // Profile
+    function openProfileModal() {
+      document.getElementById('usernameInput').value = player.name;
+      document.getElementById('profileUidText').textContent = uid;
+      openModal('profileModal');
+    }
+
+    function saveUsername() {
+      const name = document.getElementById('usernameInput').value.trim();
+      if (!name) return;
+      localStorage.setItem('betx_player_name', name);
+      db.ref('betx/players/' + uid + '/name').set(name);
+      closeModal('profileModal');
+      showToast('Username updated!');
+    }
+
+    // Boot
+    initPlayerSync();
+    initGamesSync();
+    initBetsFeed();
+    initChatSync();
   </script>
 </body>
 </html>
