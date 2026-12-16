@@ -11,7 +11,7 @@
     .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
     h2, h3 { margin: 0 0 12px; color: #f59e0b; }
     label { display: block; font-size: 12px; font-weight: 600; margin: 12px 0 6px; color: #9ca3af; text-transform: uppercase; }
-    input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea {
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
       width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #fff; font-size: 14px;
     }
     button { padding: 10px 16px; background: #f59e0b; color: #000; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
@@ -51,13 +51,13 @@
 
       <!-- 1. SITE SETTINGS -->
       <div class="card">
-        <h3>1. Live Site Settings</h3>
-        <label>Top Announcement Banner</label>
-        <input type="text" id="bannerInput" />
-        <label>Featured Pool / Rate</label>
-        <input type="text" id="highlightInput" />
-        <label>Notice Message</label>
-        <textarea id="messageInput" rows="2"></textarea>
+        <h3>1. Live Banner &amp; Announcements</h3>
+        <label>Hero Banner Title</label>
+        <input type="text" id="bannerInput" placeholder="e.g., DOWNLOAD APP NOW" />
+        <label>Hero Multiplier / Pool Badge</label>
+        <input type="text" id="highlightInput" placeholder="e.g., 2208x or ₹50,000" />
+        <label>Notice Ticker Message</label>
+        <textarea id="messageInput" rows="2" placeholder="Dear Valued Member..."></textarea>
         <div class="row" style="justify-content:space-between; background:#1f2937; padding:10px 12px; border-radius:8px; margin-top:12px;">
           <span style="font-size:14px;">Maintenance Mode</span>
           <input type="checkbox" id="maintenanceToggle" style="width:18px; height:18px;" />
@@ -72,16 +72,27 @@
         <div id="usersList" style="font-size:13px; color:#9ca3af;">No users connected yet.</div>
       </div>
 
-      <!-- 3. DYNAMIC ITEMS / GAMES LIST -->
+      <!-- 3. ADD / MANAGE GAMES -->
       <div class="card">
-        <h3>3. Live Games &amp; Cards</h3>
+        <h3>3. Add Game Card to User Portal</h3>
         <div class="row">
-          <input type="text" id="newItemTitle" placeholder="Title (e.g., Crash)" />
-          <input type="text" id="newItemBadge" placeholder="Badge (e.g., HOT)" style="max-width:130px;" />
+          <input type="text" id="newItemTitle" placeholder="Game Name (e.g., Chicken Road)" />
+          <input type="text" id="newItemEmoji" placeholder="Icon (🐔)" style="max-width:90px; text-align:center;" />
         </div>
         <div class="row">
-          <input type="text" id="newItemDesc" placeholder="Short description..." />
-          <button id="addItemBtn">Add</button>
+          <select id="newItemCategory">
+            <option value="ORIGINAL">Original</option>
+            <option value="SLOTS">Slots</option>
+            <option value="LOTTERY">Lottery</option>
+            <option value="SPORTS">Sports</option>
+            <option value="CASINO">Casino</option>
+          </select>
+          <input type="text" id="newItemBadge" placeholder="Tag (HOT / 2208x)" style="max-width:140px;" />
+          <input type="text" id="newItemRtp" placeholder="RTP (97.36%)" style="max-width:120px;" />
+        </div>
+        <div class="row">
+          <input type="text" id="newItemUrl" placeholder="Game page link (optional, e.g., chicken.html)" />
+          <button id="addItemBtn">Add Game</button>
         </div>
         <div id="adminItemsList" style="margin-top:12px;"></div>
       </div>
@@ -107,7 +118,7 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // AUTHENTICATION
+    // AUTH
     document.getElementById("loginBtn").addEventListener("click", async () => {
       const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPass").value;
@@ -135,7 +146,7 @@
     });
 
     function initAdminListeners() {
-      // 1. Site Settings Sync
+      // 1. Site Settings
       const settingsRef = ref(db, "siteSettings");
       onValue(settingsRef, (snap) => {
         const data = snap.val() || {};
@@ -163,7 +174,7 @@
         }
       };
 
-      // 2. Per-User Wallet Management
+      // 2. User Wallets
       onValue(ref(db, "users"), (snap) => {
         const container = document.getElementById("usersList");
         const users = snap.val();
@@ -202,17 +213,23 @@
         });
       });
 
-      // 3. Dynamic Items / Games List
+      // 3. Games List
       const itemsRef = ref(db, "items");
       document.getElementById("addItemBtn").onclick = async () => {
         const title = document.getElementById("newItemTitle").value.trim();
-        const badge = document.getElementById("newItemBadge").value.trim() || "LIVE";
-        const desc = document.getElementById("newItemDesc").value.trim();
+        const emoji = document.getElementById("newItemEmoji").value.trim() || "🎮";
+        const category = document.getElementById("newItemCategory").value;
+        const badge = document.getElementById("newItemBadge").value.trim() || "HOT";
+        const rtp = document.getElementById("newItemRtp").value.trim() || "97.36%";
+        const url = document.getElementById("newItemUrl").value.trim();
         if (!title) return;
-        await push(itemsRef, { title, badge, desc, active: true });
+
+        await push(itemsRef, { title, emoji, category, badge, rtp, url, active: true });
         document.getElementById("newItemTitle").value = "";
+        document.getElementById("newItemEmoji").value = "";
         document.getElementById("newItemBadge").value = "";
-        document.getElementById("newItemDesc").value = "";
+        document.getElementById("newItemRtp").value = "";
+        document.getElementById("newItemUrl").value = "";
       };
 
       onValue(itemsRef, (snap) => {
@@ -226,8 +243,9 @@
           row.className = "list-row";
           row.innerHTML = `
             <div>
-              <strong>${item.title}</strong> <span style="font-size:11px; color:#f59e0b;">[${item.badge}]</span>
-              <div style="font-size:12px; color:#9ca3af;">${item.desc || ""}</div>
+              <strong>${item.emoji || "🎮"} ${item.title}</strong>
+              <span style="font-size:11px; color:#f59e0b;">[${item.category || "ALL"} • ${item.badge || "HOT"}]</span>
+              <div style="font-size:12px; color:#9ca3af;">RTP: ${item.rtp || "97.00%"} ${item.url ? "• Link: " + item.url : ""}</div>
             </div>
             <div class="row" style="margin:0;">
               <button class="btn-gray btn-sm" data-toggle="${id}">${item.active === false ? "Show" : "Hide"}</button>
