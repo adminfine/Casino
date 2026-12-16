@@ -658,6 +658,7 @@
     let player = null;
     let playerListenerRef = null;
     let authMode = 'login';
+    let activeGameTitleClean = '';
 
     let gamesList = [];
     let selectedCategory = 'ALL';
@@ -818,6 +819,16 @@
         player = { uid, ...val };
         document.getElementById('userBalanceEl').textContent = formatINR(player.balance);
         document.getElementById('userBadgeBtn').textContent = '👤 ' + player.name;
+
+        // Live push updated balance into open game iframe (e.g., if Admin adds funds mid-session)
+        const activeIframe = document.getElementById('activeGameIframe');
+        if (activeIframe && activeIframe.contentWindow) {
+          activeIframe.contentWindow.postMessage({
+            type: 'BETX_BALANCE_SYNC',
+            balance: Number(player.balance || 0)
+          }, '*');
+        }
+
         if (player.banned) {
           logoutPlayer();
           alert('Your account has been suspended by an administrator.');
@@ -898,23 +909,55 @@
       const g = gamesList.find(x => x.id === gameId);
       if (!g) return;
 
+      activeGameTitleClean = g.title;
       document.getElementById('lobbyView').classList.add('hidden');
       document.getElementById('gameStageView').classList.add('active');
       document.getElementById('activeGameTitle').textContent = `${g.glyph || '🎮'} ${g.title}`;
       document.getElementById('activeGameRtp').textContent = `RTP ${g.rtp}% • Min ₹${g.minBet}`;
 
       const container = document.getElementById('gameStageContainer');
+      const effectiveRtp = Math.max(50, Math.min(99.5, Number(g.rtp || 98) + Number(playerTarget.rtpOffset || 0)));
 
       if ((g.sourceType === 'upload' || g.sourceType === 'paste') && g.customHtml) {
         const iframe = document.createElement('iframe');
+        iframe.id = 'activeGameIframe';
         iframe.style.width = '100%';
         iframe.style.height = '620px';
         iframe.style.border = 'none';
         iframe.srcdoc = g.customHtml;
+        iframe.onload = () => {
+          iframe.contentWindow.postMessage({
+            type: 'BETX_INIT',
+            balance: Number(player.balance || 0),
+            user: player.name,
+            uid: currentUid,
+            rtp: effectiveRtp,
+            minBet: Number(g.minBet || 10),
+            maxBet: Number(g.maxBet || 100000)
+          }, '*');
+        };
         container.innerHTML = '';
         container.appendChild(iframe);
       } else if (g.sourceType === 'url' && g.launchUrl) {
-        container.innerHTML = `<iframe src="${g.launchUrl}" style="width:100%;height:620px;border:none"></iframe>`;
+        const iframe = document.createElement('iframe');
+        iframe.id = 'activeGameIframe';
+        iframe.src = g.launchUrl;
+        iframe.style.width = '100%';
+        iframe.style.height = '620px';
+        iframe.style.border = 'none';
+        iframe.onload = () => {
+          iframe.contentWindow.postMessage({
+            type: 'BETX_INIT',
+            balance: Number(player.balance || 0),
+            user: player.name,
+            uid: currentUid,
+            rtp: effectiveRtp,
+            minBet: Number(g.minBet || 10),
+            maxBet: Number(g.maxBet || 100000)
+          }, '*');
+        };
+        container.innerHTML = '';
+        container.appendChild(iframe);
       } else {
         renderBuiltInEngine(g, container);
       }
@@ -924,7 +967,36 @@
       document.getElementById('gameStageContainer').innerHTML = '';
       document.getElementById('gameStageView').classList.remove('active');
       document.getElementById('lobbyView').classList.remove('hidden');
+      activeGameTitleClean = '';
     }
+
+    // --- LIVE WALLET BRIDGE LISTENER (FROM GAME IFRAMES) ---
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (!msg || !currentUid || !player) return;
+
+      if (msg.type === 'BETX_BALANCE_UPDATE') {
+        const newBal = Math.max(0, +Number(msg.balance || 0).toFixed(2));
+        const wagerDelta = Math.max(0, Number(msg.wager || 0));
+        db.ref('betx/players/' + currentUid).update({
+          balance: newBal,
+          wagered: +(Number(player.wagered || 0) + wagerDelta).toFixed(2)
+        });
+      }
+
+      if (msg.type === 'BETX_BET_RESULT') {
+        db.ref('betx/bets').push({
+          id: 'B-' + Math.floor(100000 + Math.random() * 900000),
+          uid: currentUid,
+          user: player.name,
+          game: activeGameTitleClean || 'Originals',
+          wager: Number(msg.wager || 0),
+          mult: Number(msg.mult || 0),
+          payout: Number(msg.payout || 0),
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        });
+      }
+    });
 
     function renderBuiltInEngine(g, container) {
       container.innerHTML = `
