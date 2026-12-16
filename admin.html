@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BETX ADMIN — Firebase Realtime Back-Office</title>
+  <title>BETX ADMIN — Enterprise Back-Office</title>
   <style>
     :root {
       --bg-root: #0D111A;
@@ -32,128 +32,171 @@
     }
     .login-card {
       width: 100%; max-width: 380px; background: var(--bg-card);
-      border: 1px solid var(--border-subtle); border-radius: 12px; padding: 28px;
+      border: 1px solid var(--border-subtle); border-radius: 10px; padding: 28px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
-    .brand-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-    .brand-badge {
-      width: 34px; height: 34px; border-radius: 8px; background: var(--accent-blue);
-      display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 16px;
-    }
-    .brand-title { font-weight: 800; font-size: 17px; letter-spacing: 0.4px; }
-    .brand-sub { font-size: 10px; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; }
 
-    /* BACK-OFFICE SHELL */
-    .app-layout { display: none; min-height: 100vh; }
+    /* SHELL LAYOUT */
+    .app-shell { display: none; min-height: 100vh; flex-direction: column; }
+    .body-split { display: flex; flex: 1; min-height: calc(100vh - 82px); }
 
-    /* Sidebar */
-    .sidebar {
-      width: 245px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
-      display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.2s ease;
-    }
-    .sidebar-head {
-      height: 58px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .nav-scroll { padding: 12px 10px; flex: 1; overflow-y: auto; }
-    .nav-group-label {
-      font-size: 10px; font-weight: 700; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.8px; padding: 12px 10px 6px;
-    }
-    .nav-btn {
-      width: 100%; display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 8px; border: none;
-      background: transparent; color: var(--text-secondary);
-      font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; margin-bottom: 2px;
-    }
-    .nav-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
-    .nav-btn.active {
-      background: rgba(59, 130, 246, 0.16);
-      color: var(--accent-blue);
-      font-weight: 600;
-      border-left: 3px solid var(--accent-blue);
-    }
-
-    /* Main Workspace */
-    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    /* TOPBAR */
     .topbar {
-      height: 58px; background: var(--bg-sidebar); border-bottom: 1px solid var(--border-subtle);
-      padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      height: 50px; background: var(--bg-sidebar); border-bottom: 1px solid var(--border-subtle);
+      padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 45;
     }
-    .topbar-left { display: flex; align-items: center; gap: 10px; }
-    .menu-toggle {
-      display: none; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
-      color: var(--text-primary); border-radius: 6px; padding: 6px 10px; cursor: pointer;
+    .brand-box { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 6px; background: #1E293B; border: 1px solid var(--border-strong);
+      display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff;
     }
-    .status-pill {
+    .brand-text { line-height: 1.1; }
+    .brand-text strong { font-size: 13px; letter-spacing: 0.5px; display: block; }
+    .brand-text span { font-size: 9px; color: var(--text-secondary); letter-spacing: 1px; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .tz-pill {
       background: var(--bg-elevated); border: 1px solid var(--border-subtle);
-      padding: 5px 10px; border-radius: 999px; font-size: 11px; color: var(--text-secondary);
+      padding: 4px 10px; border-radius: 6px; font-size: 11px; color: var(--text-secondary);
       display: flex; align-items: center; gap: 6px;
     }
-    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-emerald); }
+    .tz-pill b { background: rgba(6,182,212,0.15); color: var(--accent-cyan); padding: 1px 5px; border-radius: 4px; font-size: 10px; }
+    .staff-badge { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .staff-info { text-align: right; line-height: 1.2; }
+    .staff-online { color: var(--accent-emerald); font-size: 10px; }
+    .staff-avatar {
+      width: 28px; height: 28px; border-radius: 6px; background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); display: grid; place-items: center; font-size: 13px;
+    }
+    .menu-toggle {
+      display: none; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      color: var(--text-primary); border-radius: 6px; padding: 4px 9px; cursor: pointer; font-size: 14px;
+    }
 
-    .workspace { padding: 20px; max-width: 1140px; width: 100%; margin: 0 auto; }
+    /* SIDEBAR (EXACT TREE STRUCTURE) */
+    .sidebar {
+      width: 220px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
+      overflow-y: auto; flex-shrink: 0; padding: 8px 0 24px; transition: transform 0.2s ease;
+    }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 14px; border: none; background: transparent; color: var(--text-secondary);
+      font-size: 12px; font-weight: 500; cursor: pointer; text-align: left;
+    }
+    .nav-item:hover { color: var(--text-primary); background: rgba(255,255,255,0.03); }
+    .nav-item.active {
+      background: var(--bg-elevated); color: #fff; font-weight: 600;
+      border-left: 2px solid var(--accent-blue);
+    }
+    .nav-left { display: flex; align-items: center; gap: 8px; }
+    .nav-ico { width: 15px; text-align: center; font-size: 12px; opacity: 0.85; }
+    .nav-caret { font-size: 9px; color: var(--text-muted); transition: transform 0.15s; }
+    .nav-group.open .nav-caret { transform: rotate(180deg); }
+    .sub-menu { display: none; padding: 2px 0 6px; }
+    .nav-group.open .sub-menu { display: block; }
+    .sub-item {
+      width: 100%; display: block; padding: 6px 14px 6px 37px; border: none;
+      background: transparent; color: var(--text-muted); font-size: 11.5px;
+      text-align: left; cursor: pointer;
+    }
+    .sub-item:hover, .sub-item.active { color: var(--text-primary); }
+    .sub-item.active { color: var(--accent-blue); font-weight: 600; }
 
-    /* KPI Stat Cards (Matches Reference) */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    /* MAIN WORKSPACE */
+    .workspace { flex: 1; padding: 18px 20px 40px; min-width: 0; }
+    .dash-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px;
+    }
+    .dash-sub { font-size: 12px; color: var(--text-secondary); }
+    .filter-pill {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);
+      padding: 6px 12px; border-radius: 6px; font-size: 11px; display: flex; align-items: center; gap: 8px;
+    }
+
+    /* KPI GRID (MATCHING REFERENCE CARDS) */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px; }
     .kpi-card {
       background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 10px; padding: 16px; position: relative;
+      border-radius: 8px; padding: 16px;
     }
-    .kpi-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.6px; }
-    .kpi-icon {
-      width: 28px; height: 28px; border-radius: 6px; background: var(--bg-elevated);
-      display: grid; place-items: center; font-size: 13px; color: var(--accent-cyan);
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; }
+    .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.6px; text-transform: uppercase; }
+    .kpi-badge {
+      width: 24px; height: 24px; border-radius: 5px; background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); display: grid; place-items: center; font-size: 11px; color: var(--accent-cyan);
     }
-    .kpi-val { font-size: 24px; font-weight: 800; margin: 10px 0 8px; color: #fff; }
-    .kpi-sub {
-      display: inline-block; background: var(--bg-input); border: 1px solid var(--border-subtle);
-      padding: 3px 8px; border-radius: 5px; font-size: 11px; color: var(--text-secondary);
+    .kpi-amount { font-size: 22px; font-weight: 800; color: #fff; margin: 12px 0; letter-spacing: -0.3px; }
+    .kpi-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      background: var(--bg-input); border: 1px solid var(--border-subtle);
+      padding: 3px 6px; border-radius: 4px; font-size: 9.5px; color: var(--text-secondary); font-family: monospace;
     }
 
-    /* Cards, Forms & Tables */
+    /* SYNC NOTICE BAR */
+    .sync-banner {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 8px; padding: 12px 16px; font-size: 12px; color: var(--text-secondary);
+      display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-emerald); flex-shrink: 0; }
+
+    /* PANEL CARDS & TABLES */
     .panel-card {
       background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 10px; padding: 18px; margin-bottom: 18px;
+      border-radius: 8px; padding: 18px; margin-bottom: 16px;
     }
-    .panel-title { font-size: 15px; font-weight: 700; margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; }
-    label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin: 12px 0 6px; }
+    .panel-head {
+      font-size: 14px; font-weight: 700; margin: 0 0 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin: 10px 0 5px; }
     input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 7px;
+      width: 100%; padding: 9px 12px; border-radius: 6px;
       border: 1px solid var(--border-subtle); background: var(--bg-input);
-      color: var(--text-primary); font-size: 13px; outline: none;
+      color: var(--text-primary); font-size: 12.5px; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--accent-blue); }
 
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
     .btn {
-      padding: 9px 14px; border-radius: 7px; border: none; font-size: 13px;
+      padding: 8px 14px; border-radius: 6px; border: none; font-size: 12px;
       font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-blue { background: var(--accent-blue); color: #fff; }
     .btn-emerald { background: var(--accent-emerald); color: #052e16; }
     .btn-crimson { background: var(--accent-crimson); color: #fff; }
     .btn-slate { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-strong); }
-    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-sm { padding: 4px 9px; font-size: 11px; }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; padding: 10px 12px; color: var(--text-muted); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--border-subtle); }
-    td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
-    .badge { padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
-    .badge-green { background: rgba(16,185,129,0.15); color: var(--accent-emerald); }
-    .badge-gold { background: rgba(245,158,11,0.15); color: var(--accent-gold); }
-    .badge-red { background: rgba(239,68,68,0.15); color: var(--accent-crimson); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 9px 10px; color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; border-bottom: 1px solid var(--border-subtle); }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+    .tag { padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 700; }
+    .tag-green { background: rgba(16,185,129,0.15); color: var(--accent-emerald); }
+    .tag-gold { background: rgba(245,158,11,0.15); color: var(--accent-gold); }
+    .tag-red { background: rgba(239,68,68,0.15); color: var(--accent-crimson); }
 
-    .view-section { display: none; }
-    .view-section.active { display: block; }
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
+
+    /* FOOTER DISCLAIMER BAR */
+    .footer-bar {
+      height: 32px; background: var(--bg-sidebar); border-top: 1px solid var(--border-subtle);
+      padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 10.5px; color: var(--text-muted); overflow: hidden; white-space: nowrap;
+    }
+    .disclaimer-warn { color: var(--accent-gold); }
 
     @media (max-width: 768px) {
       .sidebar {
-        position: fixed; inset: 0 auto 0 0; z-index: 50; transform: translateX(-100%);
+        position: fixed; top: 50px; bottom: 32px; left: 0; z-index: 40;
+        transform: translateX(-100%);
       }
       .sidebar.open { transform: translateX(0); }
       .menu-toggle { display: inline-block; }
+      .tz-pill { display: none; }
     }
   </style>
 </head>
@@ -162,155 +205,267 @@
   <!-- 1. ADMIN LOGIN -->
   <div class="login-wrap" id="loginScreen">
     <div class="login-card">
-      <div class="brand-logo">
-        <div class="brand-badge">B</div>
-        <div>
-          <div class="brand-title">BETX ADMIN</div>
-          <div class="brand-sub">Enterprise Back-Office</div>
+      <div class="brand-box" style="margin-bottom:18px;">
+        <div class="brand-icon">B</div>
+        <div class="brand-text">
+          <strong>BETX</strong>
+          <span>ADMIN</span>
         </div>
       </div>
       <label>Admin Email</label>
       <input type="email" id="adminEmail" placeholder="admin@yourdomain.com" />
       <label>Password</label>
       <input type="password" id="adminPass" placeholder="••••••••" />
-      <button class="btn btn-blue" id="loginBtn" style="width:100%; margin-top:18px;">Sign In to Back-Office</button>
+      <button class="btn btn-blue" id="loginBtn" style="width:100%; margin-top:16px;">Sign In</button>
       <div id="loginError" style="color:var(--accent-crimson); font-size:12px; margin-top:10px;"></div>
     </div>
   </div>
 
-  <!-- 2. BACK-OFFICE LAYOUT -->
-  <div class="app-layout" id="adminApp">
-    <!-- Left Navigation Sidebar -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-head">
-        <div class="brand-logo" style="margin:0;">
-          <div class="brand-badge" style="width:28px; height:28px; font-size:14px;">B</div>
-          <div>
-            <div class="brand-title" style="font-size:14px;">BETX</div>
-            <div class="brand-sub" style="font-size:9px;">ADMIN</div>
+  <!-- 2. BACK-OFFICE SHELL -->
+  <div class="app-shell" id="adminApp">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-box">
+        <button class="menu-toggle" id="sidebarToggle">☰</button>
+        <div class="brand-icon">B</div>
+        <div class="brand-text">
+          <strong>BETX</strong>
+          <span>ADMIN</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="tz-pill">🌐 Kolkata <b>GMT+5:30</b></div>
+        <div class="staff-badge">
+          <div class="staff-info">
+            <div id="adminEmailText" style="font-weight:600;">Admin Staff</div>
+            <div class="staff-online">online</div>
+          </div>
+          <div class="staff-avatar">👤</div>
+        </div>
+        <button class="btn btn-slate btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="body-split">
+      <!-- Left Sidebar Menu (Exact Tree from Screenshot) -->
+      <aside class="sidebar" id="sidebar">
+        <button class="nav-item active" data-pane="pane-dashboard">
+          <span class="nav-left"><span class="nav-ico">⊞</span> Dashboard</span>
+        </button>
+
+        <div class="nav-group">
+          <button class="nav-item group-toggle">
+            <span class="nav-left"><span class="nav-ico">👥</span> Team Management</span>
+            <span class="nav-caret">▾</span>
+          </button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-settings">Role Management</button>
+            <button class="sub-item" data-pane="pane-settings">Team Members</button>
           </div>
         </div>
-        <button class="btn btn-slate btn-sm" id="closeSidebarBtn" style="display:none;">✕</button>
-      </div>
 
-      <div class="nav-scroll">
-        <button class="nav-btn active" data-view="dashboardView">📊 Dashboard</button>
+        <button class="nav-item" data-pane="pane-users">
+          <span class="nav-left"><span class="nav-ico">👤</span> Users</span>
+        </button>
 
-        <div class="nav-group-label">Players &amp; Wallets</div>
-        <button class="nav-btn" data-view="usersView">👥 Users &amp; Balances</button>
+        <button class="nav-item" data-pane="pane-cms">
+          <span class="nav-left"><span class="nav-ico">🔔</span> Notifications</span>
+        </button>
 
-        <div class="nav-group-label">CMS Management</div>
-        <button class="nav-btn" data-view="cmsView">🖼️ Sliders &amp; Banners</button>
-
-        <div class="nav-group-label">Game Engine</div>
-        <button class="nav-btn" data-view="gamesView">🎮 Games &amp; Categories</button>
-
-        <div class="nav-group-label">Settings</div>
-        <button class="nav-btn" data-view="settingsView">⚙️ Website Setup</button>
-      </div>
-    </aside>
-
-    <!-- Right Main Panel -->
-    <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-toggle" id="openSidebarBtn">☰</button>
-          <span style="font-size:13px; font-weight:600;" id="currentPageTitle">Dashboard</span>
+        <div class="nav-group">
+          <button class="nav-item group-toggle">
+            <span class="nav-left"><span class="nav-ico">%</span> Offers Management</span>
+            <span class="nav-caret">▾</span>
+          </button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-cms">Campaign Builder</button>
+            <button class="sub-item" data-pane="pane-cms">Affiliate Settings</button>
+            <button class="sub-item" data-pane="pane-cms">VIP Levels</button>
+          </div>
         </div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <div class="status-pill"><span class="dot-live"></span><span id="adminUserLabel">Admin Staff</span></div>
-          <button class="btn btn-slate btn-sm" id="logoutBtn">Logout</button>
-        </div>
-      </header>
 
-      <div class="workspace">
-        <!-- LIVE KPI CARDS (Always visible at top) -->
+        <div class="nav-group open">
+          <button class="nav-item group-toggle">
+            <span class="nav-left"><span class="nav-ico">📄</span> CMS Management</span>
+            <span class="nav-caret">▾</span>
+          </button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-cms">Pages Content</button>
+            <button class="sub-item" data-pane="pane-cms">Sliders &amp; Banners</button>
+            <button class="sub-item" data-pane="pane-cms">Logos &amp; Branding</button>
+            <button class="sub-item" data-pane="pane-cms">Footer Settings</button>
+            <button class="sub-item" data-pane="pane-cms">Social Links</button>
+            <button class="sub-item" data-pane="pane-cms">Help Center</button>
+            <button class="sub-item" data-pane="pane-cms">Affiliate CMS</button>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item group-toggle">
+            <span class="nav-left"><span class="nav-ico">📈</span> Analytics &amp; Reports</span>
+            <span class="nav-caret">▾</span>
+          </button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-users">User Reports</button>
+            <button class="sub-item" data-pane="pane-logs">Financial &amp; Bonus Logs</button>
+            <button class="sub-item" data-pane="pane-games">Global Game History</button>
+            <button class="sub-item" data-pane="pane-dashboard">GGR &amp; Analytics</button>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item group-toggle">
+            <span class="nav-left"><span class="nav-ico">💳</span> Manage Payment</span>
+            <span class="nav-caret">▾</span>
+          </button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-users">Withdrawal</button>
+            <button class="sub-item" data-pane="pane-users">Deposit</button>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item group-toggle">
+            <span class="nav-left"><span class="nav-ico">⚙️</span> Settings</span>
+            <span class="nav-caret">▾</span>
+          </button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-settings">Website Setup</button>
+            <button class="sub-item" data-pane="pane-settings">Auth Requirements</button>
+            <button class="sub-item" data-pane="pane-settings">Gateway Keys</button>
+          </div>
+        </div>
+
+        <div class="nav-group open">
+          <button class="nav-item group-toggle">
+            <span class="nav-left"><span class="nav-ico">🎯</span> Game Engine</span>
+            <span class="nav-caret">▾</span>
+          </button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-games">Aggregators</button>
+            <button class="sub-item" data-pane="pane-games">Providers</button>
+            <button class="sub-item" data-pane="pane-games">Categories</button>
+            <button class="sub-item" data-pane="pane-games">Groups</button>
+            <button class="sub-item" data-pane="pane-games">Games</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Right Workspace -->
+      <main class="workspace">
+        <div class="dash-header">
+          <div class="dash-sub" id="viewSubtitle">Live platform activity overview</div>
+          <div class="filter-pill">All Time 📅</div>
+        </div>
+
+        <!-- KPI CARDS (ALWAYS ON DASHBOARD) -->
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-head"><span>Total Users</span><span class="kpi-icon">👥</span></div>
-            <div class="kpi-val" id="kpiUsers">0</div>
-            <span class="kpi-sub">Registered Browser IDs</span>
+            <div class="kpi-top">
+              <span class="kpi-label">TOTAL DEPOSIT (WALLETS)</span>
+              <span class="kpi-badge">↻</span>
+            </div>
+            <div class="kpi-amount" id="kpiTotalDeposit">≈ ₹0.00</div>
+            <div class="kpi-chips">
+              <span class="chip" id="chipUsers">0 USERS</span>
+              <span class="chip">INR LIVE</span>
+              <span class="chip">RTDB SYNC</span>
+            </div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-head"><span>Total User Wallets</span><span class="kpi-icon">💰</span></div>
-            <div class="kpi-val" id="kpiBalance">₹0.00</div>
-            <span class="kpi-sub">Live INR Liability</span>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-head"><span>Active Games</span><span class="kpi-icon">🎮</span></div>
-            <div class="kpi-val" id="kpiGames">0</div>
-            <span class="kpi-sub">Synced to index.html</span>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-head"><span>Portal Status</span><span class="kpi-icon">⚡</span></div>
-            <div class="kpi-val" id="kpiStatus" style="font-size:18px; color:var(--accent-emerald);">ONLINE</div>
-            <span class="kpi-sub">Realtime WebSocket Active</span>
-          </div>
-        </div>
 
-        <!-- VIEW 1: DASHBOARD OVERVIEW -->
-        <div class="view-section active" id="dashboardView">
-          <div class="panel-card">
-            <div class="panel-title">System Sync Overview</div>
-            <p style="font-size:13px; color:var(--text-secondary); margin:0 0 14px; line-height:1.5;">
-              Connected directly to Firebase Realtime Database. Any updates made in <strong>Users &amp; Balances</strong>, <strong>Sliders &amp; Banners</strong>, or <strong>Games &amp; Categories</strong> push immediately to your user portal (<code>index.html</code>).
-            </p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="btn btn-blue" onclick="switchView('gamesView', 'Games & Categories')">+ Add New Game</button>
-              <button class="btn btn-slate" onclick="switchView('usersView', 'Users & Balances')">Manage User Wallets</button>
-              <button class="btn btn-slate" onclick="switchView('cmsView', 'Sliders & Banners')">Edit Hero Banner</button>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">TOTAL WITHDRAW</span>
+              <span class="kpi-badge">↗</span>
+            </div>
+            <div class="kpi-amount" id="kpiTotalWithdraw">≈ ₹0.00</div>
+            <div class="kpi-chips">
+              <span class="chip">DEDUCTED SUM</span>
+              <span class="chip">INSTANT</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">ACTIVE GAMES / GGR</span>
+              <span class="kpi-badge">📈</span>
+            </div>
+            <div class="kpi-amount" id="kpiGamesCount">0 Games</div>
+            <div class="kpi-chips">
+              <span class="chip" id="chipStatus">PORTAL: ONLINE</span>
+              <span class="chip">LOBBY LIVE</span>
             </div>
           </div>
         </div>
 
-        <!-- VIEW 2: USERS & WALLETS -->
-        <div class="view-section" id="usersView">
+        <!-- SYNC STATUS BANNER (MATCHES SCREENSHOT) -->
+        <div class="sync-banner">
+          <span class="sync-dot"></span>
+          <span>Firebase Realtime Database connected normally. Deposits, withdrawals, users, banners, and live game lobby are synced to <code>index.html</code>.</span>
+        </div>
+
+        <!-- PANE 1: DASHBOARD QUICK ACTIONS -->
+        <div class="view-pane active" id="pane-dashboard">
           <div class="panel-card">
-            <div class="panel-title">Player Wallets (Live Credit / Debit)</div>
+            <div class="panel-head">Quick Back-Office Controls</div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-blue" onclick="openPane('pane-games')">+ Add Game to Lobby</button>
+              <button class="btn btn-slate" onclick="openPane('pane-users')">Manage Player Deposits / Withdrawals</button>
+              <button class="btn btn-slate" onclick="openPane('pane-cms')">Edit Banners &amp; Notifications</button>
+              <button class="btn btn-slate" onclick="openPane('pane-settings')">Website Maintenance Setup</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANE 2: USERS & PAYMENT MANAGEMENT -->
+        <div class="view-pane" id="pane-users">
+          <div class="panel-card">
+            <div class="panel-head">Users &amp; Live Wallet Balances</div>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>User ID</th>
-                    <th>Current Balance</th>
-                    <th>Adjust Amount (₹)</th>
-                    <th>Actions</th>
+                    <th>Player ID</th>
+                    <th>Live Wallet Balance</th>
+                    <th>Amount (₹)</th>
+                    <th>Deposit / Withdraw</th>
                   </tr>
                 </thead>
                 <tbody id="usersTableBody">
-                  <tr><td colspan="4" style="color:var(--text-muted);">No users registered yet.</td></tr>
+                  <tr><td colspan="4" style="color:var(--text-muted);">Waiting for users...</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </div>
 
-        <!-- VIEW 3: CMS MANAGEMENT (BANNERS & ANNOUNCEMENTS) -->
-        <div class="view-section" id="cmsView">
+        <!-- PANE 3: CMS MANAGEMENT (BANNERS, BRANDING, NOTIFICATIONS) -->
+        <div class="view-pane" id="pane-cms">
           <div class="panel-card">
-            <div class="panel-title">Hero Banner &amp; Announcement Ticker</div>
-            <label>Hero Banner Main Headline</label>
-            <input type="text" id="bannerInput" placeholder="e.g., DOWNLOAD APP NOW" />
+            <div class="panel-head">CMS — Sliders, Banners &amp; Announcements</div>
+            <label>Hero Slider Main Headline</label>
+            <input type="text" id="bannerInput" placeholder="DOWNLOAD APP NOW" />
 
-            <label>Hero Multiplier / Pool Badge</label>
-            <input type="text" id="highlightInput" placeholder="e.g., 2208x or ₹50,000" />
+            <label>Hero Multiplier / Promo Badge</label>
+            <input type="text" id="highlightInput" placeholder="2208x" />
 
-            <label>Notice Ticker Message</label>
-            <textarea id="messageInput" rows="3" placeholder="Dear Valued Member, welcome to our upgraded platform..."></textarea>
+            <label>Scrolling Notification Ticker Message</label>
+            <textarea id="messageInput" rows="3" placeholder="Dear Valued Member, welcome to the platform..."></textarea>
 
-            <button class="btn btn-blue" id="saveCmsBtn" style="margin-top:14px;">Publish CMS Changes Live</button>
-            <span id="cmsStatus" style="font-size:12px; color:var(--accent-emerald); margin-left:10px;"></span>
+            <button class="btn btn-blue" id="saveCmsBtn" style="margin-top:14px;">Publish CMS Changes</button>
+            <span id="cmsSavedMsg" style="font-size:12px; color:var(--accent-emerald); margin-left:10px;"></span>
           </div>
         </div>
 
-        <!-- VIEW 4: GAME ENGINE (ADD / MANAGE GAMES) -->
-        <div class="view-section" id="gamesView">
+        <!-- PANE 4: GAME ENGINE -->
+        <div class="view-pane" id="pane-games">
           <div class="panel-card">
-            <div class="panel-title">Add Game to User Portal</div>
-            <div class="form-grid">
+            <div class="panel-head">Game Engine — Add Game to User Lobby</div>
+            <div class="grid-form">
               <div>
                 <label>Game Title</label>
-                <input type="text" id="gameTitle" placeholder="e.g., Chicken Road" />
+                <input type="text" id="gameTitle" placeholder="Chicken Road" />
               </div>
               <div>
                 <label>Category</label>
@@ -327,7 +482,7 @@
                 <input type="text" id="gameEmoji" placeholder="🐔" />
               </div>
               <div>
-                <label>Badge Tag</label>
+                <label>Tag Badge</label>
                 <input type="text" id="gameBadge" placeholder="HOT / 2208x" />
               </div>
               <div>
@@ -335,15 +490,15 @@
                 <input type="text" id="gameRtp" placeholder="97.36%" />
               </div>
               <div>
-                <label>Game URL (Optional)</label>
+                <label>Game File / URL</label>
                 <input type="text" id="gameUrl" placeholder="chicken.html" />
               </div>
             </div>
-            <button class="btn btn-blue" id="addGameBtn" style="margin-top:14px;">+ Add Game to Lobby</button>
+            <button class="btn btn-blue" id="addGameBtn" style="margin-top:14px;">+ Add Game</button>
           </div>
 
           <div class="panel-card">
-            <div class="panel-title">Active Lobby Games</div>
+            <div class="panel-head">Lobby Games Directory</div>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -352,7 +507,7 @@
                     <th>Category</th>
                     <th>RTP</th>
                     <th>Status</th>
-                    <th>Controls</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="gamesTableBody"></tbody>
@@ -361,24 +516,37 @@
           </div>
         </div>
 
-        <!-- VIEW 5: WEBSITE SETUP -->
-        <div class="view-section" id="settingsView">
+        <!-- PANE 5: SETTINGS -->
+        <div class="view-pane" id="pane-settings">
           <div class="panel-card">
-            <div class="panel-title">Portal Maintenance &amp; Access</div>
-            <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-input); padding:14px; border-radius:8px; border:1px solid var(--border-subtle);">
+            <div class="panel-head">Website Setup &amp; Maintenance</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-input); padding:14px; border-radius:6px; border:1px solid var(--border-subtle);">
               <div>
-                <div style="font-weight:600; font-size:14px;">Maintenance Mode</div>
-                <div style="font-size:12px; color:var(--text-secondary);">Locks index.html behind an Under Maintenance screen for all visitors.</div>
+                <div style="font-weight:600; font-size:13px;">Maintenance Mode</div>
+                <div style="font-size:11.5px; color:var(--text-secondary);">Locks user access on <code>index.html</code> while updates run.</div>
               </div>
-              <input type="checkbox" id="maintenanceToggle" style="width:20px; height:20px; cursor:pointer;" />
+              <input type="checkbox" id="maintenanceToggle" style="width:18px; height:18px; cursor:pointer;" />
             </div>
-            <button class="btn btn-blue" id="saveSettingsBtn" style="margin-top:14px;">Save Website Setup</button>
-            <span id="settingsStatus" style="font-size:12px; color:var(--accent-emerald); margin-left:10px;"></span>
+            <button class="btn btn-blue" id="saveSettingsBtn" style="margin-top:14px;">Save Settings</button>
+            <span id="settingsSavedMsg" style="font-size:12px; color:var(--accent-emerald); margin-left:10px;"></span>
           </div>
         </div>
 
-      </div>
+        <!-- PANE 6: FINANCIAL LOGS -->
+        <div class="view-pane" id="pane-logs">
+          <div class="panel-card">
+            <div class="panel-head">Recent Deposit &amp; Withdrawal Logs</div>
+            <div id="logsContainer" style="font-size:12px; color:var(--text-secondary);">No transactions recorded in this session yet.</div>
+          </div>
+        </div>
+      </main>
     </div>
+
+    <!-- Bottom Disclaimer Strip (Matches Screenshot) -->
+    <footer class="footer-bar">
+      <span>BETX Back-Office • Realtime Sync Engine</span>
+      <span class="disclaimer-warn">⚠ Admin Panel: All balance and game changes apply immediately in production.</span>
+    </footer>
   </div>
 
   <script type="module">
@@ -401,26 +569,30 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // Sidebar Navigation & Mobile Drawer
+    // Sidebar Expand/Collapse & Pane Switching
     const sidebar = document.getElementById("sidebar");
-    document.getElementById("openSidebarBtn").onclick = () => sidebar.classList.add("open");
-    document.getElementById("closeSidebarBtn").onclick = () => sidebar.classList.remove("open");
+    document.getElementById("sidebarToggle").onclick = () => sidebar.classList.toggle("open");
 
-    window.switchView = (viewId, label) => {
-      document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
-      document.getElementById(viewId).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.view === viewId);
+    document.querySelectorAll(".group-toggle").forEach(btn => {
+      btn.onclick = () => btn.parentElement.classList.toggle("open");
+    });
+
+    window.openPane = (paneId) => {
+      document.querySelectorAll(".view-pane").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById(paneId);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-item[data-pane], .sub-item[data-pane]").forEach(el => {
+        el.classList.toggle("active", el.dataset.pane === paneId);
       });
-      if (label) document.getElementById("currentPageTitle").textContent = label;
       sidebar.classList.remove("open");
     };
 
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.onclick = () => switchView(btn.dataset.view, btn.textContent.replace(/^[^\w]+/, ""));
+    document.querySelectorAll("[data-pane]").forEach(btn => {
+      btn.onclick = () => openPane(btn.dataset.pane);
     });
 
-    // Firebase Authentication
+    // Firebase Auth
     document.getElementById("loginBtn").onclick = async () => {
       const email = document.getElementById("adminEmail").value.trim();
       const pass = document.getElementById("adminPass").value;
@@ -439,16 +611,24 @@
       if (user) {
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("adminApp").style.display = "flex";
-        document.getElementById("adminUserLabel").textContent = user.email;
-        startRealtimeSync();
+        document.getElementById("adminEmailText").textContent = user.email;
+        initRealtimeSync();
       } else {
         document.getElementById("loginScreen").style.display = "flex";
         document.getElementById("adminApp").style.display = "none";
       }
     });
 
-    function startRealtimeSync() {
-      // 1. Site Settings & CMS Sync
+    let totalWithdrawnSession = 0;
+    const sessionLogs = [];
+
+    function addLog(text) {
+      sessionLogs.unshift(`[${new Date().toLocaleTimeString()}] ${text}`);
+      document.getElementById("logsContainer").innerHTML = sessionLogs.map(l => `<div style="padding:6px 0; border-bottom:1px solid var(--border-subtle);">${l}</div>`).join("");
+    }
+
+    function initRealtimeSync() {
+      // 1. Site Settings & CMS
       const settingsRef = ref(db, "siteSettings");
       onValue(settingsRef, (snap) => {
         const data = snap.val() || {};
@@ -457,10 +637,7 @@
         document.getElementById("messageInput").value = data.message || "";
         const isMaint = Boolean(data.maintenance);
         document.getElementById("maintenanceToggle").checked = isMaint;
-
-        const statusEl = document.getElementById("kpiStatus");
-        statusEl.textContent = isMaint ? "MAINTENANCE" : "ONLINE";
-        statusEl.style.color = isMaint ? "var(--accent-crimson)" : "var(--accent-emerald)";
+        document.getElementById("chipStatus").textContent = isMaint ? "PORTAL: MAINTENANCE" : "PORTAL: ONLINE";
       });
 
       document.getElementById("saveCmsBtn").onclick = async () => {
@@ -469,68 +646,76 @@
           highlight: document.getElementById("highlightInput").value,
           message: document.getElementById("messageInput").value
         });
-        const st = document.getElementById("cmsStatus");
-        st.textContent = "✓ Published live";
-        setTimeout(() => (st.textContent = ""), 2500);
+        const msg = document.getElementById("cmsSavedMsg");
+        msg.textContent = "✓ Published";
+        setTimeout(() => (msg.textContent = ""), 2500);
       };
 
       document.getElementById("saveSettingsBtn").onclick = async () => {
         await update(settingsRef, {
           maintenance: document.getElementById("maintenanceToggle").checked
         });
-        const st = document.getElementById("settingsStatus");
-        st.textContent = "✓ Saved";
-        setTimeout(() => (st.textContent = ""), 2500);
+        const msg = document.getElementById("settingsSavedMsg");
+        msg.textContent = "✓ Saved";
+        setTimeout(() => (msg.textContent = ""), 2500);
       };
 
-      // 2. Users & Wallets Sync
+      // 2. Users & Wallets
       onValue(ref(db, "users"), (snap) => {
         const tbody = document.getElementById("usersTableBody");
         const users = snap.val();
         tbody.innerHTML = "";
 
         if (!users) {
-          document.getElementById("kpiUsers").textContent = "0";
-          document.getElementById("kpiBalance").textContent = "₹0.00";
+          document.getElementById("kpiTotalDeposit").textContent = "≈ ₹0.00";
+          document.getElementById("chipUsers").textContent = "0 USERS";
           tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">No users connected yet.</td></tr>';
           return;
         }
 
         const entries = Object.entries(users);
-        let totalWalletSum = 0;
+        let totalSum = 0;
 
         entries.forEach(([uid, u]) => {
           const bal = Number(u.balance || 0);
-          totalWalletSum += bal;
+          totalSum += bal;
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td><strong>${uid}</strong></td>
             <td style="color:var(--accent-gold); font-weight:700;">₹${bal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-            <td><input type="number" id="in-${uid}" placeholder="100" style="width:110px; padding:6px 8px;" /></td>
+            <td><input type="number" id="amt-${uid}" placeholder="100" style="width:100px; padding:5px 8px;" /></td>
             <td>
-              <button class="btn btn-emerald btn-sm" data-act="add" data-uid="${uid}">+Deposit</button>
-              <button class="btn btn-crimson btn-sm" data-act="sub" data-uid="${uid}">-Deduct</button>
+              <button class="btn btn-emerald btn-sm" data-act="dep" data-uid="${uid}">+Deposit</button>
+              <button class="btn btn-crimson btn-sm" data-act="wd" data-uid="${uid}">-Withdraw</button>
             </td>
           `;
           tbody.appendChild(tr);
         });
 
-        document.getElementById("kpiUsers").textContent = entries.length;
-        document.getElementById("kpiBalance").textContent = "₹" + totalWalletSum.toLocaleString("en-IN", { minimumFractionDigits: 2 });
+        document.getElementById("kpiTotalDeposit").textContent = "≈ ₹" + totalSum.toLocaleString("en-IN", { minimumFractionDigits: 2 });
+        document.getElementById("chipUsers").textContent = `${entries.length} USERS`;
 
         tbody.querySelectorAll("button").forEach(btn => {
           btn.onclick = () => {
             const uid = btn.dataset.uid;
-            const amt = Number(document.getElementById("in-" + uid).value || 0);
+            const amt = Number(document.getElementById("amt-" + uid).value || 0);
             if (!amt) return;
             const cur = Number(users[uid].balance || 0);
-            const next = btn.dataset.act === "add" ? cur + amt : Math.max(0, cur - amt);
-            update(ref(db, "users/" + uid), { balance: next });
+            if (btn.dataset.act === "dep") {
+              update(ref(db, "users/" + uid), { balance: cur + amt });
+              addLog(`Deposited ₹${amt} to ${uid}`);
+            } else {
+              const deducted = Math.min(cur, amt);
+              totalWithdrawnSession += deducted;
+              document.getElementById("kpiTotalWithdraw").textContent = "≈ ₹" + totalWithdrawnSession.toLocaleString("en-IN", { minimumFractionDigits: 2 });
+              update(ref(db, "users/" + uid), { balance: Math.max(0, cur - amt) });
+              addLog(`Withdrew ₹${deducted} from ${uid}`);
+            }
           };
         });
       });
 
-      // 3. Game Engine Sync
+      // 3. Game Engine
       const itemsRef = ref(db, "items");
       document.getElementById("addGameBtn").onclick = async () => {
         const title = document.getElementById("gameTitle").value.trim();
@@ -557,24 +742,25 @@
         tbody.innerHTML = "";
 
         if (!items) {
-          document.getElementById("kpiGames").textContent = "0";
-          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">No custom games added yet.</td></tr>';
+          document.getElementById("kpiGamesCount").textContent = "0 Games";
+          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">No games added yet.</td></tr>';
           return;
         }
 
         const entries = Object.entries(items);
-        document.getElementById("kpiGames").textContent = entries.filter(([, g]) => g.active !== false).length;
+        const activeCount = entries.filter(([, g]) => g.active !== false).length;
+        document.getElementById("kpiGamesCount").textContent = `${activeCount} Active`;
 
         entries.forEach(([id, g]) => {
-          const active = g.active !== false;
+          const isActive = g.active !== false;
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td><strong>${g.emoji || "🎮"} ${g.title}</strong> <span class="badge badge-gold">${g.badge || "HOT"}</span></td>
+            <td><strong>${g.emoji || "🎮"} ${g.title}</strong> <span class="tag tag-gold">${g.badge || "HOT"}</span></td>
             <td>${g.category || "ALL"}</td>
             <td>${g.rtp || "97.00%"}</td>
-            <td><span class="badge ${active ? "badge-green" : "badge-red"}">${active ? "ACTIVE" : "HIDDEN"}</span></td>
+            <td><span class="tag ${isActive ? "tag-green" : "tag-red"}">${isActive ? "ONLINE" : "HIDDEN"}</span></td>
             <td>
-              <button class="btn btn-slate btn-sm" data-tog="${id}">${active ? "Hide" : "Show"}</button>
+              <button class="btn btn-slate btn-sm" data-tog="${id}">${isActive ? "Hide" : "Show"}</button>
               <button class="btn btn-crimson btn-sm" data-del="${id}">Delete</button>
             </td>
           `;
