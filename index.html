@@ -3,44 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>User View</title>
+  <title>Live User Portal</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0d1117; color: #f0f6fc; display: flex; justify-content: center; padding: 24px; }
-    .container { width: 100%; max-width: 480px; }
-    .banner { background: linear-gradient(90deg, #b45309, #d97706); color: #fff; padding: 12px 16px; border-radius: 10px; font-weight: 600; margin-bottom: 16px; text-align: center; }
-    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-    .label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
-    .value { font-size: 28px; font-weight: 700; color: #f59e0b; margin-top: 6px; }
-    .status-dot { display: inline-block; width: 8px; height: 8px; background: #22c55e; border-radius: 50%; margin-right: 6px; }
-    #maintenanceScreen { display: none; text-align: center; padding: 40px 20px; background: #161b22; border: 1px solid #ef4444; border-radius: 12px; }
+    body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; padding: 20px; }
+    .container { width: 100%; max-width: 520px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: #111827; border: 1px solid #1f2937; padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; }
+    .uid-box { font-size: 12px; color: #9ca3af; }
+    .uid-box strong { color: #e5e7eb; display: block; font-size: 13px; margin-top: 2px; }
+    .wallet-badge { background: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; color: #fbbf24; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 16px; }
+    .banner { background: linear-gradient(90deg, #b45309, #d97706); color: #fff; padding: 12px 16px; border-radius: 10px; font-weight: 600; margin-bottom: 14px; text-align: center; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+    .label { font-size: 11px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.6px; }
+    .highlight-val { font-size: 28px; font-weight: 800; color: #f59e0b; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+    .item-card { background: #1f2937; border: 1px solid #374151; border-radius: 10px; padding: 14px; }
+    .item-title { font-weight: 700; font-size: 15px; color: #fff; }
+    .item-tag { display: inline-block; font-size: 11px; background: #065f46; color: #6ee7b7; padding: 2px 8px; border-radius: 999px; margin-top: 6px; }
+    .item-desc { font-size: 12px; color: #9ca3af; margin-top: 8px; line-height: 1.4; }
+    #maintenanceScreen { display: none; text-align: center; padding: 48px 20px; background: #111827; border: 1px solid #ef4444; border-radius: 12px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div id="maintenanceScreen">
-      <h2>Under Maintenance</h2>
-      <p style="color:#8b949e;">We are updating the system. Please check back shortly.</p>
+      <h2 style="color:#ef4444; margin-top:0;">System Under Maintenance</h2>
+      <p style="color:#9ca3af;">Updates are in progress. Please check back shortly.</p>
     </div>
 
     <div id="mainContent">
+      <div class="topbar">
+        <div class="uid-box">Your User ID<strong id="displayUid">Loading...</strong></div>
+        <div class="wallet-badge" id="userBalance">₹0.00</div>
+      </div>
+
       <div class="banner" id="liveBanner">Connecting...</div>
 
       <div class="card">
-        <div class="label"><span class="status-dot"></span>Live Featured Rate</div>
-        <div class="value" id="liveHighlight">₹0</div>
+        <div class="label">Featured Pool / Rate</div>
+        <div class="highlight-val" id="liveHighlight">₹0</div>
+        <p id="liveMessage" style="margin: 10px 0 0; font-size: 14px; color: #d1d5db; line-height: 1.4;"></p>
       </div>
 
       <div class="card">
-        <div class="label">Latest Update</div>
-        <p id="liveMessage" style="margin: 8px 0 0; line-height: 1.5; color: #c9d1d9;">Waiting for updates...</p>
+        <div class="label">Live Games &amp; Offers</div>
+        <div class="grid" id="itemsGrid">
+          <div style="color:#6b7280; font-size:13px;">Loading items...</div>
+        </div>
       </div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
@@ -55,16 +71,60 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    // 1. Assign or load persistent User ID for this browser
+    let uid = localStorage.getItem("portal_uid");
+    if (!uid) {
+      uid = "USR-" + Math.floor(100000 + Math.random() * 900000);
+      localStorage.setItem("portal_uid", uid);
+    }
+    document.getElementById("displayUid").textContent = uid;
+
+    // 2. Listen to this specific user's wallet balance
+    const userRef = ref(db, "users/" + uid);
+    onValue(userRef, (snapshot) => {
+      if (!snapshot.exists()) {
+        set(userRef, { balance: 0, joinedAt: Date.now() });
+        return;
+      }
+      const userData = snapshot.val();
+      const bal = Number(userData.balance || 0);
+      document.getElementById("userBalance").textContent = "₹" + bal.toLocaleString("en-IN", { minimumFractionDigits: 2 });
+    });
+
+    // 3. Listen to global site settings
     onValue(ref(db, "siteSettings"), (snapshot) => {
       const data = snapshot.val() || {};
-
-      const isMaintenance = Boolean(data.maintenance);
-      document.getElementById("maintenanceScreen").style.display = isMaintenance ? "block" : "none";
-      document.getElementById("mainContent").style.display = isMaintenance ? "none" : "block";
+      const isMaint = Boolean(data.maintenance);
+      document.getElementById("maintenanceScreen").style.display = isMaint ? "block" : "none";
+      document.getElementById("mainContent").style.display = isMaint ? "none" : "block";
 
       document.getElementById("liveBanner").textContent = data.banner || "Welcome!";
       document.getElementById("liveHighlight").textContent = data.highlight || "₹0";
       document.getElementById("liveMessage").textContent = data.message || "No announcements right now.";
+    });
+
+    // 4. Listen to live dynamic items list
+    onValue(ref(db, "items"), (snapshot) => {
+      const grid = document.getElementById("itemsGrid");
+      const items = snapshot.val();
+      grid.innerHTML = "";
+
+      if (!items) {
+        grid.innerHTML = '<div style="color:#6b7280; font-size:13px;">No active items yet.</div>';
+        return;
+      }
+
+      Object.entries(items).forEach(([id, item]) => {
+        if (item.active === false) return;
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+          <div class="item-title">${item.title || "Untitled"}</div>
+          <span class="item-tag">${item.badge || "LIVE"}</span>
+          <div class="item-desc">${item.desc || ""}</div>
+        `;
+        grid.appendChild(card);
+      });
     });
   </script>
 </body>
