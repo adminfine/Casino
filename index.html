@@ -348,6 +348,7 @@
 
     .btn-neon { background: var(--neon); color: #041606; border-color: var(--neon); }
     .btn-neon:hover { background: var(--neon-hover); }
+    .btn-danger { background: rgba(237, 65, 99, 0.16); color: var(--danger); border-color: rgba(237, 65, 99, 0.4); }
 
     /* Game Stage View */
     #gameStageView { display: none; }
@@ -401,7 +402,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 12, 18, 0.84);
+      background: rgba(5, 12, 18, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
@@ -416,8 +417,15 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       width: 100%;
-      max-width: 440px;
-      padding: 20px;
+      max-width: 430px;
+      padding: 22px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
     .toast {
@@ -457,16 +465,17 @@
   <header>
     <div class="brand" onclick="closeGameStage()">⚡ BET<span>X</span></div>
 
-    <div class="wallet-bar">
+    <div class="wallet-bar" id="walletBar" style="display:none">
       <div class="wallet-bal">
         <span class="sym">₹</span>
-        <span id="userBalanceEl">1,000.00</span>
+        <span id="userBalanceEl">0.00</span>
       </div>
       <button class="wallet-btn" onclick="openCashierModal()">Wallet</button>
     </div>
 
     <div class="header-actions">
-      <button class="icon-btn" id="userBadgeBtn" onclick="openProfileModal()">👤 Player</button>
+      <button class="icon-btn" id="guestAuthBtn" onclick="openAuthModal('login')">Sign In / Register</button>
+      <button class="icon-btn" id="userBadgeBtn" style="display:none" onclick="openProfileModal()">👤 Player</button>
       <button class="icon-btn" onclick="toggleChat()">💬</button>
     </div>
   </header>
@@ -482,7 +491,10 @@
             <h1>Welcome to BetX Originals</h1>
             <p>Provably fair crash, mines, dice, and instant arcade games synchronized live with real-time payouts.</p>
           </div>
-          <button class="btn btn-neon" onclick="playFeaturedGame()">▶ Play Featured Game</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="heroRegisterBtn" onclick="openAuthModal('register')">Create Free Account</button>
+            <button class="btn btn-neon" onclick="playFeaturedGame()">▶ Play Featured Game</button>
+          </div>
         </div>
 
         <div class="cat-bar" id="catBar">
@@ -545,6 +557,37 @@
     </aside>
   </div>
 
+  <!-- LOGIN / REGISTER MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 id="authModalTitle">Sign In to BetX</h3>
+        <button class="icon-btn" onclick="closeModal('authModal')">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="btn btn-neon" id="authTabLogin" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="btn" id="authTabRegister" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Username *</label>
+          <input type="text" id="authUsername" required minlength="3" maxlength="20" placeholder="Enter username" autocomplete="username" />
+        </div>
+        <div>
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Password *</label>
+          <input type="password" id="authPassword" required minlength="4" placeholder="Enter password" autocomplete="current-password" />
+        </div>
+        <div id="authConfirmWrap" style="display:none">
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Confirm Password *</label>
+          <input type="password" id="authConfirmPassword" placeholder="Re-enter password" autocomplete="new-password" />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-neon" style="width:100%;padding:12px;font-size:0.92rem">Sign In</button>
+      </form>
+    </div>
+  </div>
+
   <!-- CASHIER MODAL -->
   <div class="modal-backdrop" id="cashierModal">
     <div class="modal">
@@ -582,12 +625,13 @@
         <button class="icon-btn" onclick="closeModal('profileModal')">✕</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:12px">
-        <div>
-          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Display Username</label>
-          <input type="text" id="usernameInput" />
+        <div style="background:var(--bg-base);border:1px solid var(--border);border-radius:10px;padding:12px">
+          <div style="font-size:0.75rem;color:var(--text-muted)">Logged in as</div>
+          <div style="font-size:1.05rem;font-weight:800;margin-top:2px" id="profileNameText">—</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px">Player UID: <strong id="profileUidText">—</strong></div>
+          <div style="font-size:0.75rem;color:var(--neon);margin-top:2px">VIP Tier: <strong id="profileVipText">Bronze</strong></div>
         </div>
-        <div style="font-size:0.78rem;color:var(--text-muted)">Player UID: <strong id="profileUidText"></strong></div>
-        <button class="btn btn-neon" onclick="saveUsername()">Save Username</button>
+        <button class="btn btn-danger" style="width:100%" onclick="logoutPlayer()">Logout</button>
       </div>
     </div>
   </div>
@@ -609,21 +653,11 @@
     firebase.initializeApp(FIREBASE_CONFIG);
     const db = firebase.database();
 
-    // Player Session
-    let uid = localStorage.getItem('betx_player_uid');
-    if (!uid) {
-      uid = 'usr_' + Math.floor(10000 + Math.random() * 89999);
-      localStorage.setItem('betx_player_uid', uid);
-    }
-
-    let player = {
-      uid,
-      name: localStorage.getItem('betx_player_name') || ('Player_' + uid.slice(-4)),
-      vip: 'Bronze',
-      balance: 1000,
-      wagered: 0,
-      banned: false
-    };
+    // Session & Player State
+    let currentUid = localStorage.getItem('betx_auth_uid') || null;
+    let player = null;
+    let playerListenerRef = null;
+    let authMode = 'login';
 
     let gamesList = [];
     let selectedCategory = 'ALL';
@@ -647,28 +681,149 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function toggleChat() { document.getElementById('chatSidebar').classList.toggle('open'); }
 
-    // Sync Player Node with Firebase
-    function initPlayerSync() {
-      const playerRef = db.ref('betx/players/' + uid);
-      playerRef.once('value', snap => {
-        if (!snap.exists()) {
-          playerRef.set(player);
-        }
-      });
+    // --- AUTHENTICATION (LOGIN / REGISTER) ---
+    function openAuthModal(mode = 'login') {
+      switchAuthTab(mode);
+      openModal('authModal');
+    }
 
-      playerRef.on('value', snap => {
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('authModalTitle').textContent = isReg ? 'Create BetX Account' : 'Sign In to BetX';
+      document.getElementById('authTabLogin').className = isReg ? 'btn' : 'btn btn-neon';
+      document.getElementById('authTabRegister').className = isReg ? 'btn btn-neon' : 'btn';
+      document.getElementById('authConfirmWrap').style.display = isReg ? 'block' : 'none';
+      document.getElementById('authConfirmPassword').required = isReg;
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Account' : 'Sign In';
+    }
+
+    async function hashPassword(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(str);
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const rawUser = document.getElementById('authUsername').value.trim();
+      const cleanKey = rawUser.toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const pass = document.getElementById('authPassword').value;
+
+      if (cleanKey.length < 3) {
+        showToast('Username must be at least 3 letters/numbers.');
+        return;
+      }
+
+      const passHash = await hashPassword(pass);
+
+      if (authMode === 'register') {
+        const confirmPass = document.getElementById('authConfirmPassword').value;
+        if (pass !== confirmPass) {
+          showToast('Passwords do not match.');
+          return;
+        }
+
+        const unameSnap = await db.ref('betx/usernames/' + cleanKey).once('value');
+        if (unameSnap.exists()) {
+          showToast('Username already taken. Choose another or Sign In.');
+          return;
+        }
+
+        const newUid = 'usr_' + Date.now().toString(36) + Math.floor(100 + Math.random() * 900);
+        const newPlayer = {
+          uid: newUid,
+          name: rawUser,
+          usernameKey: cleanKey,
+          passwordHash: passHash,
+          vip: 'Bronze',
+          balance: 0,
+          wagered: 0,
+          banned: false,
+          createdAt: Date.now()
+        };
+
+        await db.ref('betx/usernames/' + cleanKey).set(newUid);
+        await db.ref('betx/players/' + newUid).set(newPlayer);
+
+        completeLoginSession(newUid);
+        closeModal('authModal');
+        showToast(`Welcome to BetX, ${rawUser}!`);
+      } else {
+        const unameSnap = await db.ref('betx/usernames/' + cleanKey).once('value');
+        if (!unameSnap.exists()) {
+          showToast('Account not found. Please Register first.');
+          return;
+        }
+
+        const foundUid = unameSnap.val();
+        const playerSnap = await db.ref('betx/players/' + foundUid).once('value');
+        const pData = playerSnap.val();
+
+        if (!pData || pData.passwordHash !== passHash) {
+          showToast('Incorrect password.');
+          return;
+        }
+
+        if (pData.banned) {
+          showToast('This account has been suspended.');
+          return;
+        }
+
+        completeLoginSession(foundUid);
+        closeModal('authModal');
+        showToast(`Welcome back, ${pData.name}!`);
+      }
+    }
+
+    function completeLoginSession(uid) {
+      currentUid = uid;
+      localStorage.setItem('betx_auth_uid', uid);
+      updateAuthHeaderUI(true);
+      attachPlayerSync(uid);
+    }
+
+    function logoutPlayer() {
+      if (playerListenerRef) {
+        playerListenerRef.off();
+        playerListenerRef = null;
+      }
+      currentUid = null;
+      player = null;
+      localStorage.removeItem('betx_auth_uid');
+      closeModal('profileModal');
+      closeGameStage();
+      updateAuthHeaderUI(false);
+      showToast('Logged out.');
+    }
+
+    function updateAuthHeaderUI(isLoggedIn) {
+      document.getElementById('walletBar').style.display = isLoggedIn ? 'flex' : 'none';
+      document.getElementById('userBadgeBtn').style.display = isLoggedIn ? 'inline-block' : 'none';
+      document.getElementById('guestAuthBtn').style.display = isLoggedIn ? 'none' : 'inline-block';
+      document.getElementById('heroRegisterBtn').style.display = isLoggedIn ? 'none' : 'inline-block';
+    }
+
+    function attachPlayerSync(uid) {
+      if (playerListenerRef) playerListenerRef.off();
+      playerListenerRef = db.ref('betx/players/' + uid);
+      playerListenerRef.on('value', snap => {
         const val = snap.val();
-        if (val) {
-          player = { ...player, ...val };
-          document.getElementById('userBalanceEl').textContent = formatINR(player.balance);
-          document.getElementById('userBadgeBtn').textContent = '👤 ' + player.name;
-          if (player.banned) {
-            alert('Your account has been suspended by an administrator.');
-          }
+        if (!val) {
+          logoutPlayer();
+          return;
+        }
+        player = { uid, ...val };
+        document.getElementById('userBalanceEl').textContent = formatINR(player.balance);
+        document.getElementById('userBadgeBtn').textContent = '👤 ' + player.name;
+        if (player.banned) {
+          logoutPlayer();
+          alert('Your account has been suspended by an administrator.');
         }
       });
 
-      // Listen for Admin Player Targeting rules
       db.ref('betx/player_targets/' + uid).on('value', snap => {
         if (snap.exists()) {
           playerTarget = { ...playerTarget, ...snap.val() };
@@ -676,7 +831,16 @@
       });
     }
 
-    // Listen to Games pushed from Admin Panel
+    function requireAuth() {
+      if (!currentUid || !player) {
+        openAuthModal('login');
+        showToast('Please Sign In or Register to continue.');
+        return false;
+      }
+      return true;
+    }
+
+    // --- GAMES & LOBBY ---
     function initGamesSync() {
       db.ref('betx/games').on('value', snap => {
         const val = snap.val();
@@ -729,12 +893,8 @@
       if (feat) launchGame(feat.id);
     }
 
-    // Launch Either Custom Uploaded/Pasted HTML, External URL, or Built-in Engine
     function launchGame(gameId) {
-      if (player.banned) {
-        showToast('Account suspended.');
-        return;
-      }
+      if (!requireAuth()) return;
       const g = gamesList.find(x => x.id === gameId);
       if (!g) return;
 
@@ -766,7 +926,6 @@
       document.getElementById('lobbyView').classList.remove('hidden');
     }
 
-    // Built-In Interactive Instant Multiplier Engine
     function renderBuiltInEngine(g, container) {
       container.innerHTML = `
         <div class="builtin-wrap">
@@ -791,6 +950,7 @@
     }
 
     function playBuiltInRound(gameId) {
+      if (!requireAuth()) return;
       const g = gamesList.find(x => x.id === gameId);
       if (!g) return;
       const wager = parseFloat(document.getElementById('biBetInput').value);
@@ -809,7 +969,6 @@
         return;
       }
 
-      // Apply Admin RTP + Player Target Offset
       const effectiveRtp = Math.max(50, Math.min(99.5, (g.rtp || 98) + (playerTarget.rtpOffset || 0)));
       const winChance = (effectiveRtp / 100) / targetMult;
       const isWin = Math.random() < winChance;
@@ -820,12 +979,11 @@
       const newBalance = +(player.balance - wager + payout).toFixed(2);
       const newWagered = +(Number(player.wagered || 0) + wager).toFixed(2);
 
-      db.ref('betx/players/' + uid).update({ balance: newBalance, wagered: newWagered });
+      db.ref('betx/players/' + currentUid).update({ balance: newBalance, wagered: newWagered });
 
-      // Stream Bet to Admin Live Wager Feed
       const betRecord = {
         id: 'B-' + Math.floor(100000 + Math.random() * 900000),
-        uid,
+        uid: currentUid,
         user: player.name,
         game: g.title,
         wager,
@@ -848,7 +1006,7 @@
       }
     }
 
-    // Live Bets Feed
+    // --- LIVE BETS FEED ---
     function initBetsFeed() {
       db.ref('betx/bets').limitToLast(15).on('value', snap => {
         const val = snap.val();
@@ -870,8 +1028,12 @@
       });
     }
 
-    // Cashier
-    function openCashierModal() { openModal('cashierModal'); }
+    // --- CASHIER ---
+    function openCashierModal() {
+      if (!requireAuth()) return;
+      openModal('cashierModal');
+    }
+
     function setTxType(type) {
       currentTxType = type;
       document.getElementById('tabDepBtn').className = type === 'Deposit' ? 'btn btn-neon' : 'btn';
@@ -879,6 +1041,7 @@
     }
 
     function submitCashierRequest() {
+      if (!requireAuth()) return;
       const amount = parseFloat(document.getElementById('txAmountInput').value);
       const method = document.getElementById('txMethodSelect').value;
       if (isNaN(amount) || amount < 100) {
@@ -894,12 +1057,12 @@
           showToast('Insufficient balance for withdrawal.');
           return;
         }
-        db.ref('betx/players/' + uid + '/balance').set(+(player.balance - amount).toFixed(2));
+        db.ref('betx/players/' + currentUid + '/balance').set(+(player.balance - amount).toFixed(2));
       }
 
       const txId = 'TX-' + Math.floor(1000 + Math.random() * 9000);
       db.ref('betx/transactions/' + txId).set({
-        uid,
+        uid: currentUid,
         user: player.name,
         type: currentTxType,
         method,
@@ -912,7 +1075,7 @@
       showToast(`${currentTxType} request of ₹${formatINR(amount)} sent to Admin Cashier!`);
     }
 
-    // Lobby Chat & Rain Claiming
+    // --- CHAT & RAIN ---
     function initChatSync() {
       db.ref('betx/chat').limitToLast(30).on('value', snap => {
         const val = snap.val();
@@ -943,6 +1106,7 @@
     }
 
     function sendChatMsg() {
+      if (!requireAuth()) return;
       const inp = document.getElementById('chatTextInput');
       const text = inp.value.trim();
       if (!text) return;
@@ -951,31 +1115,31 @@
     }
 
     function claimRain(rainKey, reward) {
+      if (!requireAuth()) return;
       if (claimedRains.includes(rainKey)) return;
       claimedRains.push(rainKey);
       localStorage.setItem('betx_claimed_rains', JSON.stringify(claimedRains));
-      db.ref('betx/players/' + uid + '/balance').set(+(player.balance + reward).toFixed(2));
+      db.ref('betx/players/' + currentUid + '/balance').set(+(player.balance + reward).toFixed(2));
       showToast(`🌧️ Claimed ₹${reward} Rain Bonus!`);
     }
 
-    // Profile
+    // --- PROFILE ---
     function openProfileModal() {
-      document.getElementById('usernameInput').value = player.name;
-      document.getElementById('profileUidText').textContent = uid;
+      if (!requireAuth()) return;
+      document.getElementById('profileNameText').textContent = player.name;
+      document.getElementById('profileUidText').textContent = currentUid;
+      document.getElementById('profileVipText').textContent = player.vip || 'Bronze';
       openModal('profileModal');
     }
 
-    function saveUsername() {
-      const name = document.getElementById('usernameInput').value.trim();
-      if (!name) return;
-      localStorage.setItem('betx_player_name', name);
-      db.ref('betx/players/' + uid + '/name').set(name);
-      closeModal('profileModal');
-      showToast('Username updated!');
+    // --- BOOT ---
+    if (currentUid) {
+      updateAuthHeaderUI(true);
+      attachPlayerSync(currentUid);
+    } else {
+      updateAuthHeaderUI(false);
     }
 
-    // Boot
-    initPlayerSync();
     initGamesSync();
     initBetsFeed();
     initChatSync();
