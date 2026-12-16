@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BETX ADMIN — Enterprise Back-Office</title>
+  <title>APP ADMIN PANEL — Complete Enterprise Back-Office</title>
   <style>
     :root {
       --bg-root: #0D111A;
@@ -13,6 +13,7 @@
       --bg-input: #0B0F17;
       --border-subtle: #232D42;
       --border-strong: #2E3B56;
+      --accent-indigo: #5850EC;
       --accent-blue: #3B82F6;
       --accent-cyan: #06B6D4;
       --accent-gold: #F59E0B;
@@ -26,17 +27,15 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg-root); color: var(--text-primary); min-height: 100vh; }
 
-    /* LOGIN SCREEN */
-    .login-wrap {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
+    /* LOGIN */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .login-card {
       width: 100%; max-width: 380px; background: var(--bg-card);
       border: 1px solid var(--border-subtle); border-radius: 10px; padding: 28px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
     }
 
-    /* SHELL LAYOUT */
+    /* SHELL */
     .app-shell { display: none; min-height: 100vh; flex-direction: column; }
     .body-split { display: flex; flex: 1; min-height: calc(100vh - 82px); }
 
@@ -47,13 +46,9 @@
       position: sticky; top: 0; z-index: 45;
     }
     .brand-box { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 28px; height: 28px; border-radius: 6px; background: #1E293B; border: 1px solid var(--border-strong);
-      display: grid; place-items: center; font-weight: 900; font-size: 14px; color: #fff;
-    }
-    .brand-text { line-height: 1.1; }
-    .brand-text strong { font-size: 13px; letter-spacing: 0.5px; display: block; }
-    .brand-text span { font-size: 9px; color: var(--text-secondary); letter-spacing: 1px; }
+    .menu-btn { background: transparent; border: none; color: var(--text-secondary); font-size: 18px; cursor: pointer; padding: 4px 6px; }
+    .brand-text strong { font-size: 13px; letter-spacing: 0.5px; display: block; color: #fff; }
+    .brand-text span { font-size: 9px; color: var(--text-muted); letter-spacing: 1px; }
 
     .topbar-right { display: flex; align-items: center; gap: 10px; }
     .tz-pill {
@@ -69,168 +64,184 @@
       width: 28px; height: 28px; border-radius: 6px; background: var(--bg-elevated);
       border: 1px solid var(--border-subtle); display: grid; place-items: center; font-size: 13px;
     }
-    .menu-toggle {
-      display: none; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
-      color: var(--text-primary); border-radius: 6px; padding: 4px 9px; cursor: pointer; font-size: 14px;
-    }
 
-    /* SIDEBAR (EXACT TREE STRUCTURE) */
+    /* SIDEBAR */
     .sidebar {
-      width: 220px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
-      overflow-y: auto; flex-shrink: 0; padding: 8px 0 24px; transition: transform 0.2s ease;
+      width: 225px; background: var(--bg-sidebar); border-right: 1px solid var(--border-subtle);
+      overflow-y: auto; flex-shrink: 0; padding: 8px 0 36px; transition: transform 0.2s ease;
     }
     .nav-item {
       width: 100%; display: flex; align-items: center; justify-content: space-between;
       padding: 8px 14px; border: none; background: transparent; color: var(--text-secondary);
       font-size: 12px; font-weight: 500; cursor: pointer; text-align: left;
     }
-    .nav-item:hover { color: var(--text-primary); background: rgba(255,255,255,0.03); }
-    .nav-item.active {
-      background: var(--bg-elevated); color: #fff; font-weight: 600;
-      border-left: 2px solid var(--accent-blue);
-    }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.03); }
+    .nav-item.active { background: var(--bg-elevated); color: #fff; font-weight: 600; border-left: 2px solid var(--accent-indigo); }
     .nav-left { display: flex; align-items: center; gap: 8px; }
-    .nav-ico { width: 15px; text-align: center; font-size: 12px; opacity: 0.85; }
     .nav-caret { font-size: 9px; color: var(--text-muted); transition: transform 0.15s; }
     .nav-group.open .nav-caret { transform: rotate(180deg); }
     .sub-menu { display: none; padding: 2px 0 6px; }
     .nav-group.open .sub-menu { display: block; }
     .sub-item {
-      width: 100%; display: block; padding: 6px 14px 6px 37px; border: none;
-      background: transparent; color: var(--text-muted); font-size: 11.5px;
-      text-align: left; cursor: pointer;
+      width: 100%; display: block; padding: 6px 14px 6px 34px; border: none;
+      background: transparent; color: var(--text-muted); font-size: 11.5px; text-align: left; cursor: pointer;
     }
-    .sub-item:hover, .sub-item.active { color: var(--text-primary); }
+    .sub-item:hover, .sub-item.active { color: #fff; }
     .sub-item.active { color: var(--accent-blue); font-weight: 600; }
 
-    /* MAIN WORKSPACE */
-    .workspace { flex: 1; padding: 18px 20px 40px; min-width: 0; }
-    .dash-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px;
+    /* WORKSPACE */
+    .workspace { flex: 1; padding: 20px; min-width: 0; }
+    .page-header { margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+    .page-title { font-size: 18px; font-weight: 700; margin: 0 0 4px; color: #fff; }
+    .page-sub { font-size: 12px; color: var(--text-secondary); margin: 0; }
+
+    /* TABS & PILLS */
+    .tab-strip { display: flex; gap: 18px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px; overflow-x: auto; }
+    .tab-btn {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      color: var(--text-secondary); font-size: 12px; font-weight: 600; padding: 8px 4px;
+      cursor: pointer; white-space: nowrap;
     }
-    .dash-sub { font-size: 12px; color: var(--text-secondary); }
-    .filter-pill {
-      background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary);
-      padding: 6px 12px; border-radius: 6px; font-size: 11px; display: flex; align-items: center; gap: 8px;
+    .tab-btn.active { color: var(--accent-blue); border-bottom-color: var(--accent-blue); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .gw-pill {
+      padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-subtle);
+      background: var(--bg-input); color: var(--text-secondary); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .gw-pill.active { background: var(--accent-indigo); color: #fff; border-color: var(--accent-indigo); }
+    .gw-pill.add { background: rgba(16,185,129,0.15); color: var(--accent-emerald); border-color: rgba(16,185,129,0.35); }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .toolbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; }
+    .search-input {
+      max-width: 260px; padding: 8px 12px; border-radius: 6px;
+      border: 1px solid var(--border-subtle); background: var(--bg-card);
+      color: var(--text-primary); font-size: 12px;
+    }
+    .filter-select {
+      width: auto; padding: 8px 12px; border-radius: 6px;
+      border: 1px solid var(--border-subtle); background: var(--bg-card);
+      color: var(--text-primary); font-size: 12px;
     }
 
-    /* KPI GRID (MATCHING REFERENCE CARDS) */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .kpi-card {
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 8px; padding: 16px;
-    }
-    .kpi-top { display: flex; justify-content: space-between; align-items: center; }
-    .kpi-label { font-size: 10.5px; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.6px; text-transform: uppercase; }
-    .kpi-badge {
-      width: 24px; height: 24px; border-radius: 5px; background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle); display: grid; place-items: center; font-size: 11px; color: var(--accent-cyan);
-    }
-    .kpi-amount { font-size: 22px; font-weight: 800; color: #fff; margin: 12px 0; letter-spacing: -0.3px; }
-    .kpi-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-    .chip {
-      background: var(--bg-input); border: 1px solid var(--border-subtle);
-      padding: 3px 6px; border-radius: 4px; font-size: 9.5px; color: var(--text-secondary); font-family: monospace;
-    }
-
-    /* SYNC NOTICE BAR */
-    .sync-banner {
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 8px; padding: 12px 16px; font-size: 12px; color: var(--text-secondary);
-      display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
-    }
-    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-emerald); flex-shrink: 0; }
-
-    /* PANEL CARDS & TABLES */
-    .panel-card {
-      background: var(--bg-card); border: 1px solid var(--border-subtle);
-      border-radius: 8px; padding: 18px; margin-bottom: 16px;
-    }
-    .panel-head {
-      font-size: 14px; font-weight: 700; margin: 0 0 14px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    label { display: block; font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin: 10px 0 5px; }
-    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
-      width: 100%; padding: 9px 12px; border-radius: 6px;
-      border: 1px solid var(--border-subtle); background: var(--bg-input);
-      color: var(--text-primary); font-size: 12.5px; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent-blue); }
-
-    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    /* BUTTONS */
     .btn {
       padding: 8px 14px; border-radius: 6px; border: none; font-size: 12px;
       font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-blue { background: var(--accent-blue); color: #fff; }
+    .btn-indigo { background: var(--accent-indigo); color: #fff; }
+    .btn-indigo:hover { background: #4338CA; }
     .btn-emerald { background: var(--accent-emerald); color: #052e16; }
     .btn-crimson { background: var(--accent-crimson); color: #fff; }
     .btn-slate { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-strong); }
     .btn-sm { padding: 4px 9px; font-size: 11px; }
 
+    /* CARDS & TABLES */
+    .panel-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .section-cap { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .table-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; margin-bottom: 16px; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th { text-align: left; padding: 9px 10px; color: var(--text-muted); font-size: 10.5px; text-transform: uppercase; border-bottom: 1px solid var(--border-subtle); }
-    td { padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
-    .tag { padding: 2px 7px; border-radius: 4px; font-size: 10.5px; font-weight: 700; }
-    .tag-green { background: rgba(16,185,129,0.15); color: var(--accent-emerald); }
-    .tag-gold { background: rgba(245,158,11,0.15); color: var(--accent-gold); }
-    .tag-red { background: rgba(239,68,68,0.15); color: var(--accent-crimson); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      text-align: left; padding: 10px 12px; color: var(--text-muted); font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border-subtle);
+      background: rgba(11, 15, 23, 0.45); white-space: nowrap;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+    tr:hover td { background: rgba(255,255,255,0.015); }
+
+    /* BADGES & CHIPS */
+    .perm-wrap { display: flex; flex-wrap: wrap; gap: 4px; max-width: 440px; }
+    .perm-pill { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.3); color: #34D399; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+    .status-badge { padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; display: inline-block; }
+    .st-active { background: rgba(16,185,129,0.15); color: var(--accent-emerald); border: 1px solid rgba(16,185,129,0.3); }
+    .st-expired { background: rgba(245,158,11,0.15); color: var(--accent-gold); border: 1px solid rgba(245,158,11,0.3); }
+    .st-inactive { background: rgba(239,68,68,0.15); color: var(--accent-crimson); border: 1px solid rgba(239,68,68,0.3); }
+    .wallet-chip { display: inline-block; background: var(--bg-input); border: 1px solid var(--border-subtle); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-family: monospace; margin: 1px 2px; }
+
+    /* GRIDS & KPI */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 14px 16px; }
+    .kpi-num { font-size: 20px; font-weight: 800; color: var(--accent-blue); margin-bottom: 4px; }
+    .kpi-lbl { font-size: 11px; color: var(--text-secondary); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .sub-box { background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+
+    /* AUTH FORM BUILDER SPLIT */
+    .auth-split { display: grid; grid-template-columns: 200px 1fr; gap: 14px; }
+    @media (max-width: 720px) { .auth-split { grid-template-columns: 1fr; } }
+
+    /* FORMS & TOGGLE SWITCHES */
+    label { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; margin: 8px 0 4px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 8px 11px; border-radius: 6px;
+      border: 1px solid var(--border-subtle); background: var(--bg-input);
+      color: var(--text-primary); font-size: 12px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-indigo); }
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 11px; background: var(--bg-input); border: 1px solid var(--border-subtle);
+      border-radius: 6px; margin-bottom: 6px; font-size: 12px;
+    }
+    .switch { position: relative; display: inline-block; width: 34px; height: 18px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #334155; border-radius: 999px; transition: 0.2s; }
+    .slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
+    input:checked + .slider { background: var(--accent-emerald); }
+    input:checked + .slider.blue { background: var(--accent-indigo); }
+    input:checked + .slider:before { transform: translateX(16px); }
+
+    /* MODAL */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 60; place-items: center; padding: 16px; }
+    .modal-box { width: 100%; max-width: 460px; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 10px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .perm-checklist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: var(--bg-input); padding: 10px; border-radius: 6px; border: 1px solid var(--border-subtle); }
+    .perm-checklist label { margin: 0; text-transform: none; font-weight: 500; display: flex; align-items: center; gap: 6px; cursor: pointer; }
 
     .view-pane { display: none; }
     .view-pane.active { display: block; }
 
-    /* FOOTER DISCLAIMER BAR */
     .footer-bar {
       height: 32px; background: var(--bg-sidebar); border-top: 1px solid var(--border-subtle);
       padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
-      font-size: 10.5px; color: var(--text-muted); overflow: hidden; white-space: nowrap;
+      font-size: 10.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden;
     }
-    .disclaimer-warn { color: var(--accent-gold); }
 
     @media (max-width: 768px) {
-      .sidebar {
-        position: fixed; top: 50px; bottom: 32px; left: 0; z-index: 40;
-        transform: translateX(-100%);
-      }
+      .sidebar { position: fixed; top: 50px; bottom: 32px; left: 0; z-index: 40; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
-      .menu-toggle { display: inline-block; }
       .tz-pill { display: none; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. ADMIN LOGIN -->
+  <!-- LOGIN SCREEN -->
   <div class="login-wrap" id="loginScreen">
     <div class="login-card">
-      <div class="brand-box" style="margin-bottom:18px;">
-        <div class="brand-icon">B</div>
-        <div class="brand-text">
-          <strong>BETX</strong>
-          <span>ADMIN</span>
-        </div>
+      <div style="margin-bottom:18px;">
+        <strong style="font-size:16px; display:block;">APP ADMIN PANEL</strong>
+        <span style="font-size:11px; color:var(--text-secondary);">Firebase Realtime Back-Office</span>
       </div>
       <label>Admin Email</label>
       <input type="email" id="adminEmail" placeholder="admin@yourdomain.com" />
       <label>Password</label>
       <input type="password" id="adminPass" placeholder="••••••••" />
-      <button class="btn btn-blue" id="loginBtn" style="width:100%; margin-top:16px;">Sign In</button>
+      <button class="btn btn-indigo" id="loginBtn" style="width:100%; margin-top:16px;">Sign In</button>
       <div id="loginError" style="color:var(--accent-crimson); font-size:12px; margin-top:10px;"></div>
     </div>
   </div>
 
-  <!-- 2. BACK-OFFICE SHELL -->
+  <!-- BACK-OFFICE SHELL -->
   <div class="app-shell" id="adminApp">
-    <!-- Top Header -->
     <header class="topbar">
       <div class="brand-box">
-        <button class="menu-toggle" id="sidebarToggle">☰</button>
-        <div class="brand-icon">B</div>
+        <button class="menu-btn" id="sidebarToggle">☰</button>
         <div class="brand-text">
-          <strong>BETX</strong>
-          <span>ADMIN</span>
+          <strong id="topBrandName">APP</strong>
+          <span>ADMIN PANEL</span>
         </div>
       </div>
 
@@ -238,7 +249,7 @@
         <div class="tz-pill">🌐 Kolkata <b>GMT+5:30</b></div>
         <div class="staff-badge">
           <div class="staff-info">
-            <div id="adminEmailText" style="font-weight:600;">Admin Staff</div>
+            <div id="adminEmailLabel" style="font-weight:600;">Admin Staff</div>
             <div class="staff-online">online</div>
           </div>
           <div class="staff-avatar">👤</div>
@@ -248,267 +259,317 @@
     </header>
 
     <div class="body-split">
-      <!-- Left Sidebar Menu (Exact Tree from Screenshot) -->
+      <!-- COMPLETE SIDEBAR -->
       <aside class="sidebar" id="sidebar">
-        <button class="nav-item active" data-pane="pane-dashboard">
-          <span class="nav-left"><span class="nav-ico">⊞</span> Dashboard</span>
-        </button>
+        <button class="nav-item active" data-pane="pane-dashboard"><span class="nav-left">⊞ Dashboard</span></button>
 
         <div class="nav-group">
-          <button class="nav-item group-toggle">
-            <span class="nav-left"><span class="nav-ico">👥</span> Team Management</span>
-            <span class="nav-caret">▾</span>
-          </button>
+          <button class="nav-item group-toggle"><span class="nav-left">👥 Team Management</span><span class="nav-caret">▾</span></button>
           <div class="sub-menu">
-            <button class="sub-item" data-pane="pane-settings">Role Management</button>
-            <button class="sub-item" data-pane="pane-settings">Team Members</button>
+            <button class="sub-item" data-pane="pane-roles">Role Management</button>
+            <button class="sub-item" data-pane="pane-team">Team Members</button>
           </div>
         </div>
 
-        <button class="nav-item" data-pane="pane-users">
-          <span class="nav-left"><span class="nav-ico">👤</span> Users</span>
-        </button>
-
-        <button class="nav-item" data-pane="pane-cms">
-          <span class="nav-left"><span class="nav-ico">🔔</span> Notifications</span>
-        </button>
+        <button class="nav-item" data-pane="pane-users"><span class="nav-left">👤 Users</span></button>
+        <button class="nav-item" data-pane="pane-notifications"><span class="nav-left">🔔 Notifications</span></button>
 
         <div class="nav-group">
-          <button class="nav-item group-toggle">
-            <span class="nav-left"><span class="nav-ico">%</span> Offers Management</span>
-            <span class="nav-caret">▾</span>
-          </button>
+          <button class="nav-item group-toggle"><span class="nav-left">% Offers Management</span><span class="nav-caret">▾</span></button>
           <div class="sub-menu">
-            <button class="sub-item" data-pane="pane-cms">Campaign Builder</button>
-            <button class="sub-item" data-pane="pane-cms">Affiliate Settings</button>
-            <button class="sub-item" data-pane="pane-cms">VIP Levels</button>
+            <button class="sub-item" data-pane="pane-campaigns">Campaign Builder</button>
+            <button class="sub-item" data-pane="pane-affiliate">Affiliate Settings</button>
+            <button class="sub-item" data-pane="pane-vip">VIP Levels</button>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item group-toggle"><span class="nav-left">📄 CMS Management</span><span class="nav-caret">▾</span></button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-cms-pages">Pages Content</button>
+            <button class="sub-item" data-pane="pane-banners">Sliders &amp; Banners</button>
+            <button class="sub-item" data-pane="pane-branding">Logos &amp; Branding</button>
+            <button class="sub-item" data-pane="pane-footer">Footer Settings</button>
+            <button class="sub-item" data-pane="pane-social">Social Links</button>
+            <button class="sub-item" data-pane="pane-help">Help Center</button>
+            <button class="sub-item" data-pane="pane-aff-cms">Affiliate CMS</button>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item group-toggle"><span class="nav-left">📈 Analytics &amp; Reports</span><span class="nav-caret">▾</span></button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-user-reports">User Reports</button>
+            <button class="sub-item" data-pane="pane-fin-logs">Financial &amp; Bonus Logs</button>
+            <button class="sub-item" data-pane="pane-game-history">Global Game History</button>
+            <button class="sub-item" data-pane="pane-ggr">GGR &amp; Analytics</button>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item group-toggle"><span class="nav-left">💳 Manage Payment</span><span class="nav-caret">▾</span></button>
+          <div class="sub-menu">
+            <button class="sub-item" data-pane="pane-withdrawals">Withdrawal</button>
+            <button class="sub-item" data-pane="pane-deposits">Deposit</button>
           </div>
         </div>
 
         <div class="nav-group open">
-          <button class="nav-item group-toggle">
-            <span class="nav-left"><span class="nav-ico">📄</span> CMS Management</span>
-            <span class="nav-caret">▾</span>
-          </button>
+          <button class="nav-item group-toggle"><span class="nav-left">⚙️ Settings</span><span class="nav-caret">▾</span></button>
           <div class="sub-menu">
-            <button class="sub-item" data-pane="pane-cms">Pages Content</button>
-            <button class="sub-item" data-pane="pane-cms">Sliders &amp; Banners</button>
-            <button class="sub-item" data-pane="pane-cms">Logos &amp; Branding</button>
-            <button class="sub-item" data-pane="pane-cms">Footer Settings</button>
-            <button class="sub-item" data-pane="pane-cms">Social Links</button>
-            <button class="sub-item" data-pane="pane-cms">Help Center</button>
-            <button class="sub-item" data-pane="pane-cms">Affiliate CMS</button>
-          </div>
-        </div>
-
-        <div class="nav-group">
-          <button class="nav-item group-toggle">
-            <span class="nav-left"><span class="nav-ico">📈</span> Analytics &amp; Reports</span>
-            <span class="nav-caret">▾</span>
-          </button>
-          <div class="sub-menu">
-            <button class="sub-item" data-pane="pane-users">User Reports</button>
-            <button class="sub-item" data-pane="pane-logs">Financial &amp; Bonus Logs</button>
-            <button class="sub-item" data-pane="pane-games">Global Game History</button>
-            <button class="sub-item" data-pane="pane-dashboard">GGR &amp; Analytics</button>
-          </div>
-        </div>
-
-        <div class="nav-group">
-          <button class="nav-item group-toggle">
-            <span class="nav-left"><span class="nav-ico">💳</span> Manage Payment</span>
-            <span class="nav-caret">▾</span>
-          </button>
-          <div class="sub-menu">
-            <button class="sub-item" data-pane="pane-users">Withdrawal</button>
-            <button class="sub-item" data-pane="pane-users">Deposit</button>
-          </div>
-        </div>
-
-        <div class="nav-group">
-          <button class="nav-item group-toggle">
-            <span class="nav-left"><span class="nav-ico">⚙️</span> Settings</span>
-            <span class="nav-caret">▾</span>
-          </button>
-          <div class="sub-menu">
-            <button class="sub-item" data-pane="pane-settings">Website Setup</button>
-            <button class="sub-item" data-pane="pane-settings">Auth Requirements</button>
-            <button class="sub-item" data-pane="pane-settings">Gateway Keys</button>
+            <button class="sub-item" data-pane="pane-web-setup">Website Setup</button>
+            <button class="sub-item" data-pane="pane-auth-req">Auth Requirements</button>
+            <button class="sub-item" data-pane="pane-gateway-keys">Gateway Keys</button>
           </div>
         </div>
 
         <div class="nav-group open">
-          <button class="nav-item group-toggle">
-            <span class="nav-left"><span class="nav-ico">🎯</span> Game Engine</span>
-            <span class="nav-caret">▾</span>
-          </button>
+          <button class="nav-item group-toggle"><span class="nav-left">🎯 Game Engine</span><span class="nav-caret">▾</span></button>
           <div class="sub-menu">
-            <button class="sub-item" data-pane="pane-games">Aggregators</button>
-            <button class="sub-item" data-pane="pane-games">Providers</button>
-            <button class="sub-item" data-pane="pane-games">Categories</button>
-            <button class="sub-item" data-pane="pane-games">Groups</button>
+            <button class="sub-item" data-pane="pane-aggregators">Aggregators</button>
+            <button class="sub-item" data-pane="pane-providers">Providers</button>
+            <button class="sub-item" data-pane="pane-categories">Categories</button>
+            <button class="sub-item" data-pane="pane-groups">Groups</button>
             <button class="sub-item" data-pane="pane-games">Games</button>
           </div>
         </div>
       </aside>
 
-      <!-- Main Right Workspace -->
+      <!-- WORKSPACE -->
       <main class="workspace">
-        <div class="dash-header">
-          <div class="dash-sub" id="viewSubtitle">Live platform activity overview</div>
-          <div class="filter-pill">All Time 📅</div>
-        </div>
 
-        <!-- KPI CARDS (ALWAYS ON DASHBOARD) -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">TOTAL DEPOSIT (WALLETS)</span>
-              <span class="kpi-badge">↻</span>
-            </div>
-            <div class="kpi-amount" id="kpiTotalDeposit">≈ ₹0.00</div>
-            <div class="kpi-chips">
-              <span class="chip" id="chipUsers">0 USERS</span>
-              <span class="chip">INR LIVE</span>
-              <span class="chip">RTDB SYNC</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">TOTAL WITHDRAW</span>
-              <span class="kpi-badge">↗</span>
-            </div>
-            <div class="kpi-amount" id="kpiTotalWithdraw">≈ ₹0.00</div>
-            <div class="kpi-chips">
-              <span class="chip">DEDUCTED SUM</span>
-              <span class="chip">INSTANT</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label">ACTIVE GAMES / GGR</span>
-              <span class="kpi-badge">📈</span>
-            </div>
-            <div class="kpi-amount" id="kpiGamesCount">0 Games</div>
-            <div class="kpi-chips">
-              <span class="chip" id="chipStatus">PORTAL: ONLINE</span>
-              <span class="chip">LOBBY LIVE</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- SYNC STATUS BANNER (MATCHES SCREENSHOT) -->
-        <div class="sync-banner">
-          <span class="sync-dot"></span>
-          <span>Firebase Realtime Database connected normally. Deposits, withdrawals, users, banners, and live game lobby are synced to <code>index.html</code>.</span>
-        </div>
-
-        <!-- PANE 1: DASHBOARD QUICK ACTIONS -->
+        <!-- PANE: DASHBOARD -->
         <div class="view-pane active" id="pane-dashboard">
+          <div class="page-header">
+            <div><h2 class="page-title">Dashboard Overview</h2><p class="page-sub">Live Firebase Realtime Database back-office control center</p></div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div class="kpi-num" id="kpiUsers">0</div><div class="kpi-lbl">Total Registered Users</div></div>
+            <div class="kpi-box"><div class="kpi-num" id="kpiWallets" style="color:var(--accent-emerald);">₹0.00</div><div class="kpi-lbl">Total User Wallets (INR)</div></div>
+            <div class="kpi-box"><div class="kpi-num" id="kpiGames" style="color:var(--accent-gold);">0</div><div class="kpi-lbl">Active Lobby Games</div></div>
+            <div class="kpi-box"><div class="kpi-num" id="kpiPendingPay" style="color:var(--accent-cyan);">0</div><div class="kpi-lbl">Pending Deposits / Withdrawals</div></div>
+          </div>
           <div class="panel-card">
-            <div class="panel-head">Quick Back-Office Controls</div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="btn btn-blue" onclick="openPane('pane-games')">+ Add Game to Lobby</button>
-              <button class="btn btn-slate" onclick="openPane('pane-users')">Manage Player Deposits / Withdrawals</button>
-              <button class="btn btn-slate" onclick="openPane('pane-cms')">Edit Banners &amp; Notifications</button>
-              <button class="btn btn-slate" onclick="openPane('pane-settings')">Website Maintenance Setup</button>
+            <div class="section-cap">All Configured Modules</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-indigo" onclick="openPane('pane-games')">Games Management</button>
+              <button class="btn btn-slate" onclick="openPane('pane-web-setup')">Website Setup (Gateways)</button>
+              <button class="btn btn-slate" onclick="openPane('pane-auth-req')">Auth Requirements</button>
+              <button class="btn btn-slate" onclick="openPane('pane-gateway-keys')">Gateway Keys (SMS/Email)</button>
+              <button class="btn btn-slate" onclick="openPane('pane-aggregators')">Game Aggregators</button>
+              <button class="btn btn-slate" onclick="openPane('pane-providers')">Game Providers</button>
+              <button class="btn btn-slate" onclick="openPane('pane-categories')">Game Categories</button>
+              <button class="btn btn-slate" onclick="openPane('pane-groups')">Game Groups</button>
+              <button class="btn btn-slate" onclick="openPane('pane-users')">Users &amp; Wallets</button>
             </div>
           </div>
         </div>
 
-        <!-- PANE 2: USERS & PAYMENT MANAGEMENT -->
-        <div class="view-pane" id="pane-users">
-          <div class="panel-card">
-            <div class="panel-head">Users &amp; Live Wallet Balances</div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Player ID</th>
-                    <th>Live Wallet Balance</th>
-                    <th>Amount (₹)</th>
-                    <th>Deposit / Withdraw</th>
-                  </tr>
-                </thead>
-                <tbody id="usersTableBody">
-                  <tr><td colspan="4" style="color:var(--text-muted);">Waiting for users...</td></tr>
-                </tbody>
-              </table>
+        <!-- NEW PANE A: WEBSITE SETUP (Screenshot 248127) -->
+        <div class="view-pane" id="pane-web-setup">
+          <div class="page-header">
+            <div><h2 class="page-title">Website Setup</h2><p class="page-sub">Configure manual UPI/QR deposit methods, withdrawal gateways, and currencies</p></div>
+          </div>
+          <div class="tab-strip">
+            <button class="tab-btn active" onclick="switchSetupTab('depositTab', this)">Deposit Methods</button>
+            <button class="tab-btn" onclick="switchSetupTab('withdrawTab', this)">Withdrawal Methods</button>
+            <button class="tab-btn" onclick="switchSetupTab('currencyTab', this)">Currency Settings</button>
+          </div>
+
+          <div id="depositTab" class="panel-card">
+            <div class="section-cap">Deposit Gateways</div>
+            <div class="pill-row" id="gatewayPills"></div>
+            <div class="grid-2">
+              <div><label>Gateway Type / Name</label><input type="text" id="gwType" value="Manual QR Code / Address" /></div>
+              <div><label>Display Name</label><input type="text" id="gwDisplayName" value="QR code" /></div>
+              <div><label>Min Amount</label><input type="number" id="gwMin" value="100" /></div>
+              <div><label>Max Amount</label><input type="number" id="gwMax" value="50000" /></div>
+            </div>
+            <label>Quick Amounts (Comma separated)</label>
+            <input type="text" id="gwQuick" value="100,500,1000,5000" />
+
+            <div style="color:var(--accent-blue); font-size:12px; font-weight:700; margin:14px 0 6px;">Manual UPI / QR Config</div>
+            <div class="grid-2">
+              <div><label>Payment Address (UPI ID / Crypto Address)</label><input type="text" id="gwUpi" placeholder="sample@upi" /></div>
+              <div><label>QR Code Image URL</label><input type="text" id="gwQrUrl" placeholder="https://.../qr.png" /></div>
+            </div>
+            <label>Gateway Instructions (Visible to User)</label>
+            <textarea id="gwInstructions" rows="2" placeholder="Scan QR or pay to UPI ID and submit UTR..."></textarea>
+
+            <div class="toggle-row" style="margin-top:10px;">
+              <span>Status (Enable / Disable Gateway)</span>
+              <label class="switch"><input type="checkbox" id="gwEnabled" checked /><span class="slider blue"></span></label>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:12px;">
+              <button class="btn btn-indigo" id="saveGwBtn">Save Config</button>
+              <button class="btn btn-crimson" id="delGwBtn">Delete Gateway</button>
+            </div>
+          </div>
+
+          <div id="withdrawTab" class="panel-card" style="display:none;">
+            <div class="section-cap">Withdrawal Gateways</div>
+            <div class="grid-2">
+              <div><label>Minimum Withdrawal (INR)</label><input type="number" id="wdMinAmt" value="200" /></div>
+              <div><label>Maximum Withdrawal (INR)</label><input type="number" id="wdMaxAmt" value="50000" /></div>
+            </div>
+            <div class="toggle-row" style="margin-top:10px;"><span>Enable INR Bank / UPI Withdrawals</span><label class="switch"><input type="checkbox" id="wdInrOn" checked /><span class="slider blue"></span></label></div>
+            <div class="toggle-row"><span>Enable USDT (TRC20 / BEP20) Withdrawals</span><label class="switch"><input type="checkbox" id="wdUsdtOn" checked /><span class="slider blue"></span></label></div>
+            <button class="btn btn-indigo" id="saveWdSetupBtn" style="margin-top:10px;">Save Withdrawal Methods</button>
+          </div>
+
+          <div id="currencyTab" class="panel-card" style="display:none;">
+            <div class="section-cap">Platform Currency Settings</div>
+            <div class="grid-2">
+              <div><label>Default Display Currency</label><select id="defaultCurr"><option value="INR">INR (₹)</option><option value="USDT">USDT ($)</option></select></div>
+              <div><label>USDT to INR Exchange Rate</label><input type="number" id="usdtInrRate" value="88.50" /></div>
+            </div>
+            <button class="btn btn-indigo" id="saveCurrBtn" style="margin-top:12px;">Save Currency Settings</button>
+          </div>
+        </div>
+
+        <!-- NEW PANE B: AUTH REQUIREMENTS (Screenshot 248128) -->
+        <div class="view-pane" id="pane-auth-req">
+          <div class="page-header">
+            <div><h2 class="page-title">Forms Configuration (Auth Requirements)</h2><p class="page-sub">Customize registration, login, and password reset field rules</p></div>
+            <button class="btn btn-indigo" id="saveAuthFormBtn">Save Form</button>
+          </div>
+          <div class="auth-split">
+            <div class="panel-card" style="padding:12px;">
+              <div class="section-cap">Forms</div>
+              <button class="btn btn-slate btn-sm" style="width:100%; margin-bottom:6px;" onclick="selectAuthForm('register')">New Register Form</button>
+              <button class="btn btn-indigo btn-sm" style="width:100%; margin-bottom:6px;" onclick="selectAuthForm('login')">New Login Form</button>
+              <button class="btn btn-slate btn-sm" style="width:100%; margin-bottom:6px;" onclick="selectAuthForm('forgot')">New Forgot Form</button>
+              <button class="btn btn-slate btn-sm" style="width:100%;" onclick="selectAuthForm('reset')">New Reset Form</button>
+            </div>
+
+            <div class="panel-card">
+              <div class="grid-2">
+                <div><label>Form Name</label><input type="text" id="authFormName" value="New Login Form" /></div>
+                <div><label>Target Countries</label><input type="text" id="authCountries" value="ALL" /></div>
+              </div>
+              <div class="section-cap" style="margin-top:14px;">Fields Setup</div>
+              <div class="grid-3">
+                <div class="sub-box">
+                  <strong>Username</strong>
+                  <div class="toggle-row" style="margin-top:8px;"><span>Visible</span><label class="switch"><input type="checkbox" id="fUserVis" /><span class="slider blue"></span></label></div>
+                  <div class="toggle-row"><span>Required</span><label class="switch"><input type="checkbox" id="fUserReq" /><span class="slider blue"></span></label></div>
+                </div>
+                <div class="sub-box">
+                  <strong>Email</strong>
+                  <div class="toggle-row" style="margin-top:8px;"><span>Visible</span><label class="switch"><input type="checkbox" id="fEmailVis" checked /><span class="slider blue"></span></label></div>
+                  <div class="toggle-row"><span>Required</span><label class="switch"><input type="checkbox" id="fEmailReq" checked /><span class="slider blue"></span></label></div>
+                </div>
+                <div class="sub-box">
+                  <strong>Phone</strong>
+                  <div class="toggle-row" style="margin-top:8px;"><span>Visible</span><label class="switch"><input type="checkbox" id="fPhoneVis" /><span class="slider blue"></span></label></div>
+                  <div class="toggle-row"><span>Required</span><label class="switch"><input type="checkbox" id="fPhoneReq" /><span class="slider blue"></span></label></div>
+                </div>
+                <div class="sub-box">
+                  <strong>Password</strong>
+                  <div class="toggle-row" style="margin-top:8px;"><span>Visible</span><label class="switch"><input type="checkbox" id="fPassVis" checked /><span class="slider blue"></span></label></div>
+                  <label>Min Length</label><input type="number" id="fPassLen" value="6" />
+                </div>
+                <div class="sub-box">
+                  <strong>Google Login</strong>
+                  <div class="toggle-row" style="margin-top:8px;"><span>Visible</span><label class="switch"><input type="checkbox" id="fGoogleVis" checked /><span class="slider blue"></span></label></div>
+                </div>
+                <div class="sub-box">
+                  <strong>Passkey / OTP Login</strong>
+                  <div class="toggle-row" style="margin-top:8px;"><span>Enabled</span><label class="switch"><input type="checkbox" id="fPasskeyVis" checked /><span class="slider"></span></label></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- PANE 3: CMS MANAGEMENT (BANNERS, BRANDING, NOTIFICATIONS) -->
-        <div class="view-pane" id="pane-cms">
-          <div class="panel-card">
-            <div class="panel-head">CMS — Sliders, Banners &amp; Announcements</div>
-            <label>Hero Slider Main Headline</label>
-            <input type="text" id="bannerInput" placeholder="DOWNLOAD APP NOW" />
-
-            <label>Hero Multiplier / Promo Badge</label>
-            <input type="text" id="highlightInput" placeholder="2208x" />
-
-            <label>Scrolling Notification Ticker Message</label>
-            <textarea id="messageInput" rows="3" placeholder="Dear Valued Member, welcome to the platform..."></textarea>
-
-            <button class="btn btn-blue" id="saveCmsBtn" style="margin-top:14px;">Publish CMS Changes</button>
-            <span id="cmsSavedMsg" style="font-size:12px; color:var(--accent-emerald); margin-left:10px;"></span>
+        <!-- NEW PANE C: GATEWAY CONFIGURATIONS (Screenshot 248129) -->
+        <div class="view-pane" id="pane-gateway-keys">
+          <div class="page-header">
+            <div><h2 class="page-title">Gateway Configurations</h2><p class="page-sub">Manage SMS OTP providers, SMTP Email credentials, and OAuth keys</p></div>
+          </div>
+          <div class="grid-3">
+            <div class="panel-card">
+              <div class="section-cap"><span>FAST2SMS</span><label class="switch"><input type="checkbox" id="smsFastOn" /><span class="slider blue"></span></label></div>
+              <label>API Key</label><input type="password" id="smsFastKey" placeholder="••••••••••••" />
+              <button class="btn btn-indigo" style="width:100%; margin-top:12px;" onclick="saveGatewayKey('fast2sms')">Save Fast2SMS Credentials</button>
+            </div>
+            <div class="panel-card">
+              <div class="section-cap"><span>MSG91</span><label class="switch"><input type="checkbox" id="smsMsgOn" /><span class="slider blue"></span></label></div>
+              <label>Auth Key</label><input type="password" id="smsMsgKey" placeholder="••••••••••••" />
+              <label>Sender ID</label><input type="text" id="smsMsgSender" placeholder="BETXIN" />
+              <label>Template ID</label><input type="text" id="smsMsgTpl" placeholder="1107..." />
+              <button class="btn btn-indigo" style="width:100%; margin-top:12px;" onclick="saveGatewayKey('msg91')">Save MSG91 Credentials</button>
+            </div>
+            <div class="panel-card">
+              <div class="section-cap"><span>TWILIO</span><label class="switch"><input type="checkbox" id="smsTwilioOn" /><span class="slider blue"></span></label></div>
+              <label>Auth Token</label><input type="password" id="smsTwilioTok" placeholder="••••••••••••" />
+              <label>Account SID</label><input type="text" id="smsTwilioSid" placeholder="AC..." />
+              <label>From Number</label><input type="text" id="smsTwilioNum" placeholder="+1..." />
+              <button class="btn btn-indigo" style="width:100%; margin-top:12px;" onclick="saveGatewayKey('twilio')">Save Twilio Credentials</button>
+            </div>
           </div>
         </div>
 
-        <!-- PANE 4: GAME ENGINE -->
+        <!-- NEW PANE D: GAME AGGREGATORS (Screenshot 248130) -->
+        <div class="view-pane" id="pane-aggregators">
+          <div class="page-header">
+            <div><h2 class="page-title">Game Aggregators</h2><p class="page-sub">Toggle developer and admin status for upstream game aggregators</p></div>
+            <button class="btn btn-emerald" onclick="openAggModal()">+ Add Aggregator</button>
+          </div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>NAME</th><th>DEVELOPER STATUS</th><th>ADMIN STATUS</th><th>ACTIONS</th></tr></thead><tbody id="aggTableBody"></tbody></table></div></div>
+        </div>
+
+        <!-- NEW PANE E: GAME PROVIDERS (Screenshot 248131) -->
+        <div class="view-pane" id="pane-providers">
+          <div class="page-header">
+            <div><h2 class="page-title">Game Providers</h2><p class="page-sub">Manage studio providers, game counts, and live availability</p></div>
+            <button class="btn btn-indigo" onclick="openProvModal()">+ Add Provider</button>
+          </div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>AGGREGATOR</th><th>NAME</th><th>CODE</th><th>GAMES</th><th>DEV STATUS</th><th>ADMIN STATUS</th><th>API STATUS</th></tr></thead><tbody id="provTableBody"></tbody></table></div></div>
+        </div>
+
+        <!-- NEW PANE F: GAME CATEGORIES (Screenshot 248132) -->
+        <div class="view-pane" id="pane-categories">
+          <div class="page-header">
+            <div><h2 class="page-title">Game Categories</h2><p class="page-sub">Configure lobby category tabs (Slots, Mini Game, Live Casino, Lottery, Sports)</p></div>
+            <button class="btn btn-emerald" onclick="openCatModal()">+ Add Category</button>
+          </div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>NAME</th><th>GAMES COUNT</th><th>SORT ORDER</th><th>ADMIN STATUS</th><th>API STATUS</th><th>ACTIONS</th></tr></thead><tbody id="catTableBody"></tbody></table></div></div>
+        </div>
+
+        <!-- NEW PANE G: GAME GROUPS (Screenshot 248133) -->
+        <div class="view-pane" id="pane-groups">
+          <div class="page-header">
+            <div><h2 class="page-title">Game Groups</h2><p class="page-sub">Organize lobby sections (Popular, Crash, Mini Games, Live Casino)</p></div>
+            <button class="btn btn-emerald" onclick="openGroupModal()">+ Add Group</button>
+          </div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>NAME</th><th>GAMES COUNT</th><th>SORT ORDER</th><th>ADMIN STATUS</th><th>ACTIONS</th></tr></thead><tbody id="groupsTableBody"></tbody></table></div></div>
+        </div>
+
+        <!-- NEW PANE H: GAMES MANAGEMENT (Screenshot 248134 - Synced to index.html) -->
         <div class="view-pane" id="pane-games">
-          <div class="panel-card">
-            <div class="panel-head">Game Engine — Add Game to User Lobby</div>
-            <div class="grid-form">
-              <div>
-                <label>Game Title</label>
-                <input type="text" id="gameTitle" placeholder="Chicken Road" />
-              </div>
-              <div>
-                <label>Category</label>
-                <select id="gameCategory">
-                  <option value="ORIGINAL">Original</option>
-                  <option value="SLOTS">Slots</option>
-                  <option value="LOTTERY">Lottery</option>
-                  <option value="SPORTS">Sports</option>
-                  <option value="CASINO">Casino</option>
-                </select>
-              </div>
-              <div>
-                <label>Icon / Emoji</label>
-                <input type="text" id="gameEmoji" placeholder="🐔" />
-              </div>
-              <div>
-                <label>Tag Badge</label>
-                <input type="text" id="gameBadge" placeholder="HOT / 2208x" />
-              </div>
-              <div>
-                <label>RTP %</label>
-                <input type="text" id="gameRtp" placeholder="97.36%" />
-              </div>
-              <div>
-                <label>Game File / URL</label>
-                <input type="text" id="gameUrl" placeholder="chicken.html" />
-              </div>
-            </div>
-            <button class="btn btn-blue" id="addGameBtn" style="margin-top:14px;">+ Add Game</button>
+          <div class="page-header">
+            <div><h2 class="page-title">Games Management</h2><p class="page-sub">Add, filter, and manage games displayed live on index.html</p></div>
+            <button class="btn btn-emerald" onclick="openAddGameModal()">+ Add Game</button>
           </div>
-
-          <div class="panel-card">
-            <div class="panel-head">Lobby Games Directory</div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input type="text" class="search-input" id="gameSearchInput" placeholder="🔍 Search games by name..." />
+              <select class="filter-select" id="gameCatFilter">
+                <option value="ALL">All Categories</option>
+                <option value="ORIGINAL">Original</option>
+                <option value="SLOTS">Slots</option>
+                <option value="LOTTERY">Lottery</option>
+                <option value="SPORTS">Sports</option>
+                <option value="CASINO">Casino</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-card">
             <div class="table-wrap">
               <table>
                 <thead>
-                  <tr>
-                    <th>Game</th>
-                    <th>Category</th>
-                    <th>RTP</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
+                  <tr><th>ID</th><th>ICON / COVER</th><th>GAME NAME</th><th>PROVIDER</th><th>CATEGORY</th><th>RTP</th><th>STATUS</th><th>ACTIONS</th></tr>
                 </thead>
                 <tbody id="gamesTableBody"></tbody>
               </table>
@@ -516,43 +577,159 @@
           </div>
         </div>
 
-        <!-- PANE 5: SETTINGS -->
-        <div class="view-pane" id="pane-settings">
+        <!-- EXISTING PANES (ROLES, TEAM, USERS, NOTIFICATIONS, CAMPAIGNS, AFFILIATE, VIP, CMS, REPORTS, PAYMENTS) -->
+        <div class="view-pane" id="pane-roles">
+          <div class="page-header"><div><h2 class="page-title">Role &amp; Permission Matrix</h2></div><button class="btn btn-indigo" onclick="openRoleModal()">+ Add New Role</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>S.NO.</th><th>ROLE NAME</th><th>PERMISSIONS GRANTED</th><th>ACTIONS</th></tr></thead><tbody id="rolesTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-team">
+          <div class="page-header"><div><h2 class="page-title">Team &amp; Members</h2></div><button class="btn btn-indigo" onclick="openTeamModal()">+ Add Team Member</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>S.NO.</th><th>USERNAME</th><th>EMAIL</th><th>DEFAULT ROLE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="teamTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-users">
+          <div class="page-header"><div><h2 class="page-title">Users</h2></div><button class="btn btn-indigo" id="exportUsersBtn">⬇ Export CSV</button></div>
+          <div class="toolbar"><input type="text" class="search-input" id="userSearch" placeholder="🔍 Search users by UID..." /></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>S.NO.</th><th>USER</th><th>CONTACT</th><th>METHOD</th><th>WALLET BALANCE</th><th>ADJUST (₹)</th></tr></thead><tbody id="usersTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-notifications">
+          <div class="page-header"><div><h2 class="page-title">Notifications</h2></div><button class="btn btn-emerald" onclick="openNotifModal()">+ Create Notification</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>TITLE</th><th>CONTENT</th><th>DATE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="notifsTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-campaigns">
+          <div class="page-header"><div><h2 class="page-title">Universal Campaign &amp; Flow Builder</h2></div><button class="btn btn-indigo" onclick="openCampModal()">+ New Campaign</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>NAME</th><th>STATUS</th><th>END DATE</th><th>TRIGGER</th><th>ACTIONS</th></tr></thead><tbody id="campsTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-affiliate">
+          <div class="page-header"><div><h2 class="page-title">Global Affiliate Settings</h2></div></div>
           <div class="panel-card">
-            <div class="panel-head">Website Setup &amp; Maintenance</div>
-            <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-input); padding:14px; border-radius:6px; border:1px solid var(--border-subtle);">
-              <div>
-                <div style="font-weight:600; font-size:13px;">Maintenance Mode</div>
-                <div style="font-size:11.5px; color:var(--text-secondary);">Locks user access on <code>index.html</code> while updates run.</div>
-              </div>
-              <input type="checkbox" id="maintenanceToggle" style="width:18px; height:18px; cursor:pointer;" />
+            <div class="toggle-row"><strong>Enable Affiliate System</strong><label class="switch"><input type="checkbox" id="affEnabled" checked /><span class="slider blue"></span></label></div>
+            <div class="grid-2">
+              <div><label>Referral Commission Rate (%)</label><input type="number" id="affRate" value="10" /></div>
+              <div><label>CPA Reward ($ USD)</label><input type="number" id="affCpaReward" value="10" /></div>
             </div>
-            <button class="btn btn-blue" id="saveSettingsBtn" style="margin-top:14px;">Save Settings</button>
-            <span id="settingsSavedMsg" style="font-size:12px; color:var(--accent-emerald); margin-left:10px;"></span>
+            <button class="btn btn-indigo" id="saveAffBtn" style="margin-top:12px;">Save Settings</button>
           </div>
         </div>
 
-        <!-- PANE 6: FINANCIAL LOGS -->
-        <div class="view-pane" id="pane-logs">
+        <div class="view-pane" id="pane-vip">
+          <div class="page-header"><div><h2 class="page-title">VIP Levels Management</h2></div><button class="btn btn-indigo" onclick="openVipModal()">+ Add Level</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>LV</th><th>NAME</th><th>CONDITION</th><th>PERKS</th><th>ACTIONS</th></tr></thead><tbody id="vipTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-cms-pages">
+          <div class="page-header"><div><h2 class="page-title">CMS Pages</h2></div><button class="btn btn-emerald" onclick="openCmsPageModal()">+ Create New Page</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>TITLE</th><th>SLUG</th><th>SEO</th><th>ACTIONS</th></tr></thead><tbody id="cmsPagesTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-banners">
+          <div class="page-header"><div><h2 class="page-title">Sliders &amp; Banners</h2></div><button class="btn btn-indigo" onclick="openBannerModal()">+ Add New Banner</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>LOCATION</th><th>HEADING</th><th>REDIRECT</th><th>ACTIONS</th></tr></thead><tbody id="bannersTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-branding">
+          <div class="page-header"><div><h2 class="page-title">Logos &amp; Branding</h2></div></div>
           <div class="panel-card">
-            <div class="panel-head">Recent Deposit &amp; Withdrawal Logs</div>
-            <div id="logsContainer" style="font-size:12px; color:var(--text-secondary);">No transactions recorded in this session yet.</div>
+            <div class="grid-2">
+              <div><label>Brand Name</label><input type="text" id="brandNameInput" value="IN999" /></div>
+              <div><label>Hero Multiplier Badge</label><input type="text" id="brandMultiplierInput" value="2208x" /></div>
+              <div><label>APK File Name</label><input type="text" id="apkFileName" value="WinSmash.apk" /></div>
+              <div><label>APK Direct URL</label><input type="text" id="apkDirectUrl" placeholder="https://..." /></div>
+            </div>
+            <div class="toggle-row" style="margin-top:12px;"><strong>Maintenance Mode</strong><label class="switch"><input type="checkbox" id="toggleMaintMode" /><span class="slider blue"></span></label></div>
+            <button class="btn btn-indigo" id="saveBrandingBtn" style="margin-top:10px;">Save Branding &amp; Sync Live</button>
           </div>
         </div>
+
+        <div class="view-pane" id="pane-footer">
+          <div class="page-header"><div><h2 class="page-title">Footer Settings</h2></div><button class="btn btn-indigo" id="saveFooterBtn">Save Footer Settings</button></div>
+          <div class="panel-card">
+            <label>Copyright Text</label><input type="text" id="footerCopyright" value="© 2026 All Rights Reserved" />
+            <label>Regulatory Text</label><textarea id="footerRegText" rows="2">Committed to responsible gaming.</textarea>
+          </div>
+        </div>
+
+        <div class="view-pane" id="pane-social">
+          <div class="page-header"><div><h2 class="page-title">Social Links &amp; Support</h2></div><button class="btn btn-emerald" onclick="openSocialModal()">+ Add Social Link</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>PLATFORM</th><th>URL</th><th>STATUS</th><th>FOOTER</th><th>SIDEBAR</th><th>ACTIONS</th></tr></thead><tbody id="socialTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-help">
+          <div class="page-header"><div><h2 class="page-title">Help Center Management</h2></div><button class="btn btn-indigo" onclick="openHelpModal()">+ Create Section</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>TITLE</th><th>SLUG</th><th>ORDER</th><th>ACTIONS</th></tr></thead><tbody id="helpTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-aff-cms">
+          <div class="page-header"><div><h2 class="page-title">Affiliate CMS Management</h2></div><button class="btn btn-indigo" id="saveAffCmsBtn">Save Overview</button></div>
+          <div class="panel-card">
+            <div class="grid-3">
+              <div><label>Metric #1</label><input type="text" id="affM1Val" value="$50M+" /></div>
+              <div><label>Metric #2</label><input type="text" id="affM2Val" value="10,000+" /></div>
+              <div><label>Metric #3</label><input type="text" id="affM3Val" value="Up to 50%" /></div>
+            </div>
+            <label>Terms &amp; Conditions</label><textarea id="affTermsText" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="view-pane" id="pane-user-reports">
+          <div class="page-header"><div><h2 class="page-title">Registered Users Report</h2></div></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>SN</th><th>UID</th><th>USERNAME</th><th>EMAIL</th><th>REG DATE</th><th>GEO</th></tr></thead><tbody id="userReportsTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-fin-logs">
+          <div class="page-header"><div><h2 class="page-title">Financial &amp; Bonus Logs</h2></div><button class="btn btn-indigo" onclick="openLogModal()">+ Record Log</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>SN</th><th>TIME</th><th>USER</th><th>TYPE</th><th>CURRENCY</th><th>AMOUNT</th></tr></thead><tbody id="finLogsTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-game-history">
+          <div class="page-header"><div><h2 class="page-title">Global Game History</h2></div><button class="btn btn-emerald" onclick="openHistoryModal()">+ Simulate Round</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>SN</th><th>TIME</th><th>PLAYER</th><th>PROVIDER</th><th>GAME</th></tr></thead><tbody id="gameHistoryTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-ggr">
+          <div class="page-header"><div><h2 class="page-title">GGR &amp; Platform Profit</h2></div></div>
+          <div id="ggrCardsContainer"></div>
+        </div>
+
+        <div class="view-pane" id="pane-withdrawals">
+          <div class="page-header"><div><h2 class="page-title">Withdrawal Management</h2></div><button class="btn btn-indigo" onclick="openWithdrawalModal()">+ New Withdrawal</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>SNO</th><th>USER</th><th>AMOUNT</th><th>METHOD</th><th>DETAILS</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="withdrawalsTableBody"></tbody></table></div></div>
+        </div>
+
+        <div class="view-pane" id="pane-deposits">
+          <div class="page-header"><div><h2 class="page-title">Deposit Management</h2></div><button class="btn btn-emerald" onclick="openDepositModal()">+ Record Deposit</button></div>
+          <div class="table-card"><div class="table-wrap"><table><thead><tr><th>SNO</th><th>USER</th><th>AMOUNT</th><th>CURRENCY</th><th>GATEWAY</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="depositsTableBody"></tbody></table></div></div>
+        </div>
+
       </main>
     </div>
 
-    <!-- Bottom Disclaimer Strip (Matches Screenshot) -->
     <footer class="footer-bar">
-      <span>BETX Back-Office • Realtime Sync Engine</span>
-      <span class="disclaimer-warn">⚠ Admin Panel: All balance and game changes apply immediately in production.</span>
+      <span>APP ADMIN PANEL • Firebase Realtime Sync</span>
+      <span style="color:var(--accent-gold);">⚠ Disclaimer: Administrative changes take effect immediately in production.</span>
     </footer>
+  </div>
+
+  <!-- UNIVERSAL MODAL -->
+  <div class="modal-backdrop" id="universalModal" onclick="closeModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3 id="modalTitle" style="margin:0 0 12px; font-size:16px;">Add Record</h3>
+      <div id="modalBody"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-slate" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-indigo" id="modalSaveBtn">Save</button>
+      </div>
+    </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { getDatabase, ref, update, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getDatabase, ref, set, update, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     // PASTE YOUR FIREBASE CONFIG KEYS HERE
     const firebaseConfig = {
@@ -569,215 +746,568 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
-    // Sidebar Expand/Collapse & Pane Switching
+    // Navigation & Drawer
     const sidebar = document.getElementById("sidebar");
     document.getElementById("sidebarToggle").onclick = () => sidebar.classList.toggle("open");
-
-    document.querySelectorAll(".group-toggle").forEach(btn => {
-      btn.onclick = () => btn.parentElement.classList.toggle("open");
-    });
+    document.querySelectorAll(".group-toggle").forEach(b => b.onclick = () => b.parentElement.classList.toggle("open"));
 
     window.openPane = (paneId) => {
       document.querySelectorAll(".view-pane").forEach(p => p.classList.remove("active"));
       const target = document.getElementById(paneId);
       if (target) target.classList.add("active");
-
-      document.querySelectorAll(".nav-item[data-pane], .sub-item[data-pane]").forEach(el => {
-        el.classList.toggle("active", el.dataset.pane === paneId);
-      });
+      document.querySelectorAll("[data-pane]").forEach(el => el.classList.toggle("active", el.dataset.pane === paneId));
       sidebar.classList.remove("open");
     };
+    document.querySelectorAll("[data-pane]").forEach(el => el.onclick = () => openPane(el.dataset.pane));
 
-    document.querySelectorAll("[data-pane]").forEach(btn => {
-      btn.onclick = () => openPane(btn.dataset.pane);
-    });
-
-    // Firebase Auth
-    document.getElementById("loginBtn").onclick = async () => {
-      const email = document.getElementById("adminEmail").value.trim();
-      const pass = document.getElementById("adminPass").value;
-      const err = document.getElementById("loginError");
-      err.textContent = "";
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-      } catch (e) {
-        err.textContent = e.message;
-      }
+    window.switchSetupTab = (tabId, btn) => {
+      ["depositTab", "withdrawTab", "currencyTab"].forEach(id => document.getElementById(id).style.display = id === tabId ? "block" : "none");
+      btn.parentElement.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
     };
 
+    window.closeModal = () => { document.getElementById("universalModal").style.display = "none"; };
+    function showFormModal(title, html, onSave) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("universalModal").style.display = "grid";
+      document.getElementById("modalSaveBtn").onclick = async () => {
+        await onSave();
+        closeModal();
+      };
+    }
+
+    // Auth
+    document.getElementById("loginBtn").onclick = async () => {
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("adminEmail").value.trim(), document.getElementById("adminPass").value);
+      } catch (e) {
+        document.getElementById("loginError").textContent = e.message;
+      }
+    };
     document.getElementById("logoutBtn").onclick = () => signOut(auth);
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("adminApp").style.display = "flex";
-        document.getElementById("adminEmailText").textContent = user.email;
-        initRealtimeSync();
+        document.getElementById("adminEmailLabel").textContent = user.email;
+        bootAllModules();
       } else {
         document.getElementById("loginScreen").style.display = "flex";
         document.getElementById("adminApp").style.display = "none";
       }
     });
 
-    let totalWithdrawnSession = 0;
-    const sessionLogs = [];
+    function bootAllModules() {
+      window.delNode = (path) => remove(ref(db, path));
+      window.togField = (path, field, val) => update(ref(db, path), { [field]: val });
 
-    function addLog(text) {
-      sessionLogs.unshift(`[${new Date().toLocaleTimeString()}] ${text}`);
-      document.getElementById("logsContainer").innerHTML = sessionLogs.map(l => `<div style="padding:6px 0; border-bottom:1px solid var(--border-subtle);">${l}</div>`).join("");
-    }
+      // A. WEBSITE SETUP (DEPOSIT GATEWAYS, WITHDRAWALS, CURRENCY)
+      let gatewaysData = {};
+      let activeGwKey = "qr_code";
 
-    function initRealtimeSync() {
-      // 1. Site Settings & CMS
-      const settingsRef = ref(db, "siteSettings");
-      onValue(settingsRef, (snap) => {
-        const data = snap.val() || {};
-        document.getElementById("bannerInput").value = data.banner || "";
-        document.getElementById("highlightInput").value = data.highlight || "";
-        document.getElementById("messageInput").value = data.message || "";
-        const isMaint = Boolean(data.maintenance);
-        document.getElementById("maintenanceToggle").checked = isMaint;
-        document.getElementById("chipStatus").textContent = isMaint ? "PORTAL: MAINTENANCE" : "PORTAL: ONLINE";
+      onValue(ref(db, "setup/depositGateways"), (snap) => {
+        gatewaysData = snap.val() || {
+          qr_code: { type: "Manual QR Code / Address", name: "QR code", min: 100, max: 50000, quick: "100,500,1000,5000", upi: "sample@upi", qrUrl: "", instructions: "Scan QR or pay via UPI ID", enabled: true },
+          card_pay: { type: "Card / UPI Gateway", name: "Card Payment", min: 200, max: 100000, quick: "500,1000,2000,5000", upi: "", qrUrl: "", instructions: "Instant card & netbanking", enabled: true },
+          nowpayments: { type: "Crypto API", name: "NOWPayments (USDT)", min: 10, max: 10000, quick: "20,50,100,500", upi: "TRC20 / BEP20", qrUrl: "", instructions: "Send USDT TRC20", enabled: true }
+        };
+        if (!gatewaysData[activeGwKey]) activeGwKey = Object.keys(gatewaysData)[0];
+        renderGatewayPills();
+        loadActiveGateway();
       });
 
-      document.getElementById("saveCmsBtn").onclick = async () => {
-        await update(settingsRef, {
-          banner: document.getElementById("bannerInput").value,
-          highlight: document.getElementById("highlightInput").value,
-          message: document.getElementById("messageInput").value
+      function renderGatewayPills() {
+        const row = document.getElementById("gatewayPills");
+        row.innerHTML = "";
+        Object.entries(gatewaysData).forEach(([key, g]) => {
+          const btn = document.createElement("button");
+          btn.className = "gw-pill" + (key === activeGwKey ? " active" : "");
+          btn.textContent = g.name || key;
+          btn.onclick = () => { activeGwKey = key; renderGatewayPills(); loadActiveGateway(); };
+          row.appendChild(btn);
         });
-        const msg = document.getElementById("cmsSavedMsg");
-        msg.textContent = "✓ Published";
-        setTimeout(() => (msg.textContent = ""), 2500);
+        const addBtn = document.createElement("button");
+        addBtn.className = "gw-pill add";
+        addBtn.textContent = "+ Add New Gateway";
+        addBtn.onclick = () => {
+          showFormModal("Add Deposit Gateway", `<label>Gateway Name</label><input type="text" id="mGwName" placeholder="PhonePe UPI" /><label>UPI ID / Address</label><input type="text" id="mGwUpi" placeholder="merchant@upi" />`, async () => {
+            const name = document.getElementById("mGwName").value.trim();
+            if (!name) return;
+            const newRef = await push(ref(db, "setup/depositGateways"), {
+              type: "Manual QR Code / Address", name, min: 100, max: 50000,
+              quick: "100,500,1000,5000", upi: document.getElementById("mGwUpi").value,
+              qrUrl: "", instructions: "Pay and submit UTR", enabled: true
+            });
+            activeGwKey = newRef.key;
+          });
+        };
+        row.appendChild(addBtn);
+      }
+
+      function loadActiveGateway() {
+        const g = gatewaysData[activeGwKey];
+        if (!g) return;
+        document.getElementById("gwType").value = g.type || "";
+        document.getElementById("gwDisplayName").value = g.name || "";
+        document.getElementById("gwMin").value = g.min || 100;
+        document.getElementById("gwMax").value = g.max || 50000;
+        document.getElementById("gwQuick").value = g.quick || "100,500,1000,5000";
+        document.getElementById("gwUpi").value = g.upi || "";
+        document.getElementById("gwQrUrl").value = g.qrUrl || "";
+        document.getElementById("gwInstructions").value = g.instructions || "";
+        document.getElementById("gwEnabled").checked = g.enabled !== false;
+      }
+
+      document.getElementById("saveGwBtn").onclick = async () => {
+        if (!activeGwKey) return;
+        await set(ref(db, "setup/depositGateways/" + activeGwKey), {
+          type: document.getElementById("gwType").value,
+          name: document.getElementById("gwDisplayName").value,
+          min: Number(document.getElementById("gwMin").value),
+          max: Number(document.getElementById("gwMax").value),
+          quick: document.getElementById("gwQuick").value,
+          upi: document.getElementById("gwUpi").value,
+          qrUrl: document.getElementById("gwQrUrl").value,
+          instructions: document.getElementById("gwInstructions").value,
+          enabled: document.getElementById("gwEnabled").checked
+        });
+        alert("Deposit gateway saved!");
+      };
+      document.getElementById("delGwBtn").onclick = () => { if (activeGwKey) remove(ref(db, "setup/depositGateways/" + activeGwKey)); };
+
+      document.getElementById("saveWdSetupBtn").onclick = () => {
+        set(ref(db, "setup/withdrawal"), {
+          min: Number(document.getElementById("wdMinAmt").value),
+          max: Number(document.getElementById("wdMaxAmt").value),
+          inrEnabled: document.getElementById("wdInrOn").checked,
+          usdtEnabled: document.getElementById("wdUsdtOn").checked
+        });
+        alert("Withdrawal methods saved!");
       };
 
-      document.getElementById("saveSettingsBtn").onclick = async () => {
-        await update(settingsRef, {
-          maintenance: document.getElementById("maintenanceToggle").checked
+      document.getElementById("saveCurrBtn").onclick = () => {
+        set(ref(db, "setup/currency"), {
+          defaultCurrency: document.getElementById("defaultCurr").value,
+          usdtInrRate: Number(document.getElementById("usdtInrRate").value)
         });
-        const msg = document.getElementById("settingsSavedMsg");
-        msg.textContent = "✓ Saved";
-        setTimeout(() => (msg.textContent = ""), 2500);
+        alert("Currency settings saved!");
       };
 
-      // 2. Users & Wallets
-      onValue(ref(db, "users"), (snap) => {
-        const tbody = document.getElementById("usersTableBody");
-        const users = snap.val();
-        tbody.innerHTML = "";
+      // B. AUTH REQUIREMENTS (FORMS CONFIG)
+      let currentAuthForm = "login";
+      window.selectAuthForm = (type) => {
+        currentAuthForm = type;
+        document.getElementById("authFormName").value = "New " + type.charAt(0).toUpperCase() + type.slice(1) + " Form";
+      };
+      document.getElementById("saveAuthFormBtn").onclick = async () => {
+        await set(ref(db, "setup/authForms/" + currentAuthForm), {
+          name: document.getElementById("authFormName").value,
+          countries: document.getElementById("authCountries").value,
+          usernameVisible: document.getElementById("fUserVis").checked,
+          usernameRequired: document.getElementById("fUserReq").checked,
+          emailVisible: document.getElementById("fEmailVis").checked,
+          emailRequired: document.getElementById("fEmailReq").checked,
+          phoneVisible: document.getElementById("fPhoneVis").checked,
+          phoneRequired: document.getElementById("fPhoneReq").checked,
+          passwordMin: Number(document.getElementById("fPassLen").value),
+          googleLogin: document.getElementById("fGoogleVis").checked,
+          passkeyLogin: document.getElementById("fPasskeyVis").checked
+        });
+        alert("Auth form saved!");
+      };
 
-        if (!users) {
-          document.getElementById("kpiTotalDeposit").textContent = "≈ ₹0.00";
-          document.getElementById("chipUsers").textContent = "0 USERS";
-          tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted);">No users connected yet.</td></tr>';
-          return;
+      // C. GATEWAY KEYS (SMS / EMAIL)
+      window.saveGatewayKey = async (provider) => {
+        if (provider === "fast2sms") {
+          await set(ref(db, "setup/sms/fast2sms"), { active: document.getElementById("smsFastOn").checked, apiKey: document.getElementById("smsFastKey").value });
+        } else if (provider === "msg91") {
+          await set(ref(db, "setup/sms/msg91"), { active: document.getElementById("smsMsgOn").checked, authKey: document.getElementById("smsMsgKey").value, senderId: document.getElementById("smsMsgSender").value, templateId: document.getElementById("smsMsgTpl").value });
+        } else if (provider === "twilio") {
+          await set(ref(db, "setup/sms/twilio"), { active: document.getElementById("smsTwilioOn").checked, token: document.getElementById("smsTwilioTok").value, sid: document.getElementById("smsTwilioSid").value, from: document.getElementById("smsTwilioNum").value });
         }
-
-        const entries = Object.entries(users);
-        let totalSum = 0;
-
-        entries.forEach(([uid, u]) => {
-          const bal = Number(u.balance || 0);
-          totalSum += bal;
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><strong>${uid}</strong></td>
-            <td style="color:var(--accent-gold); font-weight:700;">₹${bal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-            <td><input type="number" id="amt-${uid}" placeholder="100" style="width:100px; padding:5px 8px;" /></td>
-            <td>
-              <button class="btn btn-emerald btn-sm" data-act="dep" data-uid="${uid}">+Deposit</button>
-              <button class="btn btn-crimson btn-sm" data-act="wd" data-uid="${uid}">-Withdraw</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        document.getElementById("kpiTotalDeposit").textContent = "≈ ₹" + totalSum.toLocaleString("en-IN", { minimumFractionDigits: 2 });
-        document.getElementById("chipUsers").textContent = `${entries.length} USERS`;
-
-        tbody.querySelectorAll("button").forEach(btn => {
-          btn.onclick = () => {
-            const uid = btn.dataset.uid;
-            const amt = Number(document.getElementById("amt-" + uid).value || 0);
-            if (!amt) return;
-            const cur = Number(users[uid].balance || 0);
-            if (btn.dataset.act === "dep") {
-              update(ref(db, "users/" + uid), { balance: cur + amt });
-              addLog(`Deposited ₹${amt} to ${uid}`);
-            } else {
-              const deducted = Math.min(cur, amt);
-              totalWithdrawnSession += deducted;
-              document.getElementById("kpiTotalWithdraw").textContent = "≈ ₹" + totalWithdrawnSession.toLocaleString("en-IN", { minimumFractionDigits: 2 });
-              update(ref(db, "users/" + uid), { balance: Math.max(0, cur - amt) });
-              addLog(`Withdrew ₹${deducted} from ${uid}`);
-            }
-          };
-        });
-      });
-
-      // 3. Game Engine
-      const itemsRef = ref(db, "items");
-      document.getElementById("addGameBtn").onclick = async () => {
-        const title = document.getElementById("gameTitle").value.trim();
-        if (!title) return;
-        await push(itemsRef, {
-          title,
-          category: document.getElementById("gameCategory").value,
-          emoji: document.getElementById("gameEmoji").value.trim() || "🎮",
-          badge: document.getElementById("gameBadge").value.trim() || "HOT",
-          rtp: document.getElementById("gameRtp").value.trim() || "97.36%",
-          url: document.getElementById("gameUrl").value.trim(),
-          active: true
-        });
-        document.getElementById("gameTitle").value = "";
-        document.getElementById("gameEmoji").value = "";
-        document.getElementById("gameBadge").value = "";
-        document.getElementById("gameRtp").value = "";
-        document.getElementById("gameUrl").value = "";
+        alert(provider.toUpperCase() + " credentials saved!");
       };
 
-      onValue(itemsRef, (snap) => {
+      // D. GAME AGGREGATORS (Screenshot 248130)
+      onValue(ref(db, "gameEngine/aggregators"), (snap) => {
+        const data = snap.val() || {
+          a1: { id: 1, name: "WC", dev: true, admin: true },
+          a2: { id: 2, name: "Karateman", dev: false, admin: false },
+          a3: { id: 4, name: "Softswiss", dev: true, admin: true }
+        };
+        const tbody = document.getElementById("aggTableBody");
+        tbody.innerHTML = "";
+        Object.entries(data).forEach(([k, a]) => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${a.id}</td><td><strong>${a.name}</strong></td>
+              <td><label class="switch"><input type="checkbox" ${a.dev ? "checked" : ""} onchange="togField('gameEngine/aggregators/${k}','dev',this.checked)" /><span class="slider blue"></span></label></td>
+              <td><label class="switch"><input type="checkbox" ${a.admin ? "checked" : ""} onchange="togField('gameEngine/aggregators/${k}','admin',this.checked)" /><span class="slider blue"></span></label></td>
+              <td><button class="btn btn-crimson btn-sm" onclick="delNode('gameEngine/aggregators/${k}')">Delete</button></td>
+            </tr>`;
+        });
+      });
+      window.openAggModal = () => {
+        showFormModal("Add Aggregator", `<label>Name</label><input type="text" id="mAggName" placeholder="Pragmatic API" />`, async () => {
+          await push(ref(db, "gameEngine/aggregators"), { id: Math.floor(10 + Math.random() * 90), name: document.getElementById("mAggName").value, dev: true, admin: true });
+        });
+      };
+
+      // E. GAME PROVIDERS (Screenshot 248131)
+      onValue(ref(db, "gameEngine/providers"), (snap) => {
+        const data = snap.val() || {
+          p1: { id: 2, agg: "WC", name: "Big Gaming", code: "2", games: 47, dev: true, admin: true },
+          p2: { id: 7, agg: "WC", name: "Ezugi", code: "17", games: 147, dev: true, admin: true },
+          p3: { id: 9, agg: "WC", name: "Pragmatic Play Live", code: "25", games: 259, dev: true, admin: true },
+          p4: { id: 11, agg: "WC", name: "Evolution ROW", code: "33", games: 708, dev: true, admin: true }
+        };
+        const tbody = document.getElementById("provTableBody");
+        tbody.innerHTML = "";
+        Object.entries(data).forEach(([k, p]) => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${p.id}</td><td>${p.agg}</td><td><strong>${p.name}</strong></td><td>${p.code}</td>
+              <td style="color:var(--accent-blue); font-weight:700;">${p.games}</td>
+              <td><label class="switch"><input type="checkbox" ${p.dev ? "checked" : ""} onchange="togField('gameEngine/providers/${k}','dev',this.checked)" /><span class="slider blue"></span></label></td>
+              <td><label class="switch"><input type="checkbox" ${p.admin ? "checked" : ""} onchange="togField('gameEngine/providers/${k}','admin',this.checked)" /><span class="slider blue"></span></label></td>
+              <td><span class="status-badge st-active">Active</span></td>
+            </tr>`;
+        });
+      });
+      window.openProvModal = () => {
+        showFormModal("Add Game Provider", `<label>Provider Name</label><input type="text" id="mPrName" placeholder="Spribe" /><label>Aggregator</label><input type="text" id="mPrAgg" value="WC" /><label>Code</label><input type="text" id="mPrCode" value="99" />`, async () => {
+          await push(ref(db, "gameEngine/providers"), { id: Math.floor(20 + Math.random() * 80), agg: document.getElementById("mPrAgg").value, name: document.getElementById("mPrName").value, code: document.getElementById("mPrCode").value, games: 12, dev: true, admin: true });
+        });
+      };
+
+      // F. GAME CATEGORIES (Screenshot 248132)
+      onValue(ref(db, "gameEngine/categories"), (snap) => {
+        const data = snap.val() || {
+          c1: { id: 2, name: "Sports & Esports", count: 130, order: 0, admin: true },
+          c2: { id: 3, name: "Slots", count: 4283, order: 1, admin: true },
+          c3: { id: 4, name: "Mini Game", count: 36, order: 2, admin: true },
+          c4: { id: 1, name: "Live Casino", count: 1004, order: 3, admin: true },
+          c5: { id: 46, name: "LOTTERY", count: 12, order: 4, admin: true }
+        };
+        const tbody = document.getElementById("catTableBody");
+        tbody.innerHTML = "";
+        Object.entries(data).forEach(([k, c]) => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${c.id}</td><td><strong>${c.name}</strong></td><td style="color:var(--accent-blue);">${c.count}</td><td>${c.order}</td>
+              <td><label class="switch"><input type="checkbox" ${c.admin ? "checked" : ""} onchange="togField('gameEngine/categories/${k}','admin',this.checked)" /><span class="slider blue"></span></label></td>
+              <td><span class="status-badge st-active">Active</span></td>
+              <td><button class="btn btn-indigo btn-sm" onclick="openPane('pane-games')">Manage Games</button></td>
+            </tr>`;
+        });
+      });
+      window.openCatModal = () => {
+        showFormModal("Add Category", `<label>Category Name</label><input type="text" id="mCatN" placeholder="CRASH" /><label>Sort Order</label><input type="number" id="mCatO" value="5" />`, async () => {
+          await push(ref(db, "gameEngine/categories"), { id: Math.floor(50 + Math.random() * 50), name: document.getElementById("mCatN").value, count: 0, order: Number(document.getElementById("mCatO").value), admin: true });
+        });
+      };
+
+      // G. GAME GROUPS (Screenshot 248133)
+      onValue(ref(db, "gameEngine/groups"), (snap) => {
+        const data = snap.val() || {
+          g1: { id: 7, name: "Sports", count: 342, order: 0, admin: true },
+          g2: { id: 3, name: "Popular", count: 349, order: 1, admin: true },
+          g3: { id: 11, name: "Crash", count: 12, order: 2, admin: true },
+          g4: { id: 16, name: "Mini Games", count: 36, order: 3, admin: true }
+        };
+        const tbody = document.getElementById("groupsTableBody");
+        tbody.innerHTML = "";
+        Object.entries(data).forEach(([k, g]) => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${g.id}</td><td><strong>${g.name}</strong></td><td style="color:var(--accent-blue);">${g.count}</td><td>${g.order}</td>
+              <td><label class="switch"><input type="checkbox" ${g.admin ? "checked" : ""} onchange="togField('gameEngine/groups/${k}','admin',this.checked)" /><span class="slider blue"></span></label></td>
+              <td><button class="btn btn-indigo btn-sm" onclick="openPane('pane-games')">Manage Games</button> <button class="btn btn-crimson btn-sm" onclick="delNode('gameEngine/groups/${k}')">Delete</button></td>
+            </tr>`;
+        });
+      });
+      window.openGroupModal = () => {
+        showFormModal("Add Game Group", `<label>Group Name</label><input type="text" id="mGrpN" placeholder="Hot Games" /><label>Sort Order</label><input type="number" id="mGrpO" value="4" />`, async () => {
+          await push(ref(db, "gameEngine/groups"), { id: Math.floor(20 + Math.random() * 50), name: document.getElementById("mGrpN").value, count: 0, order: Number(document.getElementById("mGrpO").value), admin: true });
+        });
+      };
+
+      // H. GAMES MANAGEMENT (Screenshot 248134 - Live synced to index.html `items`)
+      let gamesData = {};
+      onValue(ref(db, "items"), (snap) => {
+        gamesData = snap.val() || {};
+        renderGamesTable();
+      });
+
+      function renderGamesTable() {
+        const q = (document.getElementById("gameSearchInput").value || "").toLowerCase();
+        const catFilter = document.getElementById("gameCatFilter").value;
+        const entries = Object.entries(gamesData);
+        document.getElementById("kpiGames").textContent = entries.filter(([, g]) => g.active !== false).length;
+
         const tbody = document.getElementById("gamesTableBody");
-        const items = snap.val();
         tbody.innerHTML = "";
+        entries
+          .filter(([, g]) => (g.title || "").toLowerCase().includes(q) && (catFilter === "ALL" || (g.category || "").toUpperCase() === catFilter))
+          .forEach(([id, g], idx) => {
+            const active = g.active !== false;
+            tbody.innerHTML += `
+              <tr>
+                <td>${880 + idx}</td>
+                <td style="font-size:20px;">${g.emoji || "🎮"}</td>
+                <td><strong>${g.title}</strong> <span class="perm-pill">${g.badge || "HOT"}</span></td>
+                <td>${g.provider || "Original Studio"}</td>
+                <td>${g.category || "ORIGINAL"}</td>
+                <td>${g.rtp || "97.36%"}</td>
+                <td><label class="switch"><input type="checkbox" ${active ? "checked" : ""} onchange="togField('items/${id}','active',this.checked)" /><span class="slider blue"></span></label></td>
+                <td><button class="btn btn-crimson btn-sm" onclick="delNode('items/${id}')">Delete</button></td>
+              </tr>`;
+          });
+      }
+      document.getElementById("gameSearchInput").oninput = renderGamesTable;
+      document.getElementById("gameCatFilter").onchange = renderGamesTable;
 
-        if (!items) {
-          document.getElementById("kpiGamesCount").textContent = "0 Games";
-          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">No games added yet.</td></tr>';
-          return;
-        }
-
-        const entries = Object.entries(items);
-        const activeCount = entries.filter(([, g]) => g.active !== false).length;
-        document.getElementById("kpiGamesCount").textContent = `${activeCount} Active`;
-
-        entries.forEach(([id, g]) => {
-          const isActive = g.active !== false;
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><strong>${g.emoji || "🎮"} ${g.title}</strong> <span class="tag tag-gold">${g.badge || "HOT"}</span></td>
-            <td>${g.category || "ALL"}</td>
-            <td>${g.rtp || "97.00%"}</td>
-            <td><span class="tag ${isActive ? "tag-green" : "tag-red"}">${isActive ? "ONLINE" : "HIDDEN"}</span></td>
-            <td>
-              <button class="btn btn-slate btn-sm" data-tog="${id}">${isActive ? "Hide" : "Show"}</button>
-              <button class="btn btn-crimson btn-sm" data-del="${id}">Delete</button>
-            </td>
-          `;
-          tbody.appendChild(tr);
+      window.openAddGameModal = () => {
+        showFormModal("Add New Game to Lobby", `
+          <label>Game Name</label><input type="text" id="mGTitle" placeholder="Chicken Road" />
+          <label>Provider</label><input type="text" id="mGProv" value="Original Studio" />
+          <label>Category</label><select id="mGCat"><option value="ORIGINAL">Original</option><option value="SLOTS">Slots</option><option value="LOTTERY">Lottery</option><option value="SPORTS">Sports</option><option value="CASINO">Casino</option></select>
+          <label>Icon / Emoji</label><input type="text" id="mGEmoji" value="🐔" />
+          <label>Badge Tag</label><input type="text" id="mGBadge" value="2208x" />
+          <label>RTP %</label><input type="text" id="mGRtp" value="97.36%" />
+          <label>Game Page URL (Optional)</label><input type="text" id="mGUrl" placeholder="chicken.html" />
+        `, async () => {
+          const title = document.getElementById("mGTitle").value.trim();
+          if (!title) return;
+          await push(ref(db, "items"), {
+            title, provider: document.getElementById("mGProv").value,
+            category: document.getElementById("mGCat").value,
+            emoji: document.getElementById("mGEmoji").value || "🎮",
+            badge: document.getElementById("mGBadge").value || "HOT",
+            rtp: document.getElementById("mGRtp").value || "97.36%",
+            url: document.getElementById("mGUrl").value.trim(), active: true
+          });
         });
+      };
 
-        tbody.querySelectorAll("[data-tog]").forEach(btn => {
-          btn.onclick = () => {
-            const id = btn.dataset.tog;
-            update(ref(db, "items/" + id), { active: items[id].active === false });
-          };
-        });
-
-        tbody.querySelectorAll("[data-del]").forEach(btn => {
-          btn.onclick = () => remove(ref(db, "items/" + btn.dataset.del));
+      // EXISTING MODULES (ROLES, TEAM, USERS, NOTIFICATIONS, CAMPAIGNS, VIP, CMS, REPORTS, PAYMENTS)
+      const allPerms = ["Team Members", "Role Management", "Manage Users", "Deposit", "Withdrawal", "Campaign Builder", "Website Setup", "Auth Requirements", "Gateway Keys", "Aggregators", "Providers", "Categories", "Groups", "Games"];
+      onValue(ref(db, "roles"), (snap) => {
+        const data = snap.val() || { r1: { name: "Super Admin", perms: allPerms }, r2: { name: "Finance", perms: ["Manage Users", "Deposit", "Withdrawal"] } };
+        const tbody = document.getElementById("rolesTableBody");
+        tbody.innerHTML = "";
+        Object.entries(data).forEach(([id, r], idx) => {
+          const pills = (r.perms || []).map(p => `<span class="perm-pill">${p}</span>`).join("");
+          tbody.innerHTML += `<tr><td>${idx + 1}</td><td><strong>${r.name}</strong></td><td><div class="perm-wrap">${pills}</div></td><td><button class="btn btn-crimson btn-sm" onclick="delNode('roles/${id}')">Delete</button></td></tr>`;
         });
       });
+      window.openRoleModal = () => {
+        const checks = allPerms.map(p => `<label><input type="checkbox" value="${p}" checked /> ${p}</label>`).join("");
+        showFormModal("Add New Role", `<label>Role Name</label><input type="text" id="mRN" /><label>Permissions</label><div class="perm-checklist">${checks}</div>`, async () => {
+          const perms = [...document.querySelectorAll(".perm-checklist input:checked")].map(i => i.value);
+          await push(ref(db, "roles"), { name: document.getElementById("mRN").value, perms });
+        });
+      };
+
+      onValue(ref(db, "team"), (snap) => {
+        const data = snap.val() || { t1: { username: "ops.sync", email: "ops.sync@admin.com", role: "Super Admin", status: "Active" } };
+        const tbody = document.getElementById("teamTableBody");
+        tbody.innerHTML = "";
+        Object.entries(data).forEach(([id, m], idx) => {
+          tbody.innerHTML += `<tr><td>${idx + 1}</td><td><strong>${m.username}</strong></td><td>${m.email}</td><td>${m.role}</td><td><span class="status-badge st-active">${m.status}</span></td><td><button class="btn btn-crimson btn-sm" onclick="delNode('team/${id}')">Delete</button></td></tr>`;
+        });
+      });
+      window.openTeamModal = () => {
+        showFormModal("Add Team Member", `<label>Username</label><input type="text" id="mTU" /><label>Email</label><input type="email" id="mTE" /><label>Role</label><select id="mTR"><option>Super Admin</option><option>Finance</option></select>`, async () => {
+          await push(ref(db, "team"), { username: document.getElementById("mTU").value, email: document.getElementById("mTE").value, role: document.getElementById("mTR").value, status: "Active" });
+        });
+      };
+
+      let usersData = {};
+      onValue(ref(db, "users"), (snap) => {
+        usersData = snap.val() || {};
+        const entries = Object.entries(usersData);
+        let sum = 0;
+        entries.forEach(([, u]) => sum += Number(u.balance || 0));
+        document.getElementById("kpiUsers").textContent = entries.length;
+        document.getElementById("kpiWallets").textContent = "₹" + sum.toLocaleString("en-IN", { minimumFractionDigits: 2 });
+
+        const tbody = document.getElementById("usersTableBody");
+        const rep = document.getElementById("userReportsTableBody");
+        tbody.innerHTML = ""; rep.innerHTML = "";
+        entries.forEach(([uid, u], idx) => {
+          const bal = Number(u.balance || 0);
+          tbody.innerHTML += `<tr><td>${idx + 1}</td><td><strong>${uid}</strong></td><td>${u.email || "Guest"}</td><td><span class="wallet-chip">Auto UID</span></td><td><span class="wallet-chip" style="color:var(--accent-gold);">INR: ₹${bal.toFixed(2)}</span></td><td style="display:flex; gap:4px;"><input type="number" id="adj-${uid}" placeholder="100" style="width:75px; padding:4px;" /><button class="btn btn-emerald btn-sm" onclick="adjBal('${uid}',1)">+Add</button><button class="btn btn-crimson btn-sm" onclick="adjBal('${uid}',-1)">-Sub</button></td></tr>`;
+          rep.innerHTML += `<tr><td>${idx + 1}</td><td>${uid}</td><td>${uid}</td><td>${u.email || "guest@app"}</td><td>16 Dec 2026</td><td>India</td></tr>`;
+        });
+      });
+      window.adjBal = (uid, dir) => {
+        const amt = Number(document.getElementById("adj-" + uid).value || 0);
+        if (!amt) return;
+        const cur = Number(usersData[uid].balance || 0);
+        update(ref(db, "users/" + uid), { balance: dir > 0 ? cur + amt : Math.max(0, cur - amt) });
+        push(ref(db, "finLogs"), { time: new Date().toLocaleString(), user: uid, type: dir > 0 ? "DEPOSIT" : "WITHDRAWAL", currency: "INR", amount: (dir > 0 ? "+" : "-") + amt.toFixed(2) });
+      };
+
+      onValue(ref(db, "notifications"), (snap) => {
+        const tbody = document.getElementById("notifsTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).forEach(([id, n], idx) => {
+          tbody.innerHTML += `<tr><td>#${idx + 1}</td><td><strong>${n.title}</strong></td><td>${n.content}</td><td>${n.date}</td><td><span class="status-badge st-active">Active</span></td><td><button class="btn btn-crimson btn-sm" onclick="delNode('notifications/${id}')">Delete</button></td></tr>`;
+        });
+      });
+      window.openNotifModal = () => {
+        showFormModal("Create Notification", `<label>Title</label><input type="text" id="mNT" /><label>Content</label><textarea id="mNC" rows="2"></textarea>`, async () => {
+          const content = document.getElementById("mNC").value;
+          await push(ref(db, "notifications"), { title: document.getElementById("mNT").value, content, date: new Date().toLocaleString() });
+          await update(ref(db, "siteSettings"), { message: content });
+        });
+      };
+
+      onValue(ref(db, "campaigns"), (snap) => {
+        const tbody = document.getElementById("campsTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).forEach(([id, c]) => {
+          tbody.innerHTML += `<tr><td><strong>${c.name}</strong></td><td><span class="status-badge st-active">${c.status}</span></td><td>${c.endDate}</td><td>${c.trigger}</td><td><button class="btn btn-crimson btn-sm" onclick="delNode('campaigns/${id}')">Delete</button></td></tr>`;
+        });
+      });
+      window.openCampModal = () => {
+        showFormModal("New Campaign", `<label>Name</label><input type="text" id="mCN" /><label>Trigger</label><select id="mCT"><option>deposit_success</option><option>bet_settled</option></select>`, async () => {
+          await push(ref(db, "campaigns"), { name: document.getElementById("mCN").value, status: "ACTIVE", endDate: "2027-09-07", trigger: document.getElementById("mCT").value });
+        });
+      };
+
+      onValue(ref(db, "vip/levels"), (snap) => {
+        const tbody = document.getElementById("vipTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).forEach(([id, v]) => {
+          tbody.innerHTML += `<tr><td>${v.lv}</td><td><strong>${v.name}</strong></td><td>${v.condition}</td><td>${v.perks}</td><td><button class="btn btn-crimson btn-sm" onclick="delNode('vip/levels/${id}')">Delete</button></td></tr>`;
+        });
+      });
+      window.openVipModal = () => {
+        showFormModal("Add VIP Level", `<label>LV</label><input type="number" id="mVL" value="1" /><label>Name</label><input type="text" id="mVN" /><label>Condition</label><input type="text" id="mVC" /><label>Perks</label><input type="text" id="mVP" />`, async () => {
+          await push(ref(db, "vip/levels"), { lv: document.getElementById("mVL").value, name: document.getElementById("mVN").value, condition: document.getElementById("mVC").value, perks: document.getElementById("mVP").value });
+        });
+      };
+
+      onValue(ref(db, "cmsPages"), (snap) => {
+        const tbody = document.getElementById("cmsPagesTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).forEach(([id, p]) => {
+          tbody.innerHTML += `<tr><td><strong>${p.title}</strong></td><td>${p.slug}</td><td>${p.seo}</td><td><button class="btn btn-crimson btn-sm" onclick="delNode('cmsPages/${id}')">Delete</button></td></tr>`;
+        });
+      });
+      window.openCmsPageModal = () => {
+        showFormModal("Create Page", `<label>Title</label><input type="text" id="mPT" /><label>Slug</label><input type="text" id="mPS" /><label>SEO</label><input type="text" id="mPSeo" />`, async () => {
+          await push(ref(db, "cmsPages"), { title: document.getElementById("mPT").value, slug: document.getElementById("mPS").value, seo: document.getElementById("mPSeo").value });
+        });
+      };
+
+      onValue(ref(db, "banners"), (snap) => {
+        const tbody = document.getElementById("bannersTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).forEach(([id, b]) => {
+          tbody.innerHTML += `<tr><td>${b.location}</td><td><strong>${b.heading}</strong></td><td>${b.redirect}</td><td><button class="btn btn-slate btn-sm" onclick="update(ref(db,'siteSettings'),{banner:'${b.heading}'})">Push Hero</button> <button class="btn btn-crimson btn-sm" onclick="delNode('banners/${id}')">Delete</button></td></tr>`;
+        });
+      });
+      window.openBannerModal = () => {
+        showFormModal("Add Banner", `<label>Heading</label><input type="text" id="mBH" /><label>Location</label><input type="text" id="mBL" value="HOME" /><label>Redirect</label><input type="text" id="mBR" value="/" />`, async () => {
+          const heading = document.getElementById("mBH").value;
+          await push(ref(db, "banners"), { heading, location: document.getElementById("mBL").value, redirect: document.getElementById("mBR").value });
+          await update(ref(db, "siteSettings"), { banner: heading });
+        });
+      };
+
+      onValue(ref(db, "socialLinks"), (snap) => {
+        const tbody = document.getElementById("socialTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).forEach(([id, s]) => {
+          tbody.innerHTML += `<tr><td><strong>${s.platform}</strong></td><td>${s.url}</td><td><label class="switch"><input type="checkbox" ${s.active ? "checked" : ""} onchange="togField('socialLinks/${id}','active',this.checked)" /><span class="slider"></span></label></td><td><label class="switch"><input type="checkbox" ${s.footer ? "checked" : ""} onchange="togField('socialLinks/${id}','footer',this.checked)" /><span class="slider blue"></span></label></td><td><label class="switch"><input type="checkbox" ${s.sidebar ? "checked" : ""} onchange="togField('socialLinks/${id}','sidebar',this.checked)" /><span class="slider blue"></span></label></td><td><button class="btn btn-crimson btn-sm" onclick="delNode('socialLinks/${id}')">Delete</button></td></tr>`;
+        });
+      });
+      window.openSocialModal = () => {
+        showFormModal("Add Social Link", `<label>Platform</label><input type="text" id="mSP" /><label>URL</label><input type="text" id="mSU" />`, async () => {
+          await push(ref(db, "socialLinks"), { platform: document.getElementById("mSP").value, url: document.getElementById("mSU").value, active: true, footer: true, sidebar: true });
+        });
+      };
+
+      onValue(ref(db, "helpCenter"), (snap) => {
+        const tbody = document.getElementById("helpTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).forEach(([id, h]) => {
+          tbody.innerHTML += `<tr><td><strong>${h.title}</strong></td><td>${h.slug}</td><td>${h.order}</td><td><button class="btn btn-crimson btn-sm" onclick="delNode('helpCenter/${id}')">Delete</button></td></tr>`;
+        });
+      });
+      window.openHelpModal = () => {
+        showFormModal("Create Help Section", `<label>Title</label><input type="text" id="mHT" /><label>Slug</label><input type="text" id="mHS" /><label>Order</label><input type="number" id="mHO" value="1" />`, async () => {
+          await push(ref(db, "helpCenter"), { title: document.getElementById("mHT").value, slug: document.getElementById("mHS").value, order: Number(document.getElementById("mHO").value) });
+        });
+      };
+
+      onValue(ref(db, "finLogs"), (snap) => {
+        const tbody = document.getElementById("finLogsTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).reverse().forEach(([id, l], idx) => {
+          tbody.innerHTML += `<tr><td>${idx + 1}</td><td>${l.time || l.date}</td><td><strong>${l.user}</strong></td><td><span class="status-badge st-active">${l.type}</span></td><td>${l.currency}</td><td>${l.amount}</td></tr>`;
+        });
+      });
+      window.openLogModal = () => {
+        showFormModal("Record Log", `<label>User</label><input type="text" id="mLU" /><label>Type</label><input type="text" id="mLT" value="CAMPAIGN BONUS" /><label>Amount</label><input type="text" id="mLA" value="+100.00" />`, async () => {
+          await push(ref(db, "finLogs"), { time: new Date().toLocaleString(), user: document.getElementById("mLU").value, type: document.getElementById("mLT").value, currency: "INR", amount: document.getElementById("mLA").value });
+        });
+      };
+
+      onValue(ref(db, "gameHistory"), (snap) => {
+        const tbody = document.getElementById("gameHistoryTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).reverse().forEach(([id, h], idx) => {
+          tbody.innerHTML += `<tr><td>${idx + 1}</td><td>${h.time}</td><td><strong>${h.player}</strong></td><td>${h.provider}</td><td>${h.game}</td></tr>`;
+        });
+      });
+      window.openHistoryModal = () => {
+        showFormModal("Simulate Round", `<label>Player</label><input type="text" id="mHP" /><label>Game</label><input type="text" id="mHG" value="Chicken Road" />`, async () => {
+          await push(ref(db, "gameHistory"), { time: new Date().toLocaleString(), player: document.getElementById("mHP").value, provider: "Original Studio", game: document.getElementById("mHG").value });
+        });
+      };
+
+      onValue(ref(db, "withdrawals"), (snap) => {
+        const tbody = document.getElementById("withdrawalsTableBody"); tbody.innerHTML = "";
+        let pend = 0;
+        Object.entries(snap.val() || {}).reverse().forEach(([id, w], idx) => {
+          if (w.status === "PENDING") pend++;
+          tbody.innerHTML += `<tr><td>${idx + 1}</td><td><strong>${w.uid}</strong></td><td>${w.amount} ${w.currency || "INR"}</td><td>${w.method}</td><td>${w.details}</td><td><span class="status-badge st-expired">${w.status}</span></td><td>${w.status === "PENDING" ? `<button class="btn btn-emerald btn-sm" onclick="togField('withdrawals/${id}','status','APPROVED')">Approve</button>` : "—"}</td></tr>`;
+        });
+        document.getElementById("kpiPendingPay").textContent = pend;
+      });
+      window.openWithdrawalModal = () => {
+        showFormModal("New Withdrawal", `<label>UID</label><input type="text" id="mWU" /><label>Amount</label><input type="number" id="mWA" value="200" /><label>Details</label><input type="text" id="mWD" value="UPI / TRC20" />`, async () => {
+          await push(ref(db, "withdrawals"), { uid: document.getElementById("mWU").value, amount: Number(document.getElementById("mWA").value), currency: "INR", method: "Manual", details: document.getElementById("mWD").value, status: "PENDING" });
+        });
+      };
+
+      onValue(ref(db, "deposits"), (snap) => {
+        const tbody = document.getElementById("depositsTableBody"); tbody.innerHTML = "";
+        Object.entries(snap.val() || {}).reverse().forEach(([id, d], idx) => {
+          tbody.innerHTML += `<tr><td>${idx + 1}</td><td><strong>${d.uid}</strong></td><td>${d.amount}</td><td>${d.currency || "INR"}</td><td>${d.gateway}</td><td><span class="status-badge st-active">${d.status}</span></td><td>${d.status === "PENDING" ? `<button class="btn btn-emerald btn-sm" onclick="approveDep('${id}','${d.uid}',${d.amount})">Approve</button>` : "—"}</td></tr>`;
+        });
+      });
+      window.approveDep = async (depId, uid, amt) => {
+        await update(ref(db, "deposits/" + depId), { status: "APPROVED" });
+        const cur = Number((usersData[uid] && usersData[uid].balance) || 0);
+        await update(ref(db, "users/" + uid), { balance: cur + Number(amt) });
+      };
+      window.openDepositModal = () => {
+        showFormModal("Record Deposit", `<label>UID</label><input type="text" id="mDU" /><label>Amount</label><input type="number" id="mDA" value="500" /><label>Gateway</label><input type="text" id="mDG" value="QR code" />`, async () => {
+          await push(ref(db, "deposits"), { uid: document.getElementById("mDU").value, amount: Number(document.getElementById("mDA").value), currency: "INR", gateway: document.getElementById("mDG").value, status: "PENDING" });
+        });
+      };
+
+      document.getElementById("saveBrandingBtn").onclick = () => {
+        update(ref(db, "siteSettings"), {
+          brandName: document.getElementById("brandNameInput").value,
+          highlight: document.getElementById("brandMultiplierInput").value,
+          maintenance: document.getElementById("toggleMaintMode").checked,
+          apkName: document.getElementById("apkFileName").value,
+          apkUrl: document.getElementById("apkDirectUrl").value
+        });
+        alert("Branding saved!");
+      };
+      document.getElementById("saveAffBtn").onclick = () => { set(ref(db, "affiliate"), { enabled: document.getElementById("affEnabled").checked, rate: Number(document.getElementById("affRate").value), cpaReward: Number(document.getElementById("affCpaReward").value) }); alert("Affiliate saved!"); };
+      document.getElementById("saveFooterBtn").onclick = () => { set(ref(db, "cmsFooter"), { copyright: document.getElementById("footerCopyright").value, regText: document.getElementById("footerRegText").value }); alert("Footer saved!"); };
+      document.getElementById("saveAffCmsBtn").onclick = () => { set(ref(db, "affiliateCms"), { m1Val: document.getElementById("affM1Val").value, m2Val: document.getElementById("affM2Val").value, m3Val: document.getElementById("affM3Val").value, terms: document.getElementById("affTermsText").value }); alert("Affiliate CMS saved!"); };
     }
   </script>
 </body>
