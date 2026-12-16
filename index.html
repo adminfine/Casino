@@ -1,90 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Member Lobby</title>
-<style>
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #070b14; color: #f8fafc; margin: 0; padding: 16px; }
-  .topbar { display: flex; justify-content: space-between; align-items: center; background: #101827; padding: 12px 16px; border-radius: 12px; border: 1px solid #1e293b; margin-bottom: 18px; }
-  .wallet-pill { background: #090e1a; border: 1px solid #2563eb; color: #60a5fa; padding: 6px 12px; border-radius: 8px; font-weight: 700; }
-
-  .lobby-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-  .play-card { position: relative; background: #101827; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.15s; }
-  .play-card:active { transform: scale(0.97); }
-  .play-card img { width: 100%; height: 130px; object-fit: cover; display: block; }
-  .hot-tag { position: absolute; top: 8px; left: 8px; background: #eab308; color: #090e1a; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 5px; }
-  .play-footer { padding: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .play-name { font-weight: 600; font-size: 0.9rem; }
-  .play-btn { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600; }
-
-  /* Fullscreen Game Player Overlay */
-  .player-screen { position: fixed; inset: 0; background: #050811; display: none; flex-direction: column; z-index: 9999; }
-  .player-screen.open { display: flex; }
-  .player-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #101827; border-bottom: 1px solid #1e293b; }
-  .btn-back { background: #334155; color: #fff; border: none; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; }
-  .player-frame { flex: 1; width: 100%; border: none; background: #070b14; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User View</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0d1117; color: #f0f6fc; display: flex; justify-content: center; padding: 24px; }
+    .container { width: 100%; max-width: 480px; }
+    .banner { background: linear-gradient(90deg, #b45309, #d97706); color: #fff; padding: 12px 16px; border-radius: 10px; font-weight: 600; margin-bottom: 16px; text-align: center; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .label { font-size: 12px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
+    .value { font-size: 28px; font-weight: 700; color: #f59e0b; margin-top: 6px; }
+    .status-dot { display: inline-block; width: 8px; height: 8px; background: #22c55e; border-radius: 50%; margin-right: 6px; }
+    #maintenanceScreen { display: none; text-align: center; padding: 40px 20px; background: #161b22; border: 1px solid #ef4444; border-radius: 12px; }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <div id="maintenanceScreen">
+      <h2>Under Maintenance</h2>
+      <p style="color:#8b949e;">We are updating the system. Please check back shortly.</p>
+    </div>
 
-<div class="topbar">
-  <strong>Game Lobby</strong>
-  <div class="wallet-pill" id="memberBalance">₹1,000.00</div>
-</div>
+    <div id="mainContent">
+      <div class="banner" id="liveBanner">Connecting...</div>
 
-<div class="lobby-grid" id="memberLobby"></div>
-
-<!-- Playable Game Screen -->
-<div class="player-screen" id="playerScreen">
-  <div class="player-bar">
-    <button class="btn-back" onclick="exitGame()">&#8592; Lobby</button>
-    <strong id="activeGameTitle">Playing</strong>
-    <span class="wallet-pill" id="playerBalance">₹1,000.00</span>
-  </div>
-  <iframe id="gameIframe" class="player-frame"></iframe>
-</div>
-
-<script>
-  const balance = Number(localStorage.getItem('betx_balance')) || 1000;
-  document.getElementById('memberBalance').textContent = `₹${balance.toFixed(2)}`;
-  document.getElementById('playerBalance').textContent = `₹${balance.toFixed(2)}`;
-
-  const allGames = JSON.parse(localStorage.getItem('betx_games')) || [];
-  // Show only Active games, with Featured games first
-  const visibleGames = allGames
-    .filter(g => g.active)
-    .sort((a, b) => Number(b.featured) - Number(a.featured));
-
-  document.getElementById('memberLobby').innerHTML = visibleGames.map(g => {
-    const img = (g.imageType === 'custom' && g.customImage) ? g.customImage : g.apiImage;
-    return `
-      <div class="play-card" onclick="launchGame('${g.name.replace(/'/g, "\\'")}', '${g.gameUrl || ''}')">
-        ${g.featured ? '<span class="hot-tag">FEATURED</span>' : ''}
-        <img src="${img}" alt="${g.name}" />
-        <div class="play-footer">
-          <span class="play-name">${g.name}</span>
-          <button class="play-btn">Play</button>
-        </div>
+      <div class="card">
+        <div class="label"><span class="status-dot"></span>Live Featured Rate</div>
+        <div class="value" id="liveHighlight">₹0</div>
       </div>
-    `;
-  }).join('');
 
-  function launchGame(name, url) {
-    if (!url) {
-      alert('No Game Launch URL set in Admin for ' + name);
-      return;
-    }
-    document.getElementById('activeGameTitle').textContent = name;
-    document.getElementById('gameIframe').src = url;
-    document.getElementById('playerScreen').classList.add('open');
-  }
+      <div class="card">
+        <div class="label">Latest Update</div>
+        <p id="liveMessage" style="margin: 8px 0 0; line-height: 1.5; color: #c9d1d9;">Waiting for updates...</p>
+      </div>
+    </div>
+  </div>
 
-  function exitGame() {
-    document.getElementById('gameIframe').src = '';
-    document.getElementById('playerScreen').classList.remove('open');
-  }
-</script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
+  authDomain: "live-site-sync.firebaseapp.com",
+  databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "live-site-sync",
+  storageBucket: "live-site-sync.firebasestorage.app",
+  messagingSenderId: "53319468946",
+  appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    onValue(ref(db, "siteSettings"), (snapshot) => {
+      const data = snapshot.val() || {};
+
+      const isMaintenance = Boolean(data.maintenance);
+      document.getElementById("maintenanceScreen").style.display = isMaintenance ? "block" : "none";
+      document.getElementById("mainContent").style.display = isMaintenance ? "none" : "block";
+
+      document.getElementById("liveBanner").textContent = data.banner || "Welcome!";
+      document.getElementById("liveHighlight").textContent = data.highlight || "₹0";
+      document.getElementById("liveMessage").textContent = data.message || "No announcements right now.";
+    });
+  </script>
 </body>
 </html>
