@@ -3,72 +3,78 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arcade Portal - Play Games</title>
+  <title>Royal Vault Casino - VIP Lounge</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: radial-gradient(circle at top, #18181b 0%, #09090b 100%); color: #fafafa; min-height: 100vh; display: flex; flex-direction: column; }
     
-    /* Navigation Bar */
-    nav { background: #1e293b; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    nav h1 { font-size: 1.25rem; color: #38bdf8; }
-    .user-info { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; color: #cbd5e1; }
+    /* Luxury Casino Navigation */
+    nav { background: #111113; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #854d0e; box-shadow: 0 4px 20px rgba(0,0,0,0.6); }
+    nav h1 { font-size: 1.4rem; color: #eab308; letter-spacing: 1px; text-transform: uppercase; font-weight: 800; }
+    .user-info { display: flex; align-items: center; gap: 1rem; font-size: 0.95rem; }
+    .wallet-badge { background: linear-gradient(135deg, #422006, #713f12); border: 1px solid #eab308; color: #fef08a; padding: 0.45rem 1rem; border-radius: 999px; font-weight: 700; display: flex; align-items: center; gap: 0.4rem; }
 
     /* Containers */
-    .container { max-width: 1100px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
+    .container { max-width: 1150px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
     .hidden { display: none !important; }
 
     /* Auth Card */
-    .card { background: #1e293b; padding: 1.75rem; border-radius: 10px; border: 1px solid #334155; margin-bottom: 1.5rem; }
-    .auth-card { max-width: 420px; margin: 3rem auto; }
-    .auth-tabs { display: flex; border-bottom: 1px solid #334155; margin-bottom: 1.5rem; }
-    .auth-tab { flex: 1; padding: 0.75rem; background: none; border: none; color: #94a3b8; font-weight: bold; cursor: pointer; font-size: 1rem; border-bottom: 2px solid transparent; }
-    .auth-tab.active { color: #38bdf8; border-bottom-color: #38bdf8; }
+    .card { background: #18181b; padding: 2rem; border-radius: 12px; border: 1px solid #3f3f46; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .auth-card { max-width: 430px; margin: 3.5rem auto; border-color: #854d0e; }
+    .auth-tabs { display: flex; border-bottom: 1px solid #3f3f46; margin-bottom: 1.5rem; }
+    .auth-tab { flex: 1; padding: 0.75rem; background: none; border: none; color: #a1a1aa; font-weight: 700; cursor: pointer; font-size: 1rem; border-bottom: 2px solid transparent; text-transform: uppercase; letter-spacing: 0.5px; }
+    .auth-tab.active { color: #eab308; border-bottom-color: #eab308; }
 
-    .form-group { margin-bottom: 1rem; text-align: left; }
-    label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: #cbd5e1; font-size: 0.9rem; }
-    input[type="text"], input[type="password"] { width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f8fafc; font-family: inherit; }
+    .form-group { margin-bottom: 1.1rem; text-align: left; }
+    label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: #d4d4d8; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    input[type="text"], input[type="password"] { width: 100%; padding: 0.8rem; background: #09090b; border: 1px solid #52525b; border-radius: 6px; color: #fafafa; font-size: 1rem; }
+    input:focus { outline: none; border-color: #eab308; }
     
     /* Buttons */
-    .btn-primary { background: #0284c7; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; width: 100%; }
-    .btn-primary:hover { background: #0369a1; }
-    .btn-success { background: #10b981; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; width: 100%; }
-    .btn-success:hover { background: #059669; }
-    .btn-secondary { background: #334155; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
-    .btn-secondary:hover { background: #475569; }
+    .btn-gold { background: linear-gradient(135deg, #eab308, #ca8a04); color: #09090b; border: none; padding: 0.8rem 1.5rem; border-radius: 6px; font-weight: 800; cursor: pointer; font-size: 1rem; width: 100%; text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn-gold:hover { filter: brightness(1.1); }
+    .btn-secondary { background: #27272a; color: #e4e4e7; border: 1px solid #52525b; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .btn-secondary:hover { background: #3f3f46; }
 
-    /* User Panel Grid */
-    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
-    .game-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; }
-    .game-card h3 { margin-bottom: 0.5rem; color: #f8fafc; }
-    .game-card p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.25rem; }
-    .btn-play { background: #10b981; color: #fff; border: none; padding: 0.65rem; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; }
-    .btn-play:hover { background: #059669; }
+    /* Casino Lobby Grid */
+    .lobby-banner { background: linear-gradient(90deg, #422006 0%, #18181b 100%); border: 1px solid #854d0e; border-radius: 10px; padding: 1.5rem 2rem; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .lobby-banner h2 { color: #fef08a; margin-bottom: 0.25rem; }
+    .lobby-banner p { color: #d4d4d8; font-size: 0.9rem; }
 
-    /* Game Player View */
-    .player-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    iframe { width: 100%; height: 600px; border: 2px solid #334155; border-radius: 8px; background: #fff; }
+    .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.5rem; }
+    .game-card { background: #18181b; border: 1px solid #3f3f46; border-radius: 10px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, border-color 0.2s; }
+    .game-card:hover { transform: translateY(-3px); border-color: #eab308; }
+    .game-tag { display: inline-block; background: #27272a; color: #eab308; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 4px; margin-bottom: 0.75rem; text-transform: uppercase; width: fit-content; }
+    .game-card h3 { margin-bottom: 0.5rem; color: #fafafa; font-size: 1.2rem; }
+    .game-card p { color: #a1a1aa; font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.4; }
+    .btn-play { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 0.75rem; border-radius: 6px; font-weight: 700; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 0.5px; }
+    .btn-play:hover { filter: brightness(1.1); }
+
+    /* Game Stage View */
+    .player-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; background: #18181b; padding: 0.75rem 1.25rem; border-radius: 8px; border: 1px solid #3f3f46; }
+    iframe { width: 100%; height: 640px; border: 2px solid #854d0e; border-radius: 10px; background: #000; }
     .msg-error { color: #f87171; font-size: 0.85rem; margin-top: 0.5rem; }
   </style>
 </head>
 <body>
 
   <nav>
-    <h1>🎮 Arcade Portal</h1>
+    <h1>♠️ Royal Vault Casino</h1>
     <div id="nav-user-controls" class="user-info hidden">
-      <span>Welcome, <strong id="display-username" style="color:#38bdf8;">Player</strong></span>
+      <div class="wallet-badge">🪙 <span id="display-balance">0</span> Chips</div>
+      <span>VIP: <strong id="display-username" style="color:#eab308;">Player</strong></span>
       <button class="btn-secondary" onclick="logoutUser()">Logout</button>
     </div>
   </nav>
 
-  <!-- USER LOGIN & REGISTER SCREEN -->
+  <!-- PLAYER LOGIN & REGISTRATION -->
   <div id="user-auth-screen" class="container">
     <div class="card auth-card">
       <div class="auth-tabs">
-        <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">User Login</button>
-        <button id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+        <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Player Login</button>
+        <button id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Join VIP</button>
       </div>
 
-      <!-- Login Form -->
       <div id="form-login">
         <div class="form-group">
           <label>Username</label>
@@ -79,63 +85,69 @@
           <input type="password" id="login-password" placeholder="Enter your password" onkeydown="if(event.key==='Enter') loginUser()">
         </div>
         <p id="login-msg" class="msg-error hidden"></p>
-        <button class="btn-primary" style="margin-top: 0.5rem;" onclick="loginUser()">Login to Play</button>
+        <button class="btn-gold" style="margin-top: 0.5rem;" onclick="loginUser()">Enter Casino Floor</button>
       </div>
 
-      <!-- Register Form -->
       <div id="form-register" class="hidden">
         <div class="form-group">
           <label>Choose Username</label>
-          <input type="text" id="reg-username" placeholder="Create a username">
+          <input type="text" id="reg-username" placeholder="Create player username">
         </div>
         <div class="form-group">
           <label>Create Password</label>
-          <input type="password" id="reg-password" placeholder="Create a password">
+          <input type="password" id="reg-password" placeholder="Create password">
         </div>
         <div class="form-group">
           <label>Confirm Password</label>
           <input type="password" id="reg-confirm" placeholder="Repeat password" onkeydown="if(event.key==='Enter') registerUser()">
         </div>
         <p id="reg-msg" class="msg-error hidden"></p>
-        <button class="btn-success" style="margin-top: 0.5rem;" onclick="registerUser()">Create Account</button>
+        <button class="btn-gold" style="margin-top: 0.5rem;" onclick="registerUser()">Claim 1,000 Free Chips</button>
       </div>
     </div>
   </div>
 
-  <!-- USER PANEL (GAMES LIBRARY & PLAYER) -->
+  <!-- CASINO LOBBY & GAME STAGE -->
   <div id="user-panel" class="container hidden">
     <div id="library-view">
-      <h2 style="margin-bottom: 1rem;">Game Library</h2>
+      <div class="lobby-banner">
+        <div>
+          <h2>VIP Casino Floor</h2>
+          <p>Select a table or slot machine below to start playing.</p>
+        </div>
+      </div>
       <div id="games-container" class="game-grid"></div>
     </div>
 
     <div id="player-view" class="hidden">
       <div class="player-header">
-        <h2 id="playing-title">Game Title</h2>
-        <button class="btn-secondary" onclick="closeGame()">← Back to Games</button>
+        <h2 id="playing-title" style="color:#eab308;">Game Table</h2>
+        <button class="btn-secondary" onclick="closeGame()">← Leave Table</button>
       </div>
       <iframe id="game-frame" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
     </div>
   </div>
 
   <script>
+    // Built-in starter Lucky 777 Slot game so the lobby is ready immediately
     const defaultGames = [
       {
-        id: 'sample-1',
-        title: 'Click Counter Demo',
-        desc: 'Built-in sample game.',
-        html: `<!DOCTYPE html><html><body style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#111;color:#0f0;font-family:sans-serif;"><h1>Score: <span id="s">0</span></h1><button onclick="document.getElementById('s').innerText++" style="padding:15px 30px;font-size:20px;cursor:pointer;">CLICK ME!</button></body></html>`
+        id: 'casino-slot-1',
+        category: 'Slots',
+        title: 'Lucky 777 Neon Slots',
+        desc: 'Spin the 3-reel classic slot machine. Match 3 symbols to win up to 10x your bet!',
+        html: `<!DOCTYPE html><html><body style="margin:0;background:#09090b;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;"><h1 style="color:#eab308;margin-bottom:10px;">🎰 LUCKY 777 SLOTS</h1><div style="font-size:22px;margin-bottom:20px;">Credits: <span id="bal" style="color:#10b981;font-weight:bold;">500</span></div><div style="display:flex;gap:15px;font-size:60px;background:#18181b;padding:25px 35px;border:3px solid #eab308;border-radius:12px;margin-bottom:25px;"><div id="r1">🍒</div><div id="r2">💎</div><div id="r3">7️⃣</div></div><button onclick="spin()" style="background:#eab308;color:#000;border:none;padding:15px 40px;font-size:20px;font-weight:bold;border-radius:8px;cursor:pointer;">SPIN (Bet 25)</button><p id="msg" style="margin-top:20px;font-size:18px;color:#fef08a;height:24px;"></p><script>let bal=500;const syms=['🍒','🍋','🔔','💎','7️⃣'];function spin(){if(bal<25){document.getElementById('msg').innerText='Out of credits! Reload table.';return;}bal-=25;document.getElementById('bal').innerText=bal;let a=syms[Math.floor(Math.random()*syms.length)],b=syms[Math.floor(Math.random()*syms.length)],c=syms[Math.floor(Math.random()*syms.length)];document.getElementById('r1').innerText=a;document.getElementById('r2').innerText=b;document.getElementById('r3').innerText=c;if(a===b&&b===c){let win=a==='7️⃣'?500:150;bal+=win;document.getElementById('bal').innerText=bal;document.getElementById('msg').innerText='JACKPOT! Won '+win+'!';}else if(a===b||b===c||a===c){bal+=40;document.getElementById('bal').innerText=bal;document.getElementById('msg').innerText='Pair! Won 40!';}else{document.getElementById('msg').innerText='Try again!';}}<\/script></body></html>`
       }
     ];
 
     function getUsers() {
-      return JSON.parse(localStorage.getItem('portal_users') || '[]');
+      return JSON.parse(localStorage.getItem('casino_users') || '[]');
     }
 
     function getGames() {
-      const stored = localStorage.getItem('portal_games');
+      const stored = localStorage.getItem('casino_games');
       if (!stored) {
-        localStorage.setItem('portal_games', JSON.stringify(defaultGames));
+        localStorage.setItem('casino_games', JSON.stringify(defaultGames));
         return defaultGames;
       }
       return JSON.parse(stored);
@@ -169,15 +181,16 @@
 
       const users = getUsers();
       if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
-        msg.innerText = 'Username already taken.';
+        msg.innerText = 'Username already registered.';
         msg.classList.remove('hidden');
         return;
       }
 
-      users.push({ username, password, joined: new Date().toLocaleDateString() });
-      localStorage.setItem('portal_users', JSON.stringify(users));
+      // New players start with 1,000 Virtual Chips
+      users.push({ username, password, balance: 1000, joined: new Date().toLocaleDateString() });
+      localStorage.setItem('casino_users', JSON.stringify(users));
 
-      sessionStorage.setItem('logged_in_user', username);
+      sessionStorage.setItem('casino_logged_user', username);
       document.getElementById('reg-username').value = '';
       document.getElementById('reg-password').value = '';
       document.getElementById('reg-confirm').value = '';
@@ -193,12 +206,12 @@
       const validUser = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
 
       if (!validUser) {
-        msg.innerText = 'Invalid username or password. Please register if you are new.';
+        msg.innerText = 'Invalid credentials. Please register if you are new.';
         msg.classList.remove('hidden');
         return;
       }
 
-      sessionStorage.setItem('logged_in_user', validUser.username);
+      sessionStorage.setItem('casino_logged_user', validUser.username);
       document.getElementById('login-username').value = '';
       document.getElementById('login-password').value = '';
       msg.classList.add('hidden');
@@ -207,17 +220,19 @@
 
     function logoutUser() {
       closeGame();
-      sessionStorage.removeItem('logged_in_user');
+      sessionStorage.removeItem('casino_logged_user');
       updateView();
     }
 
     function updateView() {
-      const currentUser = sessionStorage.getItem('logged_in_user');
-      if (currentUser) {
+      const currentUsername = sessionStorage.getItem('casino_logged_user');
+      if (currentUsername) {
+        const userObj = getUsers().find(u => u.username === currentUsername);
         document.getElementById('user-auth-screen').classList.add('hidden');
         document.getElementById('user-panel').classList.remove('hidden');
         document.getElementById('nav-user-controls').classList.remove('hidden');
-        document.getElementById('display-username').innerText = currentUser;
+        document.getElementById('display-username').innerText = currentUsername;
+        document.getElementById('display-balance').innerText = userObj ? userObj.balance.toLocaleString() : '0';
         renderUserGames();
       } else {
         document.getElementById('user-auth-screen').classList.remove('hidden');
@@ -231,23 +246,24 @@
       const games = getGames();
       
       if (games.length === 0) {
-        container.innerHTML = '<p style="color:#94a3b8;">No games available right now.</p>';
+        container.innerHTML = '<p style="color:#a1a1aa;">No casino tables open right now.</p>';
         return;
       }
 
       container.innerHTML = games.map(game => `
         <div class="game-card">
           <div>
+            <span class="game-tag">${escapeHtml(game.category || 'Casino')}</span>
             <h3>${escapeHtml(game.title)}</h3>
             <p>${escapeHtml(game.desc)}</p>
           </div>
-          <button class="btn-play" onclick="playGame('${game.id}')">▶ Play Game</button>
+          <button class="btn-play" onclick="playGame('${game.id}')">▶ Join Table</button>
         </div>
       `).join('');
     }
 
     function playGame(id) {
-      if (!sessionStorage.getItem('logged_in_user')) return;
+      if (!sessionStorage.getItem('casino_logged_user')) return;
       const game = getGames().find(g => g.id === id);
       if (!game) return;
 
@@ -267,9 +283,9 @@
       return str.replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
     }
 
-    // Auto-refresh game list if admin adds a game in another tab
+    // Live sync if admin adds games or updates player chip balance
     window.addEventListener('storage', () => {
-      if (sessionStorage.getItem('logged_in_user')) renderUserGames();
+      updateView();
     });
 
     updateView();
