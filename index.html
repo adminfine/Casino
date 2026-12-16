@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game Portal - User & Admin Panel</title>
+  <title>Game Portal - Protected Admin & User Panel</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
@@ -19,15 +19,19 @@
     .container { max-width: 1100px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
     .hidden { display: none !important; }
 
-    /* Admin Panel Styles */
+    /* Cards & Forms */
     .card { background: #1e293b; padding: 1.5rem; border-radius: 8px; border: 1px solid #334155; margin-bottom: 1.5rem; }
-    .form-group { margin-bottom: 1rem; }
+    .login-card { max-width: 400px; margin: 4rem auto; text-align: center; }
+    .form-group { margin-bottom: 1rem; text-align: left; }
     label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #cbd5e1; }
-    input[type="text"], textarea { width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f8fafc; font-family: monospace; }
+    input[type="text"], input[type="password"], textarea { width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f8fafc; font-family: monospace; }
     textarea { height: 220px; resize: vertical; }
+    
+    /* Buttons */
     .btn-primary { background: #10b981; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; }
     .btn-primary:hover { background: #059669; }
     .btn-danger { background: #ef4444; color: #fff; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; }
+    .btn-secondary { background: #475569; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
 
     /* User Panel Grid */
     .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; }
@@ -39,6 +43,7 @@
     /* Game Player View */
     .player-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
     iframe { width: 100%; height: 600px; border: 2px solid #334155; border-radius: 8px; background: #fff; }
+    .error-msg { color: #f87171; font-size: 0.9rem; margin-top: 0.5rem; }
   </style>
 </head>
 <body>
@@ -47,7 +52,7 @@
     <h1>🎮 Arcade Portal</h1>
     <div class="nav-buttons">
       <button id="btn-user-tab" class="active" onclick="switchPanel('user')">User Panel</button>
-      <button id="btn-admin-tab" onclick="switchPanel('admin')">Admin Panel</button>
+      <button id="btn-admin-tab" onclick="switchPanel('admin')">🔒 Admin Panel</button>
     </div>
   </nav>
 
@@ -61,17 +66,34 @@
     <div id="player-view" class="hidden">
       <div class="player-header">
         <h2 id="playing-title">Game Title</h2>
-        <button class="nav-buttons" style="background:#475569; color:white; padding:0.5rem 1rem; border:none; border-radius:6px; cursor:pointer;" onclick="closeGame()">← Back to Games</button>
+        <button class="btn-secondary" onclick="closeGame()">← Back to Games</button>
       </div>
-      <!-- srcdoc renders raw HTML safely without needing separate files -->
       <iframe id="game-frame" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
     </div>
   </div>
 
-  <!-- ADMIN PANEL -->
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="admin-login-panel" class="container hidden">
+    <div class="card login-card">
+      <h2 style="margin-bottom: 0.5rem;">🔒 Admin Access</h2>
+      <p style="color: #94a3b8; margin-bottom: 1.5rem; font-size: 0.9rem;">Enter password to manage games</p>
+      <div class="form-group">
+        <input type="password" id="admin-password-input" placeholder="Enter Admin Password" onkeydown="if(event.key==='Enter') checkLogin()">
+        <p id="login-error" class="error-msg hidden">Incorrect password. Try again.</p>
+      </div>
+      <button class="btn-primary" style="width: 100%;" onclick="checkLogin()">Unlock Admin Panel</button>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL (PROTECTED) -->
   <div id="admin-panel" class="container hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h2>Admin Dashboard</h2>
+      <button class="btn-secondary" onclick="logoutAdmin()">Lock & Logout</button>
+    </div>
+
     <div class="card">
-      <h2 style="margin-bottom: 1rem;">Add New HTML Game</h2>
+      <h3 style="margin-bottom: 1rem;">Add New HTML Game</h3>
       <div class="form-group">
         <label for="game-title">Game Title</label>
         <input type="text" id="game-title" placeholder="e.g., Flappy Bird Clone">
@@ -94,15 +116,62 @@
   </div>
 
   <script>
-    // Default sample game so the User Panel isn't empty on first load
+    // ADMIN PASSWORD SET TO 'admin'
+    const ADMIN_PASSWORD = 'admin';
+
     const defaultGames = [
       {
         id: 'sample-1',
         title: 'Click Counter Demo',
-        desc: 'Sample built-in HTML game. Replace or add your own in Admin Panel!',
+        desc: 'Sample built-in HTML game. Add your own in Admin Panel!',
         html: `<!DOCTYPE html><html><body style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#111;color:#0f0;font-family:sans-serif;"><h1>Score: <span id="s">0</span></h1><button onclick="document.getElementById('s').innerText++" style="padding:15px 30px;font-size:20px;cursor:pointer;">CLICK ME!</button></body></html>`
       }
     ];
+
+    function isAuthenticated() {
+      return sessionStorage.getItem('admin_unlocked') === 'true';
+    }
+
+    function checkLogin() {
+      const input = document.getElementById('admin-password-input');
+      const error = document.getElementById('login-error');
+
+      if (input.value === ADMIN_PASSWORD) {
+        sessionStorage.setItem('admin_unlocked', 'true');
+        input.value = '';
+        error.classList.add('hidden');
+        switchPanel('admin');
+      } else {
+        error.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('admin_unlocked');
+      switchPanel('user');
+    }
+
+    function switchPanel(panel) {
+      closeGame();
+      
+      document.getElementById('user-panel').classList.add('hidden');
+      document.getElementById('admin-login-panel').classList.add('hidden');
+      document.getElementById('admin-panel').classList.add('hidden');
+
+      document.getElementById('btn-user-tab').classList.toggle('active', panel === 'user');
+      document.getElementById('btn-admin-tab').classList.toggle('active', panel === 'admin');
+
+      if (panel === 'user') {
+        document.getElementById('user-panel').classList.remove('hidden');
+      } else if (panel === 'admin') {
+        if (isAuthenticated()) {
+          document.getElementById('admin-panel').classList.remove('hidden');
+        } else {
+          document.getElementById('admin-login-panel').classList.remove('hidden');
+          document.getElementById('admin-password-input').focus();
+        }
+      }
+    }
 
     function getGames() {
       const stored = localStorage.getItem('portal_games');
@@ -119,15 +188,9 @@
       renderAdminGames();
     }
 
-    function switchPanel(panel) {
-      closeGame();
-      document.getElementById('user-panel').classList.toggle('hidden', panel !== 'user');
-      document.getElementById('admin-panel').classList.toggle('hidden', panel !== 'admin');
-      document.getElementById('btn-user-tab').classList.toggle('active', panel === 'user');
-      document.getElementById('btn-admin-tab').classList.toggle('active', panel === 'admin');
-    }
-
     function addGame() {
+      if (!isAuthenticated()) return;
+
       const title = document.getElementById('game-title').value.trim();
       const desc = document.getElementById('game-desc').value.trim();
       const html = document.getElementById('game-html').value.trim();
@@ -147,7 +210,6 @@
 
       saveGames(games);
 
-      // Clear inputs and switch directly to User Panel
       document.getElementById('game-title').value = '';
       document.getElementById('game-desc').value = '';
       document.getElementById('game-html').value = '';
@@ -156,6 +218,7 @@
     }
 
     function deleteGame(id) {
+      if (!isAuthenticated()) return;
       const games = getGames().filter(g => g.id !== id);
       saveGames(games);
     }
@@ -165,7 +228,7 @@
       const games = getGames();
       
       if (games.length === 0) {
-        container.innerHTML = '<p style="color:#94a3b8;">No games published yet. Go to Admin Panel to add one.</p>';
+        container.innerHTML = '<p style="color:#94a3b8;">No games published yet.</p>';
         return;
       }
 
@@ -200,7 +263,6 @@
       document.getElementById('player-view').classList.remove('hidden');
       document.getElementById('playing-title').innerText = game.title;
 
-      // Inject raw HTML directly into the iframe
       const frame = document.getElementById('game-frame');
       frame.srcdoc = game.html;
     }
@@ -208,7 +270,7 @@
     function closeGame() {
       document.getElementById('player-view').classList.add('hidden');
       document.getElementById('library-view').classList.remove('hidden');
-      document.getElementById('game-frame').srcdoc = ''; // Stop game audio/loops
+      document.getElementById('game-frame').srcdoc = '';
     }
 
     function escapeHtml(str) {
