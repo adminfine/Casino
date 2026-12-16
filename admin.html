@@ -3,47 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel</title>
+  <title>Admin Control Center</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; padding: 24px; }
-    .panel { width: 100%; max-width: 480px; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 24px; }
-    h2 { margin: 0 0 4px; color: #f59e0b; }
-    .sub { font-size: 13px; color: #9ca3af; margin-bottom: 20px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; color: #d1d5db; }
-    input[type="text"], textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #fff; font-size: 14px; }
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; background: #1f2937; padding: 12px; border-radius: 8px; margin-top: 16px; }
-    button { width: 100%; margin-top: 20px; padding: 12px; background: #f59e0b; color: #000; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; }
+    body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; padding: 20px; }
+    .wrap { width: 100%; max-width: 600px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    h2, h3 { margin: 0 0 12px; color: #f59e0b; }
+    label { display: block; font-size: 12px; font-weight: 600; margin: 12px 0 6px; color: #9ca3af; text-transform: uppercase; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #fff; font-size: 14px;
+    }
+    button { padding: 10px 16px; background: #f59e0b; color: #000; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
     button:hover { background: #d97706; }
-    #status { margin-top: 12px; text-align: center; font-size: 13px; color: #22c55e; min-height: 18px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-green { background: #22c55e; color: #000; }
+    .btn-gray { background: #374151; color: #fff; }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; background: #1f2937; padding: 10px 12px; border-radius: 8px; margin-top: 8px; gap: 8px; flex-wrap: wrap; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .msg { font-size: 13px; margin-top: 10px; color: #22c55e; }
   </style>
 </head>
 <body>
-  <div class="panel">
-    <h2>Admin Dashboard</h2>
-    <div class="sub">Updates sync live to index.html</div>
-
-    <label for="bannerInput">Top Announcement Banner</label>
-    <input type="text" id="bannerInput" placeholder="e.g., Live Event Active!" />
-
-    <label for="highlightInput">Featured Rate / Amount</label>
-    <input type="text" id="highlightInput" placeholder="e.g., ₹25,000" />
-
-    <label for="messageInput">Notice / Update Message</label>
-    <textarea id="messageInput" rows="3" placeholder="Enter details shown on user page..."></textarea>
-
-    <div class="toggle-row">
-      <span>Maintenance Mode (Lock User Page)</span>
-      <input type="checkbox" id="maintenanceToggle" style="width:18px; height:18px;" />
+  <div class="wrap">
+    <!-- LOGIN SCREEN -->
+    <div id="loginBox" class="card">
+      <h2>Admin Sign In</h2>
+      <label>Admin Email</label>
+      <input type="email" id="adminEmail" placeholder="admin@yourdomain.com" />
+      <label>Password</label>
+      <input type="password" id="adminPass" placeholder="••••••••" />
+      <button id="loginBtn" style="width:100%; margin-top:16px;">Unlock Dashboard</button>
+      <div id="loginError" class="msg" style="color:#ef4444;"></div>
     </div>
 
-    <button id="saveBtn">Publish Live to Users</button>
-    <div id="status"></div>
+    <!-- PROTECTED ADMIN DASHBOARD -->
+    <div id="dashboardBox" style="display:none;">
+      <div class="topbar">
+        <div>
+          <h2 style="margin:0;">Admin Control Center</h2>
+          <span id="loggedInEmail" style="font-size:12px; color:#9ca3af;"></span>
+        </div>
+        <button id="logoutBtn" class="btn-gray btn-sm">Logout</button>
+      </div>
+
+      <!-- 1. SITE SETTINGS -->
+      <div class="card">
+        <h3>1. Live Site Settings</h3>
+        <label>Top Announcement Banner</label>
+        <input type="text" id="bannerInput" />
+        <label>Featured Pool / Rate</label>
+        <input type="text" id="highlightInput" />
+        <label>Notice Message</label>
+        <textarea id="messageInput" rows="2"></textarea>
+        <div class="row" style="justify-content:space-between; background:#1f2937; padding:10px 12px; border-radius:8px; margin-top:12px;">
+          <span style="font-size:14px;">Maintenance Mode</span>
+          <input type="checkbox" id="maintenanceToggle" style="width:18px; height:18px;" />
+        </div>
+        <button id="saveSettingsBtn" style="width:100%; margin-top:14px;">Publish Site Settings</button>
+        <div id="settingsStatus" class="msg"></div>
+      </div>
+
+      <!-- 2. PER-USER WALLET BALANCES -->
+      <div class="card">
+        <h3>2. User Wallets (Live Balances)</h3>
+        <div id="usersList" style="font-size:13px; color:#9ca3af;">No users connected yet.</div>
+      </div>
+
+      <!-- 3. DYNAMIC ITEMS / GAMES LIST -->
+      <div class="card">
+        <h3>3. Live Games &amp; Cards</h3>
+        <div class="row">
+          <input type="text" id="newItemTitle" placeholder="Title (e.g., Crash)" />
+          <input type="text" id="newItemBadge" placeholder="Badge (e.g., HOT)" style="max-width:130px;" />
+        </div>
+        <div class="row">
+          <input type="text" id="newItemDesc" placeholder="Short description..." />
+          <button id="addItemBtn">Add</button>
+        </div>
+        <div id="adminItemsList" style="margin-top:12px;"></div>
+      </div>
+    </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getDatabase, ref, set, update, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
@@ -56,36 +104,151 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getDatabase(app);
-    const settingsRef = ref(db, "siteSettings");
 
-    onValue(settingsRef, (snapshot) => {
-      const data = snapshot.val() || {};
-      document.getElementById("bannerInput").value = data.banner || "";
-      document.getElementById("highlightInput").value = data.highlight || "";
-      document.getElementById("messageInput").value = data.message || "";
-      document.getElementById("maintenanceToggle").checked = Boolean(data.maintenance);
-    });
-
-    document.getElementById("saveBtn").addEventListener("click", async () => {
-      const statusEl = document.getElementById("status");
-      statusEl.style.color = "#22c55e";
-      statusEl.textContent = "Publishing...";
-
+    // AUTHENTICATION
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      const errEl = document.getElementById("loginError");
+      errEl.textContent = "";
       try {
-        await set(settingsRef, {
-          banner: document.getElementById("bannerInput").value,
-          highlight: document.getElementById("highlightInput").value,
-          message: document.getElementById("messageInput").value,
-          maintenance: document.getElementById("maintenanceToggle").checked
-        });
-        statusEl.textContent = "Published! User page updated live.";
-        setTimeout(() => { statusEl.textContent = ""; }, 3000);
+        await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        statusEl.style.color = "#ef4444";
-        statusEl.textContent = "Error: " + err.message;
+        errEl.textContent = err.message;
       }
     });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("dashboardBox").style.display = "block";
+        document.getElementById("loggedInEmail").textContent = "Signed in as " + user.email;
+        initAdminListeners();
+      } else {
+        document.getElementById("loginBox").style.display = "block";
+        document.getElementById("dashboardBox").style.display = "none";
+      }
+    });
+
+    function initAdminListeners() {
+      // 1. Site Settings Sync
+      const settingsRef = ref(db, "siteSettings");
+      onValue(settingsRef, (snap) => {
+        const data = snap.val() || {};
+        document.getElementById("bannerInput").value = data.banner || "";
+        document.getElementById("highlightInput").value = data.highlight || "";
+        document.getElementById("messageInput").value = data.message || "";
+        document.getElementById("maintenanceToggle").checked = Boolean(data.maintenance);
+      });
+
+      document.getElementById("saveSettingsBtn").onclick = async () => {
+        const status = document.getElementById("settingsStatus");
+        try {
+          await set(settingsRef, {
+            banner: document.getElementById("bannerInput").value,
+            highlight: document.getElementById("highlightInput").value,
+            message: document.getElementById("messageInput").value,
+            maintenance: document.getElementById("maintenanceToggle").checked
+          });
+          status.style.color = "#22c55e";
+          status.textContent = "Published live!";
+          setTimeout(() => (status.textContent = ""), 2500);
+        } catch (e) {
+          status.style.color = "#ef4444";
+          status.textContent = e.message;
+        }
+      };
+
+      // 2. Per-User Wallet Management
+      onValue(ref(db, "users"), (snap) => {
+        const container = document.getElementById("usersList");
+        const users = snap.val();
+        container.innerHTML = "";
+        if (!users) {
+          container.textContent = "No users connected yet. Open index.html to register a user.";
+          return;
+        }
+        Object.entries(users).forEach(([uid, u]) => {
+          const bal = Number(u.balance || 0);
+          const row = document.createElement("div");
+          row.className = "list-row";
+          row.innerHTML = `
+            <div>
+              <strong>${uid}</strong>
+              <div style="color:#fbbf24; font-weight:700;">₹${bal.toLocaleString("en-IN")}</div>
+            </div>
+            <div class="row" style="margin:0;">
+              <input type="number" id="amt-${uid}" placeholder="₹ Amount" style="width:100px; padding:6px;" />
+              <button class="btn-green btn-sm" data-action="add" data-uid="${uid}">+Add</button>
+              <button class="btn-red btn-sm" data-action="sub" data-uid="${uid}">-Sub</button>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+
+        container.querySelectorAll("button").forEach((btn) => {
+          btn.onclick = () => {
+            const uid = btn.dataset.uid;
+            const delta = Number(document.getElementById("amt-" + uid).value || 0);
+            if (!delta) return;
+            const current = Number(users[uid].balance || 0);
+            const updated = btn.dataset.action === "add" ? current + delta : Math.max(0, current - delta);
+            update(ref(db, "users/" + uid), { balance: updated });
+          };
+        });
+      });
+
+      // 3. Dynamic Items / Games List
+      const itemsRef = ref(db, "items");
+      document.getElementById("addItemBtn").onclick = async () => {
+        const title = document.getElementById("newItemTitle").value.trim();
+        const badge = document.getElementById("newItemBadge").value.trim() || "LIVE";
+        const desc = document.getElementById("newItemDesc").value.trim();
+        if (!title) return;
+        await push(itemsRef, { title, badge, desc, active: true });
+        document.getElementById("newItemTitle").value = "";
+        document.getElementById("newItemBadge").value = "";
+        document.getElementById("newItemDesc").value = "";
+      };
+
+      onValue(itemsRef, (snap) => {
+        const list = document.getElementById("adminItemsList");
+        const items = snap.val();
+        list.innerHTML = "";
+        if (!items) return;
+
+        Object.entries(items).forEach(([id, item]) => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+          row.innerHTML = `
+            <div>
+              <strong>${item.title}</strong> <span style="font-size:11px; color:#f59e0b;">[${item.badge}]</span>
+              <div style="font-size:12px; color:#9ca3af;">${item.desc || ""}</div>
+            </div>
+            <div class="row" style="margin:0;">
+              <button class="btn-gray btn-sm" data-toggle="${id}">${item.active === false ? "Show" : "Hide"}</button>
+              <button class="btn-red btn-sm" data-del="${id}">Delete</button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+
+        list.querySelectorAll("[data-toggle]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.toggle;
+            update(ref(db, "items/" + id), { active: items[id].active === false });
+          };
+        });
+
+        list.querySelectorAll("[data-del]").forEach((btn) => {
+          btn.onclick = () => remove(ref(db, "items/" + btn.dataset.del));
+        });
+      });
+    }
   </script>
 </body>
 </html>
