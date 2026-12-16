@@ -3,30 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Panel - Arcade Portal</title>
+  <title>Casino House Control - Admin Panel</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #090d16; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: #09090b; color: #fafafa; min-height: 100vh; display: flex; flex-direction: column; }
     
-    nav { background: #1e293b; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-    nav h1 { font-size: 1.25rem; color: #f59e0b; }
+    nav { background: #18181b; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #854d0e; }
+    nav h1 { font-size: 1.25rem; color: #eab308; text-transform: uppercase; letter-spacing: 1px; }
 
-    .container { max-width: 1000px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
+    .container { max-width: 1050px; width: 100%; margin: 2rem auto; padding: 0 1rem; flex: 1; }
     .hidden { display: none !important; }
 
-    .card { background: #1e293b; padding: 1.75rem; border-radius: 10px; border: 1px solid #334155; margin-bottom: 1.5rem; }
-    .login-card { max-width: 400px; margin: 4rem auto; text-align: center; }
+    .card { background: #18181b; padding: 1.75rem; border-radius: 10px; border: 1px solid #3f3f46; margin-bottom: 1.5rem; }
+    .login-card { max-width: 400px; margin: 4rem auto; text-align: center; border-color: #854d0e; }
 
+    .form-row { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
     .form-group { margin-bottom: 1rem; text-align: left; }
-    label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: #cbd5e1; font-size: 0.9rem; }
-    input[type="text"], input[type="password"], textarea { width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid #475569; border-radius: 6px; color: #f8fafc; font-family: inherit; }
+    label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: #d4d4d8; font-size: 0.85rem; text-transform: uppercase; }
+    input[type="text"], input[type="password"], select, textarea { width: 100%; padding: 0.75rem; background: #09090b; border: 1px solid #52525b; border-radius: 6px; color: #fafafa; font-family: inherit; }
     textarea { height: 240px; resize: vertical; font-family: monospace; }
     
-    .btn-primary { background: #0284c7; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; width: 100%; }
-    .btn-success { background: #10b981; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+    .btn-gold { background: linear-gradient(135deg, #eab308, #ca8a04); color: #09090b; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 800; cursor: pointer; font-size: 1rem; width: 100%; }
+    .btn-success { background: #10b981; color: #fff; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 1rem; }
     .btn-success:hover { background: #059669; }
-    .btn-danger { background: #ef4444; color: #fff; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; }
-    .btn-secondary { background: #334155; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+    .btn-chip { background: #854d0e; color: #fef08a; border: 1px solid #eab308; padding: 0.35rem 0.7rem; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.8rem; }
+    .btn-danger { background: #ef4444; color: #fff; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
+    .btn-secondary { background: #27272a; color: #fff; border: 1px solid #52525b; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; text-decoration: none; font-size: 0.9rem; }
 
     .msg-error { color: #f87171; font-size: 0.85rem; margin-top: 0.5rem; }
     .msg-success { color: #34d399; font-size: 0.9rem; margin-top: 0.75rem; }
@@ -35,54 +37,65 @@
 <body>
 
   <nav>
-    <h1>⚙️ Arcade Admin Control</h1>
+    <h1>⚙️ Casino House Control</h1>
     <div id="admin-nav-actions" class="hidden" style="display:flex; gap:0.75rem;">
-      <a href="index.html" target="_blank" class="btn-secondary">Open User Panel ↗</a>
+      <a href="index.html" target="_blank" class="btn-secondary">Open Casino Floor ↗</a>
       <button class="btn-secondary" onclick="logoutAdmin()">Lock & Logout</button>
     </div>
   </nav>
 
-  <!-- ADMIN LOGIN SCREEN -->
+  <!-- ADMIN LOGIN -->
   <div id="admin-login-screen" class="container">
     <div class="card login-card">
-      <h2 style="margin-bottom: 0.5rem;">🔒 Admin Login</h2>
-      <p style="color: #94a3b8; margin-bottom: 1.5rem; font-size: 0.9rem;">Enter password to manage games and users</p>
+      <h2 style="margin-bottom: 0.5rem; color:#eab308;">🔒 House Admin Login</h2>
+      <p style="color: #a1a1aa; margin-bottom: 1.5rem; font-size: 0.9rem;">Enter password to manage tables & player chips</p>
       <div class="form-group">
         <input type="password" id="admin-pass-input" placeholder="Password" onkeydown="if(event.key==='Enter') loginAdmin()">
         <p id="admin-login-error" class="msg-error hidden">Incorrect password.</p>
       </div>
-      <button class="btn-primary" onclick="loginAdmin()">Unlock Dashboard</button>
+      <button class="btn-gold" onclick="loginAdmin()">Unlock House Control</button>
     </div>
   </div>
 
   <!-- ADMIN DASHBOARD -->
   <div id="admin-dashboard" class="container hidden">
     <div class="card">
-      <h2 style="margin-bottom: 1rem;">Add New HTML Game</h2>
-      <div class="form-group">
-        <label for="game-title">Game Title</label>
-        <input type="text" id="game-title" placeholder="e.g., Neon Snake">
+      <h2 style="margin-bottom: 1rem; color:#eab308;">Add New Casino Game (HTML)</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="game-title">Game Title</label>
+          <input type="text" id="game-title" placeholder="e.g., European Roulette or Crash">
+        </div>
+        <div class="form-group">
+          <label for="game-category">Category</label>
+          <select id="game-category">
+            <option value="Slots">Slots</option>
+            <option value="Cards">Cards / Blackjack</option>
+            <option value="Roulette">Roulette</option>
+            <option value="Crash & Arcade">Crash & Arcade</option>
+          </select>
+        </div>
       </div>
       <div class="form-group">
-        <label for="game-desc">Short Description</label>
-        <input type="text" id="game-desc" placeholder="e.g., Use Arrow Keys to collect food">
+        <label for="game-desc">Table Description</label>
+        <input type="text" id="game-desc" placeholder="e.g., Place your chips on Red, Black, or Zero">
       </div>
       <div class="form-group">
-        <label for="game-html">Paste Full GitHub HTML Code Here</label>
+        <label for="game-html">Paste Full GitHub / HTML Game Code Here</label>
         <textarea id="game-html" placeholder="<!DOCTYPE html><html>...</html>"></textarea>
       </div>
-      <button class="btn-success" onclick="addGame()">Save & Publish to User Panel</button>
-      <p id="admin-save-msg" class="msg-success hidden">✓ Published! Game is now live in index.html.</p>
+      <button class="btn-success" onclick="addGame()">Publish Table to Casino Floor</button>
+      <p id="admin-save-msg" class="msg-success hidden">✓ Table published! Players can now join in index.html.</p>
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom: 1rem;">Published Games (<span id="game-count">0</span>)</h3>
+      <h3 style="margin-bottom: 1rem;">Active Casino Tables (<span id="game-count">0</span>)</h3>
       <div id="admin-games-list"></div>
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom: 1rem;">Registered Users (<span id="user-count">0</span>)</h3>
-      <div id="admin-users-list" style="color: #94a3b8; font-size: 0.9rem;"></div>
+      <h3 style="margin-bottom: 1rem;">VIP Players & Chip Balances (<span id="user-count">0</span>)</h3>
+      <div id="admin-users-list" style="color: #d4d4d8; font-size: 0.9rem;"></div>
     </div>
   </div>
 
@@ -94,7 +107,7 @@
       const err = document.getElementById('admin-login-error');
 
       if (input.value === ADMIN_PASSWORD) {
-        sessionStorage.setItem('admin_unlocked', 'true');
+        sessionStorage.setItem('casino_admin_unlocked', 'true');
         input.value = '';
         err.classList.add('hidden');
         updateAdminView();
@@ -104,22 +117,23 @@
     }
 
     function logoutAdmin() {
-      sessionStorage.removeItem('admin_unlocked');
+      sessionStorage.removeItem('casino_admin_unlocked');
       updateAdminView();
     }
 
     function getGames() {
-      return JSON.parse(localStorage.getItem('portal_games') || '[]');
+      return JSON.parse(localStorage.getItem('casino_games') || '[]');
     }
 
     function getUsers() {
-      return JSON.parse(localStorage.getItem('portal_users') || '[]');
+      return JSON.parse(localStorage.getItem('casino_users') || '[]');
     }
 
     function addGame() {
-      if (sessionStorage.getItem('admin_unlocked') !== 'true') return;
+      if (sessionStorage.getItem('casino_admin_unlocked') !== 'true') return;
 
       const title = document.getElementById('game-title').value.trim();
+      const category = document.getElementById('game-category').value;
       const desc = document.getElementById('game-desc').value.trim();
       const html = document.getElementById('game-html').value.trim();
 
@@ -132,11 +146,12 @@
       games.push({
         id: 'game-' + Date.now(),
         title,
-        desc: desc || 'HTML5 Web Game',
+        category,
+        desc: desc || 'VIP Casino HTML5 Game',
         html
       });
 
-      localStorage.setItem('portal_games', JSON.stringify(games));
+      localStorage.setItem('casino_games', JSON.stringify(games));
 
       document.getElementById('game-title').value = '';
       document.getElementById('game-desc').value = '';
@@ -150,16 +165,27 @@
     }
 
     function deleteGame(id) {
-      if (sessionStorage.getItem('admin_unlocked') !== 'true') return;
+      if (sessionStorage.getItem('casino_admin_unlocked') !== 'true') return;
       const updated = getGames().filter(g => g.id !== id);
-      localStorage.setItem('portal_games', JSON.stringify(updated));
+      localStorage.setItem('casino_games', JSON.stringify(updated));
       renderAdminGames();
     }
 
+    function addChips(username, amount) {
+      if (sessionStorage.getItem('casino_admin_unlocked') !== 'true') return;
+      const users = getUsers();
+      const user = users.find(u => u.username === username);
+      if (user) {
+        user.balance = (user.balance || 0) + amount;
+        localStorage.setItem('casino_users', JSON.stringify(users));
+        renderAdminUsers();
+      }
+    }
+
     function deleteUser(username) {
-      if (sessionStorage.getItem('admin_unlocked') !== 'true') return;
+      if (sessionStorage.getItem('casino_admin_unlocked') !== 'true') return;
       const updated = getUsers().filter(u => u.username !== username);
-      localStorage.setItem('portal_users', JSON.stringify(updated));
+      localStorage.setItem('casino_users', JSON.stringify(updated));
       renderAdminUsers();
     }
 
@@ -169,17 +195,18 @@
       const list = document.getElementById('admin-games-list');
 
       if (games.length === 0) {
-        list.innerHTML = '<p style="color:#94a3b8;">No games published yet.</p>';
+        list.innerHTML = '<p style="color:#a1a1aa;">No tables published yet.</p>';
         return;
       }
 
       list.innerHTML = games.map(game => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 0; border-bottom:1px solid #334155;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 0; border-bottom:1px solid #3f3f46;">
           <div>
-            <strong>${escapeHtml(game.title)}</strong>
-            <div style="font-size:0.85rem; color:#94a3b8;">${escapeHtml(game.desc)}</div>
+            <span style="color:#eab308; font-size:0.75rem; font-weight:bold; text-transform:uppercase;">[${escapeHtml(game.category || 'Casino')}]</span>
+            <strong style="margin-left:0.5rem;">${escapeHtml(game.title)}</strong>
+            <div style="font-size:0.85rem; color:#a1a1aa;">${escapeHtml(game.desc)}</div>
           </div>
-          <button class="btn-danger" onclick="deleteGame('${game.id}')">Delete</button>
+          <button class="btn-danger" onclick="deleteGame('${game.id}')">Remove Table</button>
         </div>
       `).join('');
     }
@@ -190,20 +217,26 @@
       const list = document.getElementById('admin-users-list');
 
       if (users.length === 0) {
-        list.innerHTML = 'No users registered yet.';
+        list.innerHTML = 'No players registered yet.';
         return;
       }
 
       list.innerHTML = users.map(u => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid #334155;">
-          <span>👤 <strong>${escapeHtml(u.username)}</strong> (Joined: ${u.joined})</span>
-          <button class="btn-danger" onclick="deleteUser('${escapeHtml(u.username)}')">Remove</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0; border-bottom:1px solid #3f3f46;">
+          <div>
+            👤 <strong>${escapeHtml(u.username)}</strong> 
+            <span style="color:#fef08a; margin-left:0.75rem;">🪙 ${(u.balance || 0).toLocaleString()} Chips</span>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn-chip" onclick="addChips('${escapeHtml(u.username)}', 500)">+500 Chips</button>
+            <button class="btn-danger" onclick="deleteUser('${escapeHtml(u.username)}')">Ban</button>
+          </div>
         </div>
       `).join('');
     }
 
     function updateAdminView() {
-      const unlocked = sessionStorage.getItem('admin_unlocked') === 'true';
+      const unlocked = sessionStorage.getItem('casino_admin_unlocked') === 'true';
       document.getElementById('admin-login-screen').classList.toggle('hidden', unlocked);
       document.getElementById('admin-dashboard').classList.toggle('hidden', !unlocked);
       document.getElementById('admin-nav-actions').classList.toggle('hidden', !unlocked);
@@ -221,7 +254,7 @@
     }
 
     window.addEventListener('storage', () => {
-      if (sessionStorage.getItem('admin_unlocked') === 'true') renderAdminUsers();
+      if (sessionStorage.getItem('casino_admin_unlocked') === 'true') renderAdminUsers();
     });
 
     updateAdminView();
