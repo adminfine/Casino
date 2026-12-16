@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BetX Admin — Casino Operator Control Panel</title>
-  <!-- Firebase Compat SDKs -->
+  <title>BetX — Crypto & INR Casino</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -13,7 +12,7 @@
       --bg-main: #0f212e;
       --bg-panel: #1a2c38;
       --bg-card: #213743;
-      --bg-hover: #284250;
+      --bg-hover: #294352;
       --border: #2f4553;
       --neon: #00e701;
       --neon-hover: #1fff20;
@@ -37,223 +36,293 @@
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
-      overflow-x: hidden;
-    }
-
-    /* Sidebar */
-    .sidebar {
-      width: 250px;
-      background: var(--bg-base);
-      border-right: 1px solid var(--border);
-      display: flex;
       flex-direction: column;
-      flex-shrink: 0;
-      transition: transform 0.25s ease;
-      z-index: 40;
     }
 
-    .brand-bar {
-      padding: 18px 20px;
+    /* Header */
+    header {
+      background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
 
-    .brand-logo {
-      font-size: 1.25rem;
+    .brand {
+      font-size: 1.3rem;
       font-weight: 900;
       letter-spacing: 0.5px;
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    .brand-logo span { color: var(--neon); }
-
-    .nav-list {
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-      overflow-y: auto;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      border-radius: 8px;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      font-weight: 600;
       cursor: pointer;
-      border: none;
-      background: transparent;
-      text-align: left;
-      transition: 0.15s;
     }
 
-    .nav-item:hover { background: var(--bg-panel); color: #fff; }
-    .nav-item.active { background: var(--bg-card); color: var(--neon); border-left: 3px solid var(--neon); }
+    .brand span { color: var(--neon); }
 
-    .nav-badge {
-      margin-left: auto;
-      background: var(--bg-card);
-      color: var(--text-muted);
-      padding: 2px 7px;
-      border-radius: 99px;
-      font-size: 0.72rem;
-      font-weight: 800;
-    }
-
-    .nav-item.active .nav-badge { background: rgba(0, 231, 1, 0.18); color: var(--neon); }
-
-    /* Main Wrapper */
-    .main-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    /* Top Header */
-    .topbar {
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+    .wallet-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-
-    .top-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .menu-btn {
-      display: none;
-      background: var(--bg-card);
+      background: var(--bg-base);
       border: 1px solid var(--border);
-      color: #fff;
-      padding: 7px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 1.1rem;
+      border-radius: 10px;
+      overflow: hidden;
     }
 
-    .page-title {
-      font-size: 1.05rem;
+    .wallet-bal {
+      padding: 8px 14px;
       font-weight: 800;
-    }
-
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pill-switch {
+      font-size: 0.92rem;
       display: flex;
       align-items: center;
       gap: 6px;
-      background: var(--bg-base);
+    }
+
+    .wallet-bal .sym { color: var(--neon); }
+
+    .wallet-btn {
+      background: var(--neon);
+      color: #041606;
+      border: none;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .wallet-btn:hover { background: var(--neon-hover); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 99px;
-      font-size: 0.78rem;
+      color: #fff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--gold);
-    }
+    .icon-btn:hover { background: var(--bg-hover); }
 
-    .dot.live { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
-
-    /* Content Area */
-    .content {
-      padding: 20px;
-      max-width: 1380px;
+    /* Layout */
+    .layout {
+      display: flex;
+      flex: 1;
+      max-width: 1440px;
       width: 100%;
       margin: 0 auto;
     }
 
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    /* Cards & Grids */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 20px;
+    .main-area {
+      flex: 1;
+      padding: 18px;
+      min-width: 0;
     }
 
-    .card {
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #162b38 0%, #0d1d27 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      max-width: 480px;
+    }
+
+    /* Category Pills */
+    .cat-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pill.active {
+      background: var(--bg-card);
+      border-color: var(--neon);
+      color: var(--neon);
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .game-tile {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      position: relative;
+    }
+
+    .game-tile:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon);
+    }
+
+    .tile-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--gold);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.66rem;
+      font-weight: 800;
+    }
+
+    .tile-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      margin-top: 6px;
+    }
+
+    .tile-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .tile-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Live Bets Table */
+    .panel-box {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
     }
 
-    .kpi-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      margin-bottom: 6px;
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
     }
 
-    .kpi-val {
-      font-size: 1.45rem;
-      font-weight: 900;
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
 
-    .kpi-sub {
-      font-size: 0.75rem;
-      color: var(--neon);
-      margin-top: 4px;
-      font-weight: 600;
+    th { color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
+
+    /* Chat Drawer */
+    .chat-sidebar {
+      width: 300px;
+      background: var(--bg-base);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 61px);
+      position: sticky;
+      top: 61px;
     }
 
-    /* Buttons & Inputs */
-    .btn {
-      padding: 9px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: #fff;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
+    .chat-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: 0.15s;
     }
 
-    .btn:hover { background: var(--bg-hover); }
-    .btn-neon { background: var(--neon); color: #041606; border-color: var(--neon); }
-    .btn-neon:hover { background: var(--neon-hover); }
-    .btn-danger { background: rgba(237, 65, 99, 0.16); color: var(--danger); border-color: rgba(237, 65, 99, 0.4); }
-    .btn-gold { background: rgba(245, 158, 11, 0.16); color: var(--gold); border-color: rgba(245, 158, 11, 0.4); }
-    .btn-sm { padding: 6px 10px; font-size: 0.76rem; }
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
 
-    input, select, textarea {
+    .chat-bubble {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .chat-bubble.rain {
+      border-color: var(--neon);
+      background: rgba(0, 231, 1, 0.08);
+    }
+
+    .chat-input-bar {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Inputs & Buttons */
+    input, select {
       width: 100%;
       background: var(--bg-base);
       border: 1px solid var(--border);
@@ -264,175 +333,81 @@
       outline: none;
     }
 
-    input:focus, select:focus, textarea:focus { border-color: var(--neon); }
+    input:focus { border-color: var(--neon); }
 
-    label {
-      display: block;
-      font-size: 0.78rem;
+    .btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #fff;
       font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
     }
 
-    /* Toolbar */
-    .toolbar {
+    .btn-neon { background: var(--neon); color: #041606; border-color: var(--neon); }
+    .btn-neon:hover { background: var(--neon-hover); }
+    .btn-danger { background: rgba(237, 65, 99, 0.16); color: var(--danger); border-color: rgba(237, 65, 99, 0.4); }
+
+    /* Game Stage View */
+    #gameStageView { display: none; }
+    #gameStageView.active { display: block; }
+    #lobbyView.hidden { display: none; }
+
+    .stage-header {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 14px;
       gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .toolbar-group {
-      display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
     }
 
-    /* Games Grid */
-    .games-grid {
+    .stage-container {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 500px;
+    }
+
+    /* Built-in Quick Game UI */
+    .builtin-wrap {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: 300px 1fr;
+      min-height: 480px;
+    }
+
+    .builtin-controls {
+      background: var(--bg-base);
+      padding: 18px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
       gap: 14px;
     }
 
-    .game-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+    .builtin-arena {
+      padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      position: relative;
-    }
-
-    .game-card.disabled { opacity: 0.6; }
-
-    .game-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .game-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 10px;
-      display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.4rem;
-      font-weight: 900;
-      flex-shrink: 0;
+      text-align: center;
+      gap: 14px;
     }
 
-    .tag {
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    .tag-neon { background: rgba(0, 231, 1, 0.16); color: var(--neon); }
-    .tag-gold { background: rgba(245, 158, 11, 0.16); color: var(--gold); }
-    .tag-blue { background: rgba(59, 130, 246, 0.16); color: var(--blue); }
-    .tag-danger { background: rgba(237, 65, 99, 0.16); color: var(--danger); }
-
-    .game-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: var(--bg-base);
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.76rem;
-    }
-
-    .game-stats div span { display: block; color: var(--text-muted); margin-bottom: 2px; }
-    .game-stats div strong { font-size: 0.85rem; }
-
-    /* Tables */
-    .table-wrap {
-      overflow-x: auto;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-
-    th, td {
-      padding: 12px 14px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    th {
-      background: var(--bg-base);
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
-
-    /* Toggle Switch */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 42px;
-      height: 22px;
-    }
-
-    .switch input { opacity: 0; width: 0; height: 0; }
-
-    .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: var(--bg-base);
-      border: 1px solid var(--border);
-      transition: 0.2s;
-      border-radius: 99px;
-    }
-
-    .slider:before {
-      position: absolute;
-      content: "";
-      height: 16px;
-      width: 16px;
-      left: 2px;
-      bottom: 2px;
-      background-color: #fff;
-      transition: 0.2s;
-      border-radius: 50%;
-    }
-
-    input:checked + .slider { background-color: var(--neon); border-color: var(--neon); }
-    input:checked + .slider:before { transform: translateX(20px); background: #041606; }
-
-    /* Modals */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 12, 18, 0.82);
+      background: rgba(5, 12, 18, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 60;
-      overflow-y: auto;
     }
 
     .modal-backdrop.open { display: flex; }
@@ -442,1226 +417,732 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 20px;
+      max-width: 430px;
+      padding: 22px;
     }
 
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .form-grid {
+    .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
-    .full-col { grid-column: 1 / -1; }
-
-    /* Source Tabs inside Add Game Modal */
-    .source-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .source-tab {
-      background: var(--bg-base);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 8px 6px;
-      border-radius: 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .source-tab.active {
-      background: var(--bg-card);
-      border-color: var(--neon);
-      color: var(--neon);
-    }
-
-    .source-pane { display: none; }
-    .source-pane.active { display: block; }
-
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 20px;
-      right: 20px;
+      left: 50%;
+      transform: translateX(-50%);
       background: var(--bg-card);
       border: 1px solid var(--neon);
       color: #fff;
-      padding: 12px 16px;
+      padding: 11px 18px;
       border-radius: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       z-index: 100;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       display: none;
     }
 
-    .toast.error { border-color: var(--danger); color: #ffd6de; }
-
-    @media (max-width: 860px) {
-      .sidebar {
+    @media (max-width: 920px) {
+      .chat-sidebar {
         position: fixed;
-        top: 0;
+        right: 0;
+        top: 61px;
         bottom: 0;
-        left: 0;
-        transform: translateX(-100%);
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+        z-index: 50;
       }
-      .sidebar.open { transform: translateX(0); }
-      .menu-btn { display: inline-flex; }
-      .form-grid { grid-template-columns: 1fr; }
+      .chat-sidebar.open { transform: translateX(0); }
+      .builtin-wrap { grid-template-columns: 1fr; }
+      .builtin-controls { border-right: none; border-bottom: 1px solid var(--border); }
     }
   </style>
 </head>
 <body>
 
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar">
-    <div class="brand-bar">
-      <div class="brand-logo">⚡ BET<span>X</span> ADMIN</div>
-      <button class="btn btn-sm" style="display:none" id="closeSidebarBtn" onclick="toggleSidebar(false)">✕</button>
+  <header>
+    <div class="brand" onclick="closeGameStage()">⚡ BET<span>X</span></div>
+
+    <div class="wallet-bar" id="walletBar" style="display:none">
+      <div class="wallet-bal">
+        <span class="sym">₹</span>
+        <span id="userBalanceEl">0.00</span>
+      </div>
+      <button class="wallet-btn" onclick="openCashierModal()">Wallet</button>
     </div>
-    <nav class="nav-list">
-      <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">📊 Dashboard & Live Feed</button>
-      <button class="nav-item" data-tab="games" onclick="switchTab('games', this)">🎮 Game & RTP Engine <span class="nav-badge" id="navGameCount">0</span></button>
-      <button class="nav-item" data-tab="players" onclick="switchTab('players', this)">👥 Players & CRM <span class="nav-badge" id="navPlayerCount">0</span></button>
-      <button class="nav-item" data-tab="targeting" onclick="switchTab('targeting', this)">🎯 Player Targeting</button>
-      <button class="nav-item" data-tab="cashier" onclick="switchTab('cashier', this)">💳 Cashier & UPI/Crypto <span class="nav-badge" id="navTxCount">0</span></button>
-      <button class="nav-item" data-tab="chat" onclick="switchTab('chat', this)">🌧️ Lobby Chat & Rain</button>
-      <button class="nav-item" data-tab="firebase" onclick="switchTab('firebase', this)">🔥 Firebase & System</button>
-    </nav>
-  </aside>
 
-  <!-- Main Area -->
-  <div class="main-wrap">
-    <header class="topbar">
-      <div class="top-left">
-        <button class="menu-btn" onclick="toggleSidebar(true)">☰</button>
-        <div class="page-title" id="topbarTitle">Dashboard & Live Feed</div>
-      </div>
-      <div class="top-right">
-        <div class="pill-switch" onclick="toggleProductionMode()" title="Switch between Demo Sandbox and ₹0 Live Production">
-          <span class="dot" id="modeDot"></span>
-          <span id="modeLabel">Demo Sandbox</span>
-        </div>
-        <button class="btn btn-sm btn-neon" onclick="openAddGameModal()">+ Add Game</button>
-      </div>
-    </header>
+    <div class="header-actions">
+      <button class="icon-btn" id="guestAuthBtn" onclick="openAuthModal('login')">Sign In / Register</button>
+      <button class="icon-btn" id="userBadgeBtn" style="display:none" onclick="openProfileModal()">👤 Player</button>
+      <button class="icon-btn" onclick="toggleChat()">💬</button>
+    </div>
+  </header>
 
-    <main class="content">
+  <div class="layout">
+    <main class="main-area">
 
-      <!-- 1. DASHBOARD -->
-      <section class="tab-pane active" id="tab-dashboard">
-        <div class="kpi-grid">
-          <div class="card">
-            <div class="kpi-label">Gross Gaming Revenue (GGR)</div>
-            <div class="kpi-val" id="kpiGgr">₹0.00</div>
-            <div class="kpi-sub">House Edge Telemetry</div>
+      <!-- LOBBY VIEW -->
+      <div id="lobbyView">
+        <div class="hero">
+          <div>
+            <div style="color:var(--neon);font-size:0.75rem;font-weight:800;text-transform:uppercase;margin-bottom:4px">● Live Connected • Instant INR & Crypto</div>
+            <h1>Welcome to BetX Originals</h1>
+            <p>Provably fair crash, mines, dice, and instant arcade games synchronized live with real-time payouts.</p>
           </div>
-          <div class="card">
-            <div class="kpi-label">Total Wagered Volume</div>
-            <div class="kpi-val" id="kpiVolume">₹0.00</div>
-            <div class="kpi-sub" id="kpiBetCount">0 Total Bets</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label">Active Players</div>
-            <div class="kpi-val" id="kpiPlayers">0</div>
-            <div class="kpi-sub">Registered Accounts</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label">Pending Cashier Queue</div>
-            <div class="kpi-val" id="kpiPendingTx">0</div>
-            <div class="kpi-sub">Deposits & Withdrawals</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="heroRegisterBtn" onclick="openAuthModal('register')">Create Free Account</button>
+            <button class="btn btn-neon" onclick="playFeaturedGame()">▶ Play Featured Game</button>
           </div>
         </div>
 
-        <div class="card">
-          <div class="toolbar">
-            <div>
-              <h3 style="font-size:1rem">Live Wager Feed</h3>
-              <p style="font-size:0.78rem;color:var(--text-muted)">Real-time bets streaming from BetX lobby</p>
-            </div>
-            <div class="toolbar-group">
-              <button class="btn btn-sm" id="feedToggleBtn" onclick="toggleFeedSimulation()">⏸ Pause Demo Feed</button>
-              <button class="btn btn-sm btn-danger" onclick="clearLiveBets()">Clear Feed</button>
-            </div>
+        <div class="cat-bar" id="catBar">
+          <button class="cat-pill active" onclick="filterCategory('ALL', this)">All Games</button>
+          <button class="cat-pill" onclick="filterCategory('Originals', this)">Originals</button>
+          <button class="cat-pill" onclick="filterCategory('Crash & Multiplier', this)">Crash & Multiplier</button>
+          <button class="cat-pill" onclick="filterCategory('Instant & Table', this)">Instant & Table</button>
+          <button class="cat-pill" onclick="filterCategory('Slots', this)">Slots</button>
+        </div>
+
+        <div class="games-grid" id="lobbyGamesGrid">
+          <div style="color:var(--text-muted);padding:20px">Loading live games from BetX server...</div>
+        </div>
+
+        <div class="panel-box">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="font-size:0.98rem">Live Casino Wagers</h3>
+            <span style="font-size:0.75rem;color:var(--neon);font-weight:700" id="syncIndicator">● Live Feed</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Bet ID</th>
-                  <th>Player</th>
                   <th>Game</th>
-                  <th>Wager (₹)</th>
+                  <th>Player</th>
+                  <th>Bet (₹)</th>
                   <th>Multiplier</th>
                   <th>Payout (₹)</th>
-                  <th>Time</th>
                 </tr>
               </thead>
-              <tbody id="liveBetsBody"></tbody>
+              <tbody id="lobbyBetsBody"></tbody>
             </table>
           </div>
         </div>
-      </section>
-
-      <!-- 2. GAME & RTP ENGINE -->
-      <section class="tab-pane" id="tab-games">
-        <div class="toolbar">
-          <div class="toolbar-group">
-            <input type="text" id="gameSearchInput" placeholder="Search games..." style="width:210px" oninput="renderGames()" />
-            <select id="gameCatFilter" style="width:160px" onchange="renderGames()">
-              <option value="ALL">All Categories</option>
-              <option value="Originals">Originals</option>
-              <option value="Crash & Multiplier">Crash & Multiplier</option>
-              <option value="Instant & Table">Instant & Table</option>
-              <option value="Slots">Slots</option>
-            </select>
-          </div>
-          <div class="toolbar-group">
-            <button class="btn" onclick="openSandboxModal(state.games[0]?.id)">▶ Test Sandbox</button>
-            <button class="btn btn-neon" onclick="openAddGameModal()">+ Add New Game</button>
-          </div>
-        </div>
-
-        <div class="games-grid" id="gamesGrid"></div>
-      </section>
-
-      <!-- 3. PLAYERS & CRM -->
-      <section class="tab-pane" id="tab-players">
-        <div class="toolbar">
-          <input type="text" id="playerSearchInput" placeholder="Search player username or UID..." style="max-width:280px" oninput="renderPlayers()" />
-          <button class="btn btn-neon" onclick="addDemoPlayer()">+ Add Test Player</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Player</th>
-                <th>VIP Tier</th>
-                <th>Balance (₹)</th>
-                <th>Wagered (₹)</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="playersTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 4. PLAYER TARGETING -->
-      <section class="tab-pane" id="tab-targeting">
-        <div class="card" style="max-width:680px">
-          <h3 style="margin-bottom:6px">Player Targeting & RTP Overrides</h3>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:16px">Apply per-player RTP offsets, max-win caps, or wagering locks synced to <code>/betx/player_targets/{uid}</code>.</p>
-
-          <div class="form-grid">
-            <div class="full-col">
-              <label>Select Target Player</label>
-              <select id="targetPlayerSelect" onchange="loadPlayerTargetForm()"></select>
-            </div>
-            <div>
-              <label>Risk Preset</label>
-              <select id="targetPresetSelect" onchange="applyTargetPreset()">
-                <option value="default">Standard Fair Play (0% Offset)</option>
-                <option value="house_edge">Aggressive House Edge (-8% RTP)</option>
-                <option value="retention">VIP Warm Streak (+3% RTP)</option>
-                <option value="cap_only">Strict Max-Win & Bet Cap</option>
-              </select>
-            </div>
-            <div>
-              <label>RTP Offset (%)</label>
-              <input type="number" id="targetRtpOffset" value="0" min="-25" max="10" step="0.5" />
-            </div>
-            <div>
-              <label>Max Single Payout Cap (₹)</label>
-              <input type="number" id="targetMaxPayout" value="100000" min="100" />
-            </div>
-            <div>
-              <label>Max Multiplier Cap (x)</label>
-              <input type="number" id="targetMaxMult" value="1000" min="1.5" step="0.5" />
-            </div>
-            <div class="full-col" style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-base);padding:12px;border-radius:8px;border:1px solid var(--border)">
-              <div>
-                <div style="font-weight:700;font-size:0.86rem">Withdrawal Wagering Lock</div>
-                <div style="font-size:0.75rem;color:var(--text-muted)">Require 1x deposit rollover before cashout</div>
-              </div>
-              <label class="switch">
-                <input type="checkbox" id="targetWagerLock" />
-                <span class="slider"></span>
-              </label>
-            </div>
-            <div class="full-col">
-              <button class="btn btn-neon" style="width:100%" onclick="savePlayerTarget()">Save & Sync Player Target</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. CASHIER -->
-      <section class="tab-pane" id="tab-cashier">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tx ID</th>
-                <th>Player</th>
-                <th>Type</th>
-                <th>Method</th>
-                <th>Amount (₹)</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="txTableBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 6. LOBBY CHAT & RAIN -->
-      <section class="tab-pane" id="tab-chat">
-        <div class="card" style="max-width:560px">
-          <h3 style="margin-bottom:6px">🌧️ Trigger Lobby Rain Drop</h3>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px">Distribute instant INR bonus drops to active players in the BetX lobby chat.</p>
-          <div class="form-grid">
-            <div>
-              <label>Total Pool (₹)</label>
-              <input type="number" id="rainAmountInput" value="500" min="50" />
-            </div>
-            <div>
-              <label>Max Claimants</label>
-              <input type="number" id="rainUsersInput" value="10" min="1" max="100" />
-            </div>
-            <div class="full-col">
-              <button class="btn btn-neon" style="width:100%" onclick="sendRainDrop()">Drop ₹ Rain in Lobby Chat</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 7. FIREBASE & SYSTEM -->
-      <section class="tab-pane" id="tab-firebase">
-        <div class="card" style="max-width:680px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-            <div>
-              <h3>Firebase Realtime Database Sync</h3>
-              <p style="font-size:0.78rem;color:var(--text-muted)">Paste your Firebase Web SDK config (JSON or raw JS object both work)</p>
-            </div>
-            <span class="tag tag-gold" id="fbStatusTag">Disconnected</span>
-          </div>
-
-          <div style="background:var(--bg-base);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-            <div>
-              <div style="font-weight:700;font-size:0.85rem">Zero-Start Production Reset</div>
-              <div style="font-size:0.75rem;color:var(--text-muted)">Clear simulated demo stats to ₹0 before going live</div>
-            </div>
-            <button class="btn btn-sm btn-danger" onclick="resetAllToZero()">Reset All Data to ₹0</button>
-          </div>
-
-          <label>Paste firebaseConfig (JSON or JS snippet from Firebase Console)</label>
-          <textarea id="fbConfigInput" rows="8" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-app.firebaseapp.com",
-  "databaseURL": "https://your-app-default-rtdb.firebaseio.com",
-  "projectId": "your-app",
-  "storageBucket": "your-app.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}'></textarea>
-
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
-            <button class="btn btn-neon" style="flex:1" onclick="connectFirebaseFromInput()">⚡ Connect & Sync Live</button>
-            <button class="btn" onclick="seedGamesToFirebase()">📤 Push Games to Firebase</button>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  </div>
-
-  <!-- ADD / EDIT GAME MODAL -->
-  <div class="modal-backdrop" id="addGameModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="gameModalTitle">Add New Game</h3>
-        <button class="btn btn-sm" onclick="closeModal('addGameModal')">✕</button>
       </div>
 
-      <form id="addGameForm" onsubmit="submitAddGame(event)">
-        <!-- Zero-Folder Source Tabs -->
-        <label>Game Source (No Folders Needed)</label>
-        <div class="source-tabs">
-          <button type="button" class="source-tab active" data-source-tab="engine" onclick="switchSourceTab('engine', this)">⚡ Built-in</button>
-          <button type="button" class="source-tab" data-source-tab="upload" onclick="switchSourceTab('upload', this)">📁 Upload .html</button>
-          <button type="button" class="source-tab" data-source-tab="paste" onclick="switchSourceTab('paste', this)">🧩 Paste HTML</button>
-          <button type="button" class="source-tab" data-source-tab="url" onclick="switchSourceTab('url', this)">🌐 Online URL</button>
+      <!-- ACTIVE GAME STAGE VIEW -->
+      <div id="gameStageView">
+        <div class="stage-header">
+          <button class="btn" onclick="closeGameStage()">← Back to Lobby</button>
+          <div style="font-weight:800;font-size:1.05rem" id="activeGameTitle">Game</div>
+          <span style="font-size:0.78rem;color:var(--neon);font-weight:700" id="activeGameRtp">RTP 98.0%</span>
         </div>
+        <div class="stage-container" id="gameStageContainer"></div>
+      </div>
 
-        <div class="source-pane active" id="pane-engine" style="margin-bottom:12px">
-          <label>Select Built-in Engine</label>
-          <select id="newGameEngine">
-            <option value="chicken-road">🐔 Chicken Road</option>
-            <option value="crash">🚀 Crash / Aviator</option>
-            <option value="mines">💣 Mines</option>
-            <option value="dice">🎲 Classic Dice</option>
-            <option value="plinko">🟣 Plinko</option>
-            <option value="limbo">🎯 Limbo</option>
-          </select>
+    </main>
+
+    <!-- LIVE CHAT SIDEBAR -->
+    <aside class="chat-sidebar" id="chatSidebar">
+      <div class="chat-head">
+        <span>💬 Lobby Chat & Rain</span>
+        <button class="icon-btn" style="padding:4px 8px" onclick="toggleChat()">✕</button>
+      </div>
+      <div class="chat-msgs" id="chatMsgsEl"></div>
+      <div class="chat-input-bar">
+        <input type="text" id="chatTextInput" placeholder="Say something..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
+        <button class="btn btn-neon" onclick="sendChatMsg()">Send</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- LOGIN / REGISTER MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 id="authModalTitle">Sign In to BetX</h3>
+        <button class="icon-btn" onclick="closeModal('authModal')">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="btn btn-neon" id="authTabLogin" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="btn" id="authTabRegister" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Username *</label>
+          <input type="text" id="authUsername" required minlength="3" maxlength="20" placeholder="Enter username" autocomplete="username" />
         </div>
-
-        <div class="source-pane" id="pane-upload" style="margin-bottom:12px">
-          <label>Choose Single .html Game File</label>
-          <input type="file" id="newGameFileInput" accept=".html,.htm" onchange="handleHtmlFileUpload(this)" />
-          <div id="uploadFileStatus" style="font-size:0.75rem;color:var(--neon);margin-top:6px"></div>
+        <div>
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Password *</label>
+          <input type="password" id="authPassword" required minlength="4" placeholder="Enter password" autocomplete="current-password" />
         </div>
-
-        <div class="source-pane" id="pane-paste" style="margin-bottom:12px">
-          <label>Paste Complete HTML5 Game Code</label>
-          <textarea id="newGameHtmlCode" rows="4" placeholder="<!DOCTYPE html><html>...</html>"></textarea>
+        <div id="authConfirmWrap" style="display:none">
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Confirm Password *</label>
+          <input type="password" id="authConfirmPassword" placeholder="Re-enter password" autocomplete="new-password" />
         </div>
-
-        <div class="source-pane" id="pane-url" style="margin-bottom:12px">
-          <label>Direct HTTPS Game / Iframe URL</label>
-          <input type="url" id="newGameUrl" placeholder="https://example.com/game.html" />
-        </div>
-
-        <div class="form-grid">
-          <div>
-            <label>Game Title *</label>
-            <input type="text" id="newGameTitle" required placeholder="e.g. Chicken Road" oninput="autoFillSlug()" />
-          </div>
-          <div>
-            <label>Game ID / Slug *</label>
-            <input type="text" id="newGameSlug" required placeholder="chicken-road" />
-          </div>
-          <div>
-            <label>Category *</label>
-            <select id="newGameCategory">
-              <option value="Originals">Originals</option>
-              <option value="Crash & Multiplier">Crash & Multiplier</option>
-              <option value="Instant & Table">Instant & Table</option>
-              <option value="Slots">Slots</option>
-            </select>
-          </div>
-          <div>
-            <label>Volatility</label>
-            <select id="newGameVolatility">
-              <option value="Low">Low</option>
-              <option value="Medium" selected>Medium</option>
-              <option value="High">High</option>
-            </select>
-          </div>
-          <div>
-            <label>Lobby Badge</label>
-            <select id="newGameBadge">
-              <option value="NEW">NEW</option>
-              <option value="HOT">HOT</option>
-              <option value="ORIGINAL">ORIGINAL</option>
-              <option value="NONE">None</option>
-            </select>
-          </div>
-          <div>
-            <label>Rank #</label>
-            <input type="number" id="newGameRank" value="1" min="1" />
-          </div>
-          <div>
-            <label>Icon Glyph</label>
-            <select id="newGameGlyph">
-              <option value="🐔">🐔 Chicken</option>
-              <option value="🔥">🔥 Flame / Crash</option>
-              <option value="💣">💣 Mines</option>
-              <option value="🎲">🎲 Dice</option>
-              <option value="🟣">🟣 Plinko</option>
-              <option value="🎰">🎰 Slots</option>
-            </select>
-          </div>
-          <div>
-            <label>Badge Accent Color</label>
-            <select id="newGameColor">
-              <option value="neon">Neon Green (#00e701)</option>
-              <option value="gold">Amber Gold (#f59e0b)</option>
-              <option value="blue">Electric Blue (#3b82f6)</option>
-              <option value="purple">Royal Purple (#a855f7)</option>
-            </select>
-          </div>
-          <div>
-            <label>Target RTP (%)</label>
-            <input type="number" id="newGameRtp" value="98.0" min="50" max="99.9" step="0.1" required />
-          </div>
-          <div>
-            <label>Max Mult (x)</label>
-            <input type="number" id="newGameMaxMult" value="5000" min="2" required />
-          </div>
-          <div>
-            <label>Min Bet (₹)</label>
-            <input type="number" id="newGameMinBet" value="10" min="1" required />
-          </div>
-          <div>
-            <label>Max Bet (₹)</label>
-            <input type="number" id="newGameMaxBet" value="100000" min="10" required />
-          </div>
-
-          <div class="full-col" style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-base);padding:10px 12px;border-radius:8px;border:1px solid var(--border)">
-            <div>
-              <div style="font-weight:700;font-size:0.84rem">SHA-256 Provably Fair</div>
-              <div style="font-size:0.73rem;color:var(--text-muted)">Client/server seed verification</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="newGameProvablyFair" checked />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="full-col" style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-base);padding:10px 12px;border-radius:8px;border:1px solid var(--border)">
-            <div>
-              <div style="font-weight:700;font-size:0.84rem">Featured in Lobby Hero</div>
-              <div style="font-size:0.73rem;color:var(--text-muted)">Spotlight banner on player lobby</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="newGameFeatured" />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="full-col" style="display:flex;gap:10px;margin-top:6px">
-            <button type="button" class="btn" style="flex:1" onclick="closeModal('addGameModal')">Cancel</button>
-            <button type="submit" id="publishGameBtn" class="btn btn-neon" style="flex:2">Publish & Sync Game</button>
-          </div>
-        </div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-neon" style="width:100%;padding:12px;font-size:0.92rem">Sign In</button>
       </form>
     </div>
   </div>
 
-  <!-- GAME SANDBOX PREVIEW MODAL -->
-  <div class="modal-backdrop" id="sandboxModal">
-    <div class="modal" style="max-width:860px">
-      <div class="modal-head">
-        <h3 id="sandboxTitle">Live Game Preview</h3>
-        <button class="btn btn-sm" onclick="closeSandbox()">✕ Close</button>
+  <!-- CASHIER MODAL -->
+  <div class="modal-backdrop" id="cashierModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3>INR & Crypto Cashier</h3>
+        <button class="icon-btn" onclick="closeModal('cashierModal')">✕</button>
       </div>
-      <div id="sandboxBody" style="background:var(--bg-base);border:1px solid var(--border);border-radius:10px;min-height:420px;overflow:hidden"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+        <button class="btn btn-neon" id="tabDepBtn" onclick="setTxType('Deposit')">Deposit</button>
+        <button class="btn" id="tabWitBtn" onclick="setTxType('Withdraw')">Withdraw</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Payment Method</label>
+          <select id="txMethodSelect">
+            <option value="UPI">UPI Instant (GPay / PhonePe / Paytm)</option>
+            <option value="IMPS">IMPS Bank Transfer</option>
+            <option value="USDT (TRC20)">USDT (TRC20)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Amount (INR)</label>
+          <input type="number" id="txAmountInput" value="500" min="100" />
+        </div>
+        <button class="btn btn-neon" style="width:100%" onclick="submitCashierRequest()">Submit Request to Cashier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3>Player Account</h3>
+        <button class="icon-btn" onclick="closeModal('profileModal')">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="background:var(--bg-base);border:1px solid var(--border);border-radius:10px;padding:12px">
+          <div style="font-size:0.75rem;color:var(--text-muted)">Logged in as</div>
+          <div style="font-size:1.05rem;font-weight:800;margin-top:2px" id="profileNameText">—</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px">Player UID: <strong id="profileUidText">—</strong></div>
+          <div style="font-size:0.75rem;color:var(--neon);margin-top:2px">VIP Tier: <strong id="profileVipText">Bronze</strong></div>
+        </div>
+        <button class="btn btn-danger" style="width:100%" onclick="logoutPlayer()">Logout</button>
+      </div>
     </div>
   </div>
 
   <div class="toast" id="toastEl"></div>
 
   <script>
-    // --- CORE STATE ---
-    let db = null;
-    let simInterval = null;
-    let simRunning = true;
-    window._uploadedGameHtml = '';
-    window._activeSourceTab = 'engine';
-
-    const DEFAULT_GAMES = [
-      { id: 'chicken-road', title: 'Chicken Road', category: 'Originals', volatility: 'Medium', badge: 'HOT', rank: 1, glyph: '🐔', color: 'neon', rtp: 98.0, maxMult: 250, minBet: 10, maxBet: 50000, provablyFair: true, featured: true, enabled: true, ggr24h: 18450, sourceType: 'engine', engine: 'chicken-road', launchUrl: '', customHtml: '' },
-      { id: 'crash-aviator', title: 'Crash / Aviator', category: 'Crash & Multiplier', volatility: 'High', badge: 'ORIGINAL', rank: 2, glyph: '🔥', color: 'gold', rtp: 98.5, maxMult: 10000, minBet: 10, maxBet: 100000, provablyFair: true, featured: false, enabled: true, ggr24h: 32100, sourceType: 'engine', engine: 'crash', launchUrl: '', customHtml: '' },
-      { id: 'mines', title: 'Mines', category: 'Originals', volatility: 'Medium', badge: 'ORIGINAL', rank: 3, glyph: '💣', color: 'blue', rtp: 98.0, maxMult: 5000, minBet: 10, maxBet: 50000, provablyFair: true, featured: false, enabled: true, ggr24h: 14200, sourceType: 'engine', engine: 'mines', launchUrl: '', customHtml: '' },
-      { id: 'dice', title: 'Dice', category: 'Instant & Table', volatility: 'Low', badge: 'ORIGINAL', rank: 4, glyph: '🎲', color: 'purple', rtp: 99.0, maxMult: 9900, minBet: 10, maxBet: 100000, provablyFair: true, featured: false, enabled: true, ggr24h: 9800, sourceType: 'engine', engine: 'dice', launchUrl: '', customHtml: '' }
-    ];
-
-    const state = {
-      productionMode: false,
-      ggr: 74550,
-      volume: 1420800,
-      games: [],
-      players: [
-        { uid: 'usr_101', name: 'Aarav_VIP', vip: 'Platinum', balance: 24500, wagered: 410000, banned: false },
-        { uid: 'usr_102', name: 'Rohan_99', vip: 'Gold', balance: 6200, wagered: 95000, banned: false },
-        { uid: 'usr_103', name: 'KabirPlayz', vip: 'Silver', balance: 1850, wagered: 28000, banned: false }
-      ],
-      targets: {},
-      transactions: [
-        { id: 'TX-9012', uid: 'usr_101', user: 'Aarav_VIP', type: 'Deposit', method: 'UPI', amount: 5000, status: 'Pending' },
-        { id: 'TX-9013', uid: 'usr_102', user: 'Rohan_99', type: 'Withdraw', method: 'USDT (TRC20)', amount: 3000, status: 'Pending' }
-      ],
-      bets: []
+    // Pre-configured with your live-site-sync Firebase project
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
+  authDomain: "live-site-sync.firebaseapp.com",
+  databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "live-site-sync",
+  storageBucket: "live-site-sync.firebasestorage.app",
+  messagingSenderId: "53319468946",
+  appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
     };
 
-    // --- UTILITIES ---
-    function formatINR(num) {
-      return Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
+
+    // Session & Player State
+    let currentUid = localStorage.getItem('betx_auth_uid') || null;
+    let player = null;
+    let playerListenerRef = null;
+    let authMode = 'login';
+
+    let gamesList = [];
+    let selectedCategory = 'ALL';
+    let playerTarget = { rtpOffset: 0, maxPayout: 100000, maxMult: 1000, wagerLock: false };
+    let currentTxType = 'Deposit';
+    let claimedRains = JSON.parse(localStorage.getItem('betx_claimed_rains') || '[]');
+
+    function formatINR(v) {
+      return Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function showToast(msg, isError = false) {
+    function showToast(msg) {
       const el = document.getElementById('toastEl');
       el.textContent = msg;
-      el.className = 'toast' + (isError ? ' error' : '');
       el.style.display = 'block';
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
     }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('open');
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function toggleChat() { document.getElementById('chatSidebar').classList.toggle('open'); }
+
+    // --- AUTHENTICATION (LOGIN / REGISTER) ---
+    function openAuthModal(mode = 'login') {
+      switchAuthTab(mode);
+      openModal('authModal');
     }
 
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('open');
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('authModalTitle').textContent = isReg ? 'Create BetX Account' : 'Sign In to BetX';
+      document.getElementById('authTabLogin').className = isReg ? 'btn' : 'btn btn-neon';
+      document.getElementById('authTabRegister').className = isReg ? 'btn btn-neon' : 'btn';
+      document.getElementById('authConfirmWrap').style.display = isReg ? 'block' : 'none';
+      document.getElementById('authConfirmPassword').required = isReg;
+      document.getElementById('authSubmitBtn').textContent = isReg ? 'Create Account' : 'Sign In';
     }
 
-    function toggleSidebar(open) {
-      document.getElementById('sidebar').classList.toggle('open', open);
-    }
-
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-      const pane = document.getElementById('tab-' + tabId);
-      if (pane) pane.classList.add('active');
-      if (btn) {
-        btn.classList.add('active');
-        document.getElementById('topbarTitle').textContent = btn.textContent.replace(/[0-9]+$/, '').trim();
+    async function hashPassword(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
       }
-      toggleSidebar(false);
+      return btoa(str);
     }
 
-    // --- INITIALIZATION ---
-    function init() {
-      try {
-        const savedGames = JSON.parse(localStorage.getItem('betx_admin_games') || 'null');
-        state.games = Array.isArray(savedGames) && savedGames.length ? savedGames : [...DEFAULT_GAMES];
-      } catch (e) {
-        state.games = [...DEFAULT_GAMES];
-      }
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const rawUser = document.getElementById('authUsername').value.trim();
+      const cleanKey = rawUser.toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const pass = document.getElementById('authPassword').value;
 
-      const savedFb = localStorage.getItem('betx_fb_config');
-      if (savedFb) {
-        document.getElementById('fbConfigInput').value = savedFb;
-        connectFirebaseFromInput(true);
-      }
-
-      renderAll();
-      startDemoFeed();
-    }
-
-    function renderAll() {
-      updateKPIs();
-      renderGames();
-      renderPlayers();
-      renderTransactions();
-      renderBets();
-    }
-
-    function updateKPIs() {
-      document.getElementById('kpiGgr').textContent = '₹' + formatINR(state.ggr);
-      document.getElementById('kpiVolume').textContent = '₹' + formatINR(state.volume);
-      document.getElementById('kpiBetCount').textContent = state.bets.length + ' Recent Bets';
-      document.getElementById('kpiPlayers').textContent = state.players.length;
-      const pending = state.transactions.filter(t => t.status === 'Pending').length;
-      document.getElementById('kpiPendingTx').textContent = pending;
-
-      document.getElementById('navGameCount').textContent = state.games.length;
-      document.getElementById('navPlayerCount').textContent = state.players.length;
-      document.getElementById('navTxCount').textContent = pending;
-    }
-
-    // --- ADD / EDIT / PUBLISH GAME (FIXED) ---
-    function switchSourceTab(tabKey, btn) {
-      window._activeSourceTab = tabKey;
-      document.querySelectorAll('.source-tab').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.source-pane').forEach(p => p.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      const pane = document.getElementById('pane-' + tabKey);
-      if (pane) pane.classList.add('active');
-    }
-
-    function handleHtmlFileUpload(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        window._uploadedGameHtml = ev.target.result || '';
-        document.getElementById('uploadFileStatus').textContent = `Loaded "${file.name}" (${Math.round(file.size / 1024)} KB)`;
-        const titleInput = document.getElementById('newGameTitle');
-        if (!titleInput.value.trim()) {
-          titleInput.value = file.name.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-          autoFillSlug();
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function autoFillSlug() {
-      const title = document.getElementById('newGameTitle').value.trim();
-      document.getElementById('newGameSlug').value = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    }
-
-    function openAddGameModal(editId = null) {
-      document.getElementById('addGameForm').reset();
-      window._uploadedGameHtml = '';
-      document.getElementById('uploadFileStatus').textContent = '';
-      switchSourceTab('engine', document.querySelector('[data-source-tab="engine"]'));
-
-      if (editId) {
-        const g = state.games.find(x => x.id === editId);
-        if (g) {
-          document.getElementById('gameModalTitle').textContent = 'Edit Game: ' + g.title;
-          document.getElementById('newGameTitle').value = g.title;
-          document.getElementById('newGameSlug').value = g.id;
-          document.getElementById('newGameCategory').value = g.category || 'Originals';
-          document.getElementById('newGameVolatility').value = g.volatility || 'Medium';
-          document.getElementById('newGameBadge').value = g.badge || 'NEW';
-          document.getElementById('newGameRank').value = g.rank || 1;
-          document.getElementById('newGameGlyph').value = g.glyph || '🐔';
-          document.getElementById('newGameColor').value = g.color || 'neon';
-          document.getElementById('newGameRtp').value = g.rtp || 98.0;
-          document.getElementById('newGameMaxMult').value = g.maxMult || 5000;
-          document.getElementById('newGameMinBet').value = g.minBet || 10;
-          document.getElementById('newGameMaxBet').value = g.maxBet || 100000;
-          document.getElementById('newGameProvablyFair').checked = g.provablyFair !== false;
-          document.getElementById('newGameFeatured').checked = !!g.featured;
-          if (g.sourceType) {
-            switchSourceTab(g.sourceType, document.querySelector(`[data-source-tab="${g.sourceType}"]`));
-          }
-          if (g.launchUrl) document.getElementById('newGameUrl').value = g.launchUrl;
-          if (g.customHtml) {
-            window._uploadedGameHtml = g.customHtml;
-            document.getElementById('newGameHtmlCode').value = g.customHtml;
-          }
-        }
-      } else {
-        document.getElementById('gameModalTitle').textContent = 'Add New Game';
+      if (cleanKey.length < 3) {
+        showToast('Username must be at least 3 letters/numbers.');
+        return;
       }
 
-      openModal('addGameModal');
-    }
+      const passHash = await hashPassword(pass);
 
-    function submitAddGame(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      try {
-        const title = document.getElementById('newGameTitle').value.trim();
-        const rawSlug = document.getElementById('newGameSlug').value.trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        const id = rawSlug.replace(/^-+|-+$/g, '') || ('game-' + Date.now());
-
-        if (!title) {
-          showToast('Please enter a Game Title.', true);
+      if (authMode === 'register') {
+        const confirmPass = document.getElementById('authConfirmPassword').value;
+        if (pass !== confirmPass) {
+          showToast('Passwords do not match.');
           return;
         }
 
-        const sourceType = window._activeSourceTab || 'engine';
-        const pastedHtml = document.getElementById('newGameHtmlCode').value.trim();
-        const finalHtml = sourceType === 'upload' ? window._uploadedGameHtml : (sourceType === 'paste' ? pastedHtml : '');
-        const launchUrl = document.getElementById('newGameUrl').value.trim();
-
-        if (sourceType === 'upload' && !finalHtml) {
-          showToast('Please select a valid .html file first.', true);
-          return;
-        }
-        if (sourceType === 'paste' && !finalHtml) {
-          showToast('Please paste your HTML game code first.', true);
-          return;
-        }
-        if (sourceType === 'url' && !launchUrl) {
-          showToast('Please enter a valid HTTPS game URL.', true);
+        const unameSnap = await db.ref('betx/usernames/' + cleanKey).once('value');
+        if (unameSnap.exists()) {
+          showToast('Username already taken. Choose another or Sign In.');
           return;
         }
 
-        const gameObj = {
-          id,
-          title,
-          category: document.getElementById('newGameCategory').value,
-          volatility: document.getElementById('newGameVolatility').value,
-          badge: document.getElementById('newGameBadge').value,
-          rank: parseInt(document.getElementById('newGameRank').value, 10) || 1,
-          glyph: document.getElementById('newGameGlyph').value,
-          color: document.getElementById('newGameColor').value,
-          rtp: parseFloat(document.getElementById('newGameRtp').value) || 97.5,
-          maxMult: parseFloat(document.getElementById('newGameMaxMult').value) || 5000,
-          minBet: parseFloat(document.getElementById('newGameMinBet').value) || 10,
-          maxBet: parseFloat(document.getElementById('newGameMaxBet').value) || 100000,
-          provablyFair: document.getElementById('newGameProvablyFair').checked,
-          featured: document.getElementById('newGameFeatured').checked,
-          enabled: true,
-          ggr24h: 0,
-          sourceType,
-          engine: document.getElementById('newGameEngine').value,
-          launchUrl,
-          customHtml: finalHtml
+        const newUid = 'usr_' + Date.now().toString(36) + Math.floor(100 + Math.random() * 900);
+        const newPlayer = {
+          uid: newUid,
+          name: rawUser,
+          usernameKey: cleanKey,
+          passwordHash: passHash,
+          vip: 'Bronze',
+          balance: 0,
+          wagered: 0,
+          banned: false,
+          createdAt: Date.now()
         };
 
-        const idx = state.games.findIndex(g => g.id === id);
-        if (idx >= 0) {
-          gameObj.ggr24h = state.games[idx].ggr24h || 0;
-          state.games[idx] = gameObj;
-        } else {
-          state.games.unshift(gameObj);
+        await db.ref('betx/usernames/' + cleanKey).set(newUid);
+        await db.ref('betx/players/' + newUid).set(newPlayer);
+
+        completeLoginSession(newUid);
+        closeModal('authModal');
+        showToast(`Welcome to BetX, ${rawUser}!`);
+      } else {
+        const unameSnap = await db.ref('betx/usernames/' + cleanKey).once('value');
+        if (!unameSnap.exists()) {
+          showToast('Account not found. Please Register first.');
+          return;
         }
 
-        state.games.sort((a, b) => (a.rank || 99) - (b.rank || 99));
+        const foundUid = unameSnap.val();
+        const playerSnap = await db.ref('betx/players/' + foundUid).once('value');
+        const pData = playerSnap.val();
 
-        try {
-          localStorage.setItem('betx_admin_games', JSON.stringify(state.games));
-        } catch (storageErr) {
-          console.warn('LocalStorage full (large HTML), saving metadata only:', storageErr);
+        if (!pData || pData.passwordHash !== passHash) {
+          showToast('Incorrect password.');
+          return;
         }
 
-        if (db) {
-          db.ref('betx/games/' + id).set(gameObj).catch(err => showToast('Firebase sync error: ' + err.message, true));
+        if (pData.banned) {
+          showToast('This account has been suspended.');
+          return;
         }
 
-        renderGames();
-        updateKPIs();
-        closeModal('addGameModal');
-        showToast(`✅ Published "${title}" to Lobby!`);
-      } catch (err) {
-        showToast('Error publishing game: ' + err.message, true);
-        console.error(err);
+        completeLoginSession(foundUid);
+        closeModal('authModal');
+        showToast(`Welcome back, ${pData.name}!`);
       }
     }
 
-    function renderGames() {
-      const grid = document.getElementById('gamesGrid');
-      const query = (document.getElementById('gameSearchInput').value || '').toLowerCase();
-      const cat = document.getElementById('gameCatFilter').value;
+    function completeLoginSession(uid) {
+      currentUid = uid;
+      localStorage.setItem('betx_auth_uid', uid);
+      updateAuthHeaderUI(true);
+      attachPlayerSync(uid);
+    }
 
-      const colorMap = {
+    function logoutPlayer() {
+      if (playerListenerRef) {
+        playerListenerRef.off();
+        playerListenerRef = null;
+      }
+      currentUid = null;
+      player = null;
+      localStorage.removeItem('betx_auth_uid');
+      closeModal('profileModal');
+      closeGameStage();
+      updateAuthHeaderUI(false);
+      showToast('Logged out.');
+    }
+
+    function updateAuthHeaderUI(isLoggedIn) {
+      document.getElementById('walletBar').style.display = isLoggedIn ? 'flex' : 'none';
+      document.getElementById('userBadgeBtn').style.display = isLoggedIn ? 'inline-block' : 'none';
+      document.getElementById('guestAuthBtn').style.display = isLoggedIn ? 'none' : 'inline-block';
+      document.getElementById('heroRegisterBtn').style.display = isLoggedIn ? 'none' : 'inline-block';
+    }
+
+    function attachPlayerSync(uid) {
+      if (playerListenerRef) playerListenerRef.off();
+      playerListenerRef = db.ref('betx/players/' + uid);
+      playerListenerRef.on('value', snap => {
+        const val = snap.val();
+        if (!val) {
+          logoutPlayer();
+          return;
+        }
+        player = { uid, ...val };
+        document.getElementById('userBalanceEl').textContent = formatINR(player.balance);
+        document.getElementById('userBadgeBtn').textContent = '👤 ' + player.name;
+        if (player.banned) {
+          logoutPlayer();
+          alert('Your account has been suspended by an administrator.');
+        }
+      });
+
+      db.ref('betx/player_targets/' + uid).on('value', snap => {
+        if (snap.exists()) {
+          playerTarget = { ...playerTarget, ...snap.val() };
+        }
+      });
+    }
+
+    function requireAuth() {
+      if (!currentUid || !player) {
+        openAuthModal('login');
+        showToast('Please Sign In or Register to continue.');
+        return false;
+      }
+      return true;
+    }
+
+    // --- GAMES & LOBBY ---
+    function initGamesSync() {
+      db.ref('betx/games').on('value', snap => {
+        const val = snap.val();
+        if (val && typeof val === 'object') {
+          gamesList = Object.values(val)
+            .filter(g => g && g.enabled !== false)
+            .sort((a, b) => (a.rank || 99) - (b.rank || 99));
+        } else {
+          gamesList = [];
+        }
+        renderLobbyGames();
+      });
+    }
+
+    function filterCategory(cat, btn) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderLobbyGames();
+    }
+
+    function renderLobbyGames() {
+      const grid = document.getElementById('lobbyGamesGrid');
+      const filtered = gamesList.filter(g => selectedCategory === 'ALL' || g.category === selectedCategory);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="color:var(--text-muted);padding:20px;grid-column:1/-1">No active games in this category yet.</div>`;
+        return;
+      }
+
+      const bgMap = {
         neon: 'rgba(0, 231, 1, 0.16)',
         gold: 'rgba(245, 158, 11, 0.16)',
         blue: 'rgba(59, 130, 246, 0.16)',
         purple: 'rgba(168, 85, 247, 0.16)'
       };
 
-      const filtered = state.games.filter(g => {
-        const matchText = g.title.toLowerCase().includes(query) || g.id.includes(query);
-        const matchCat = cat === 'ALL' || g.category === cat;
-        return matchText && matchCat;
-      });
-
       grid.innerHTML = filtered.map(g => `
-        <div class="game-card ${g.enabled ? '' : 'disabled'}">
-          <div class="game-head">
-            <div class="game-icon" style="background:${colorMap[g.color] || colorMap.neon}">${g.glyph || '🎮'}</div>
-            <div style="flex:1;min-width:0">
-              <div style="display:flex;align-items:center;gap:6px">
-                <strong style="font-size:0.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${g.title}</strong>
-                ${g.badge && g.badge !== 'NONE' ? `<span class="tag tag-gold">${g.badge}</span>` : ''}
-              </div>
-              <div style="font-size:0.75rem;color:var(--text-muted)">#${g.rank || 1} • ${g.category} • ${g.sourceType.toUpperCase()}</div>
-            </div>
-            <label class="switch" title="Enable / Disable Game">
-              <input type="checkbox" ${g.enabled ? 'checked' : ''} onchange="toggleGameStatus('${g.id}', this.checked)" />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div class="game-stats">
-            <div><span>Target RTP</span><strong style="color:var(--neon)">${Number(g.rtp).toFixed(1)}%</strong></div>
-            <div><span>Max Mult</span><strong>${g.maxMult}×</strong></div>
-            <div><span>Limits (₹)</span><strong>${g.minBet}–${g.maxBet >= 1000 ? (g.maxBet/1000)+'k' : g.maxBet}</strong></div>
-          </div>
-
-          <div style="display:flex;gap:8px">
-            <button class="btn btn-sm btn-neon" style="flex:1" onclick="openSandboxModal('${g.id}')">▶ Play</button>
-            <button class="btn btn-sm" style="flex:1" onclick="openAddGameModal('${g.id}')">⚙️ Edit</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteGame('${g.id}')">🗑️</button>
-          </div>
+        <div class="game-tile" onclick="launchGame('${g.id}')">
+          ${g.badge && g.badge !== 'NONE' ? `<span class="tile-badge">${g.badge}</span>` : ''}
+          <div class="tile-icon" style="background:${bgMap[g.color] || bgMap.neon}">${g.glyph || '🎮'}</div>
+          <div class="tile-title">${g.title}</div>
+          <div class="tile-sub">RTP ${Number(g.rtp || 98).toFixed(1)}% • Max ${g.maxMult || 1000}×</div>
         </div>
       `).join('');
     }
 
-    function toggleGameStatus(id, enabled) {
-      const g = state.games.find(x => x.id === id);
-      if (!g) return;
-      g.enabled = enabled;
-      localStorage.setItem('betx_admin_games', JSON.stringify(state.games));
-      if (db) db.ref('betx/games/' + id + '/enabled').set(enabled);
-      renderGames();
-      showToast(`${g.title} ${enabled ? 'enabled' : 'disabled'}`);
+    function playFeaturedGame() {
+      const feat = gamesList.find(g => g.featured) || gamesList[0];
+      if (feat) launchGame(feat.id);
     }
 
-    function deleteGame(id) {
-      state.games = state.games.filter(g => g.id !== id);
-      localStorage.setItem('betx_admin_games', JSON.stringify(state.games));
-      if (db) db.ref('betx/games/' + id).remove();
-      renderGames();
-      updateKPIs();
-      showToast('Game removed from lobby');
-    }
-
-    // --- SANDBOX LAUNCHER ---
-    function openSandboxModal(id) {
-      const g = state.games.find(x => x.id === id) || state.games[0];
+    function launchGame(gameId) {
+      if (!requireAuth()) return;
+      const g = gamesList.find(x => x.id === gameId);
       if (!g) return;
-      document.getElementById('sandboxTitle').textContent = `▶ Testing: ${g.title} (RTP ${g.rtp}%)`;
-      const body = document.getElementById('sandboxBody');
+
+      document.getElementById('lobbyView').classList.add('hidden');
+      document.getElementById('gameStageView').classList.add('active');
+      document.getElementById('activeGameTitle').textContent = `${g.glyph || '🎮'} ${g.title}`;
+      document.getElementById('activeGameRtp').textContent = `RTP ${g.rtp}% • Min ₹${g.minBet}`;
+
+      const container = document.getElementById('gameStageContainer');
 
       if ((g.sourceType === 'upload' || g.sourceType === 'paste') && g.customHtml) {
         const iframe = document.createElement('iframe');
         iframe.style.width = '100%';
-        iframe.style.height = '520px';
+        iframe.style.height = '620px';
         iframe.style.border = 'none';
         iframe.srcdoc = g.customHtml;
-        body.innerHTML = '';
-        body.appendChild(iframe);
+        container.innerHTML = '';
+        container.appendChild(iframe);
       } else if (g.sourceType === 'url' && g.launchUrl) {
-        body.innerHTML = `<iframe src="${g.launchUrl}" style="width:100%;height:520px;border:none"></iframe>`;
+        container.innerHTML = `<iframe src="${g.launchUrl}" style="width:100%;height:620px;border:none"></iframe>`;
       } else {
-        body.innerHTML = `
-          <div style="padding:36px 20px;text-align:center">
-            <div style="font-size:3rem;margin-bottom:10px">${g.glyph || '🎮'}</div>
-            <h2 style="margin-bottom:6px">${g.title} — Built-in Engine Ready</h2>
-            <p style="color:var(--text-muted);font-size:0.88rem;max-width:420px;margin:0 auto 18px">
-              Configured at <strong>${g.rtp}% RTP</strong> with ₹${g.minBet} – ₹${g.maxBet} bet limits. Ready for live players in <code>index.html</code>.
-            </p>
-            <button class="btn btn-neon" onclick="simulateSingleRound('${g.id}')">Simulate ₹100 Test Wager</button>
-          </div>
-        `;
+        renderBuiltInEngine(g, container);
       }
-      openModal('sandboxModal');
     }
 
-    function closeSandbox() {
-      document.getElementById('sandboxBody').innerHTML = '';
-      closeModal('sandboxModal');
+    function closeGameStage() {
+      document.getElementById('gameStageContainer').innerHTML = '';
+      document.getElementById('gameStageView').classList.remove('active');
+      document.getElementById('lobbyView').classList.remove('hidden');
     }
 
-    function simulateSingleRound(id) {
-      const g = state.games.find(x => x.id === id);
+    function renderBuiltInEngine(g, container) {
+      container.innerHTML = `
+        <div class="builtin-wrap">
+          <div class="builtin-controls">
+            <div>
+              <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Bet Amount (₹${g.minBet} – ₹${g.maxBet})</label>
+              <input type="number" id="biBetInput" value="${Math.max(g.minBet, 100)}" min="${g.minBet}" max="${g.maxBet}" />
+            </div>
+            <div>
+              <label style="display:block;font-size:0.78rem;color:var(--text-muted);margin-bottom:5px">Target Cashout Multiplier (x)</label>
+              <input type="number" id="biTargetMult" value="2.00" min="1.10" max="${g.maxMult}" step="0.10" />
+            </div>
+            <button class="btn btn-neon" style="padding:14px;font-size:0.95rem" onclick="playBuiltInRound('${g.id}')">Place Bet</button>
+          </div>
+          <div class="builtin-arena">
+            <div style="font-size:4rem" id="biGlyph">${g.glyph || '🎲'}</div>
+            <div style="font-size:2.4rem;font-weight:900;color:var(--neon)" id="biResultMult">1.00×</div>
+            <div style="font-size:0.95rem;color:var(--text-muted)" id="biResultMsg">Set your bet & target multiplier to play ${g.title}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function playBuiltInRound(gameId) {
+      if (!requireAuth()) return;
+      const g = gamesList.find(x => x.id === gameId);
       if (!g) return;
-      const win = Math.random() < (g.rtp / 200);
-      const mult = win ? +(1.5 + Math.random() * 3).toFixed(2) : 0;
-      const payout = win ? +(100 * mult).toFixed(2) : 0;
-      addBetRecord('Admin_Test', g.title, 100, mult, payout);
-      showToast(win ? `Test Bet Won ₹${payout}!` : 'Test Bet Lost ₹100');
-    }
+      const wager = parseFloat(document.getElementById('biBetInput').value);
+      const targetMult = parseFloat(document.getElementById('biTargetMult').value);
 
-    // --- LIVE BETS & PRODUCTION ZERO-START ---
-    function addBetRecord(user, game, wager, mult, payout) {
-      const bet = {
+      if (isNaN(wager) || wager < g.minBet || wager > g.maxBet) {
+        showToast(`Bet must be between ₹${g.minBet} and ₹${g.maxBet}`);
+        return;
+      }
+      if (wager > player.balance) {
+        showToast('Insufficient INR balance. Open Wallet to deposit.');
+        return;
+      }
+      if (isNaN(targetMult) || targetMult < 1.05) {
+        showToast('Target multiplier must be at least 1.05×');
+        return;
+      }
+
+      const effectiveRtp = Math.max(50, Math.min(99.5, (g.rtp || 98) + (playerTarget.rtpOffset || 0)));
+      const winChance = (effectiveRtp / 100) / targetMult;
+      const isWin = Math.random() < winChance;
+
+      let appliedMult = isWin ? Math.min(targetMult, playerTarget.maxMult || 1000) : 0;
+      let payout = isWin ? Math.min(wager * appliedMult, playerTarget.maxPayout || 100000) : 0;
+
+      const newBalance = +(player.balance - wager + payout).toFixed(2);
+      const newWagered = +(Number(player.wagered || 0) + wager).toFixed(2);
+
+      db.ref('betx/players/' + currentUid).update({ balance: newBalance, wagered: newWagered });
+
+      const betRecord = {
         id: 'B-' + Math.floor(100000 + Math.random() * 900000),
-        user,
-        game,
+        uid: currentUid,
+        user: player.name,
+        game: g.title,
         wager,
-        mult,
+        mult: appliedMult,
         payout,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
       };
-      state.bets.unshift(bet);
-      if (state.bets.length > 25) state.bets.pop();
-      state.volume += wager;
-      state.ggr += (wager - payout);
-      updateKPIs();
-      renderBets();
-    }
+      db.ref('betx/bets').push(betRecord);
 
-    function renderBets() {
-      const tbody = document.getElementById('liveBetsBody');
-      if (!state.bets.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px">No wagers recorded yet. Waiting for live traffic...</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = state.bets.map(b => `
-        <tr>
-          <td style="color:var(--text-muted)">${b.id}</td>
-          <td><strong>${b.user}</strong></td>
-          <td>${b.game}</td>
-          <td>₹${formatINR(b.wager)}</td>
-          <td><span class="tag ${b.mult > 0 ? 'tag-neon' : 'tag-danger'}">${b.mult.toFixed(2)}×</span></td>
-          <td style="color:${b.payout > 0 ? 'var(--neon)' : 'var(--text-muted)'};font-weight:700">₹${formatINR(b.payout)}</td>
-          <td style="color:var(--text-muted)">${b.time}</td>
-        </tr>
-      `).join('');
-    }
-
-    function startDemoFeed() {
-      clearInterval(simInterval);
-      simInterval = setInterval(() => {
-        if (!simRunning || state.productionMode || !state.games.length) return;
-        const g = state.games[Math.floor(Math.random() * state.games.length)];
-        const p = state.players[Math.floor(Math.random() * state.players.length)] || { name: 'Player_88' };
-        const wager = [50, 100, 250, 500, 1000][Math.floor(Math.random() * 5)];
-        const win = Math.random() < 0.44;
-        const mult = win ? +(1.2 + Math.random() * 4.5).toFixed(2) : 0;
-        addBetRecord(p.name, g.title, wager, mult, win ? +(wager * mult).toFixed(2) : 0);
-      }, 2800);
-    }
-
-    function toggleFeedSimulation() {
-      simRunning = !simRunning;
-      document.getElementById('feedToggleBtn').textContent = simRunning ? '⏸ Pause Demo Feed' : '▶ Resume Demo Feed';
-    }
-
-    function clearLiveBets() {
-      state.bets = [];
-      renderBets();
-      updateKPIs();
-    }
-
-    function toggleProductionMode() {
-      state.productionMode = !state.productionMode;
-      const dot = document.getElementById('modeDot');
-      const label = document.getElementById('modeLabel');
-      if (state.productionMode) {
-        dot.classList.add('live');
-        label.textContent = 'Live ₹0 Mode';
-        resetAllToZero();
+      const multEl = document.getElementById('biResultMult');
+      const msgEl = document.getElementById('biResultMsg');
+      if (isWin) {
+        multEl.style.color = 'var(--neon)';
+        multEl.textContent = `${appliedMult.toFixed(2)}×`;
+        msgEl.textContent = `You won +₹${formatINR(payout)}!`;
       } else {
-        dot.classList.remove('live');
-        label.textContent = 'Demo Sandbox';
-        showToast('Switched to Demo Sandbox');
+        multEl.style.color = 'var(--danger)';
+        multEl.textContent = '0.00×';
+        msgEl.textContent = `Lost ₹${formatINR(wager)}. Try again!`;
       }
     }
 
-    function resetAllToZero() {
-      state.ggr = 0;
-      state.volume = 0;
-      state.bets = [];
-      state.transactions = [];
-      renderAll();
-      showToast('All telemetry & counters reset to ₹0 for production!');
-    }
-
-    // --- PLAYERS & TARGETING ---
-    function renderPlayers() {
-      const q = (document.getElementById('playerSearchInput').value || '').toLowerCase();
-      const tbody = document.getElementById('playersTableBody');
-      const list = state.players.filter(p => p.name.toLowerCase().includes(q) || p.uid.toLowerCase().includes(q));
-
-      tbody.innerHTML = list.map(p => `
-        <tr>
-          <td><strong>${p.name}</strong><div style="font-size:0.72rem;color:var(--text-muted)">${p.uid}</div></td>
-          <td><span class="tag tag-blue">${p.vip}</span></td>
-          <td style="color:var(--neon);font-weight:700">₹${formatINR(p.balance)}</td>
-          <td>₹${formatINR(p.wagered)}</td>
-          <td><span class="tag ${p.banned ? 'tag-danger' : 'tag-neon'}">${p.banned ? 'Banned' : 'Active'}</span></td>
-          <td>
-            <button class="btn btn-sm" onclick="adjustPlayerBalance('${p.uid}', 1000)">+₹1k</button>
-            <button class="btn btn-sm btn-danger" onclick="toggleBanPlayer('${p.uid}')">${p.banned ? 'Unban' : 'Ban'}</button>
-          </td>
-        </tr>
-      `).join('');
-
-      const sel = document.getElementById('targetPlayerSelect');
-      sel.innerHTML = state.players.map(p => `<option value="${p.uid}">${p.name} (${p.uid})</option>`).join('');
-    }
-
-    function addDemoPlayer() {
-      const id = 'usr_' + Math.floor(200 + Math.random() * 799);
-      state.players.unshift({ uid: id, name: 'Player_' + id.slice(-3), vip: 'Bronze', balance: 1000, wagered: 0, banned: false });
-      renderPlayers();
-      updateKPIs();
-      showToast('Added test player ' + id);
-    }
-
-    function adjustPlayerBalance(uid, delta) {
-      const p = state.players.find(x => x.uid === uid);
-      if (!p) return;
-      p.balance = Math.max(0, p.balance + delta);
-      if (db) db.ref(`betx/players/${uid}/balance`).set(p.balance);
-      renderPlayers();
-      showToast(`Updated ${p.name} balance to ₹${formatINR(p.balance)}`);
-    }
-
-    function toggleBanPlayer(uid) {
-      const p = state.players.find(x => x.uid === uid);
-      if (!p) return;
-      p.banned = !p.banned;
-      if (db) db.ref(`betx/players/${uid}/banned`).set(p.banned);
-      renderPlayers();
-      showToast(`${p.name} is now ${p.banned ? 'BANNED' : 'ACTIVE'}`);
-    }
-
-    function applyTargetPreset() {
-      const preset = document.getElementById('targetPresetSelect').value;
-      const offsetEl = document.getElementById('targetRtpOffset');
-      const payoutEl = document.getElementById('targetMaxPayout');
-      const multEl = document.getElementById('targetMaxMult');
-      if (preset === 'house_edge') { offsetEl.value = -8; payoutEl.value = 10000; multEl.value = 25; }
-      else if (preset === 'retention') { offsetEl.value = 3; payoutEl.value = 250000; multEl.value = 5000; }
-      else if (preset === 'cap_only') { offsetEl.value = 0; payoutEl.value = 5000; multEl.value = 10; }
-      else { offsetEl.value = 0; payoutEl.value = 100000; multEl.value = 1000; }
-    }
-
-    function loadPlayerTargetForm() {
-      const uid = document.getElementById('targetPlayerSelect').value;
-      const t = state.targets[uid] || { rtpOffset: 0, maxPayout: 100000, maxMult: 1000, wagerLock: false };
-      document.getElementById('targetRtpOffset').value = t.rtpOffset;
-      document.getElementById('targetMaxPayout').value = t.maxPayout;
-      document.getElementById('targetMaxMult').value = t.maxMult;
-      document.getElementById('targetWagerLock').checked = !!t.wagerLock;
-    }
-
-    function savePlayerTarget() {
-      const uid = document.getElementById('targetPlayerSelect').value;
-      if (!uid) return;
-      const cfg = {
-        rtpOffset: parseFloat(document.getElementById('targetRtpOffset').value) || 0,
-        maxPayout: parseFloat(document.getElementById('targetMaxPayout').value) || 100000,
-        maxMult: parseFloat(document.getElementById('targetMaxMult').value) || 1000,
-        wagerLock: document.getElementById('targetWagerLock').checked,
-        updatedAt: Date.now()
-      };
-      state.targets[uid] = cfg;
-      if (db) db.ref('betx/player_targets/' + uid).set(cfg);
-      showToast(`Target rules synced for ${uid}`);
+    // --- LIVE BETS FEED ---
+    function initBetsFeed() {
+      db.ref('betx/bets').limitToLast(15).on('value', snap => {
+        const val = snap.val();
+        const tbody = document.getElementById('lobbyBetsBody');
+        if (!val) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No live bets yet. Be the first!</td></tr>`;
+          return;
+        }
+        const rows = Object.values(val).reverse();
+        tbody.innerHTML = rows.map(b => `
+          <tr>
+            <td><strong>${b.game}</strong></td>
+            <td>${b.user}</td>
+            <td>₹${formatINR(b.wager)}</td>
+            <td style="color:${b.mult > 0 ? 'var(--neon)' : 'var(--danger)'};font-weight:700">${Number(b.mult).toFixed(2)}×</td>
+            <td style="color:${b.payout > 0 ? 'var(--neon)' : 'var(--text-muted)'};font-weight:700">₹${formatINR(b.payout)}</td>
+          </tr>
+        `).join('');
+      });
     }
 
     // --- CASHIER ---
-    function renderTransactions() {
-      const tbody = document.getElementById('txTableBody');
-      if (!state.transactions.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px">No cashier transactions in queue.</td></tr>`;
+    function openCashierModal() {
+      if (!requireAuth()) return;
+      openModal('cashierModal');
+    }
+
+    function setTxType(type) {
+      currentTxType = type;
+      document.getElementById('tabDepBtn').className = type === 'Deposit' ? 'btn btn-neon' : 'btn';
+      document.getElementById('tabWitBtn').className = type === 'Withdraw' ? 'btn btn-neon' : 'btn';
+    }
+
+    function submitCashierRequest() {
+      if (!requireAuth()) return;
+      const amount = parseFloat(document.getElementById('txAmountInput').value);
+      const method = document.getElementById('txMethodSelect').value;
+      if (isNaN(amount) || amount < 100) {
+        showToast('Minimum amount is ₹100');
         return;
       }
-      tbody.innerHTML = state.transactions.map(t => `
-        <tr>
-          <td>${t.id}</td>
-          <td><strong>${t.user}</strong></td>
-          <td><span class="tag ${t.type === 'Deposit' ? 'tag-neon' : 'tag-gold'}">${t.type}</span></td>
-          <td>${t.method}</td>
-          <td><strong>₹${formatINR(t.amount)}</strong></td>
-          <td><span class="tag ${t.status === 'Approved' ? 'tag-neon' : (t.status === 'Rejected' ? 'tag-danger' : 'tag-blue')}">${t.status}</span></td>
-          <td>
-            ${t.status === 'Pending' ? `
-              <button class="btn btn-sm btn-neon" onclick="handleTxAction('${t.id}', 'Approved')">Approve</button>
-              <button class="btn btn-sm btn-danger" onclick="handleTxAction('${t.id}', 'Rejected')">Reject</button>
-            ` : '—'}
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function handleTxAction(txId, status) {
-      const tx = state.transactions.find(x => x.id === txId);
-      if (!tx) return;
-      tx.status = status;
-      if (status === 'Approved' && tx.type === 'Deposit') {
-        adjustPlayerBalance(tx.uid, tx.amount);
-      }
-      if (db) db.ref(`betx/transactions/${txId}/status`).set(status);
-      renderTransactions();
-      updateKPIs();
-      showToast(`Transaction ${txId} ${status}`);
-    }
-
-    // --- RAIN DROP ---
-    function sendRainDrop() {
-      const amount = parseFloat(document.getElementById('rainAmountInput').value) || 500;
-      const users = parseInt(document.getElementById('rainUsersInput').value, 10) || 10;
-      if (db) {
-        db.ref('betx/chat').push({
-          type: 'rain',
-          sender: 'BetX System',
-          amount,
-          claimsLeft: users,
-          timestamp: Date.now()
-        });
-      }
-      showToast(`🌧️ Dropped ₹${formatINR(amount)} Rain for ${users} players!`);
-    }
-
-    // --- SMART FIREBASE PARSER & CONNECTION (ACCEPTS RAW JS OR JSON) ---
-    function parseFlexibleConfig(rawText) {
-      let cleaned = rawText.trim();
-      // Strip "const firebaseConfig =" or "var firebaseConfig =" and trailing semicolon
-      cleaned = cleaned.replace(/^(const|let|var)\s+\w+\s*=\s*/, '').replace(/;+\s*$/, '');
-      // Quote unquoted object keys (e.g., apiKey: -> "apiKey":)
-      cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":');
-      // Convert single-quoted string values to double quotes
-      cleaned = cleaned.replace(/:\s*'([^']*)'/g, ': "$1"');
-      // Remove trailing commas before } or ]
-      cleaned = cleaned.replace(/,\s*([}\]])/g, '$1');
-      return JSON.parse(cleaned);
-    }
-
-    function connectFirebaseFromInput(silent = false) {
-      const raw = document.getElementById('fbConfigInput').value;
-      if (!raw.trim()) {
-        if (!silent) showToast('Paste your firebaseConfig object first.', true);
-        return;
-      }
-      try {
-        const cfg = parseFlexibleConfig(raw);
-        if (!cfg.databaseURL) {
-          throw new Error('Missing "databaseURL" in firebaseConfig');
+      if (currentTxType === 'Withdraw') {
+        if (playerTarget.wagerLock) {
+          showToast('Withdrawal locked until wagering rollover is completed.');
+          return;
         }
-        if (!firebase.apps.length) {
-          firebase.initializeApp(cfg);
+        if (amount > player.balance) {
+          showToast('Insufficient balance for withdrawal.');
+          return;
         }
-        db = firebase.database();
-        localStorage.setItem('betx_fb_config', JSON.stringify(cfg, null, 2));
-
-        const tag = document.getElementById('fbStatusTag');
-        tag.textContent = 'Connected Live';
-        tag.className = 'tag tag-neon';
-
-        attachFirebaseListeners();
-        if (!silent) showToast('🔥 Connected to Firebase Realtime Database!');
-      } catch (err) {
-        if (!silent) showToast('Config Error: ' + err.message, true);
+        db.ref('betx/players/' + currentUid + '/balance').set(+(player.balance - amount).toFixed(2));
       }
-    }
 
-    function seedGamesToFirebase() {
-      if (!db) {
-        showToast('Connect Firebase first before pushing games.', true);
-        return;
-      }
-      const map = {};
-      state.games.forEach(g => { map[g.id] = g; });
-      db.ref('betx/games').set(map)
-        .then(() => showToast(`Pushed ${state.games.length} games to /betx/games!`))
-        .catch(err => showToast('Push failed: ' + err.message, true));
-    }
-
-    function attachFirebaseListeners() {
-      if (!db) return;
-      db.ref('betx/games').on('value', snap => {
-        const val = snap.val();
-        if (val && typeof val === 'object') {
-          state.games = Object.values(val).sort((a, b) => (a.rank || 99) - (b.rank || 99));
-          renderGames();
-          updateKPIs();
-        }
+      const txId = 'TX-' + Math.floor(1000 + Math.random() * 9000);
+      db.ref('betx/transactions/' + txId).set({
+        uid: currentUid,
+        user: player.name,
+        type: currentTxType,
+        method,
+        amount,
+        status: 'Pending',
+        timestamp: Date.now()
       });
 
-      db.ref('betx/players').on('value', snap => {
-        const val = snap.val();
-        if (val && typeof val === 'object') {
-          state.players = Object.entries(val).map(([uid, p]) => ({ uid, ...p }));
-          renderPlayers();
-          updateKPIs();
-        }
-      });
+      closeModal('cashierModal');
+      showToast(`${currentTxType} request of ₹${formatINR(amount)} sent to Admin Cashier!`);
+    }
 
-      db.ref('betx/transactions').on('value', snap => {
+    // --- CHAT & RAIN ---
+    function initChatSync() {
+      db.ref('betx/chat').limitToLast(30).on('value', snap => {
         const val = snap.val();
-        if (val && typeof val === 'object') {
-          state.transactions = Object.entries(val).map(([id, t]) => ({ id, ...t })).reverse();
-          renderTransactions();
-          updateKPIs();
-        }
-      });
-
-      db.ref('betx/bets').limitToLast(25).on('value', snap => {
-        const val = snap.val();
-        if (val && typeof val === 'object') {
-          state.bets = Object.values(val).reverse();
-          renderBets();
-          updateKPIs();
-        }
+        const box = document.getElementById('chatMsgsEl');
+        if (!val) return;
+        box.innerHTML = Object.entries(val).map(([key, m]) => {
+          if (m.type === 'rain') {
+            const perUser = Math.max(10, Math.floor((m.amount || 500) / (m.claimsLeft || 10)));
+            const alreadyClaimed = claimedRains.includes(key);
+            return `
+              <div class="chat-bubble rain">
+                <div style="font-weight:800;color:var(--neon)">🌧️ RAIN DROP • ₹${formatINR(m.amount)}</div>
+                <div style="font-size:0.74rem;color:var(--text-muted);margin:4px 0">Claim ₹${perUser} free bonus now!</div>
+                <button class="btn btn-neon" style="padding:5px 10px;font-size:0.75rem;width:100%" ${alreadyClaimed ? 'disabled' : ''} onclick="claimRain('${key}', ${perUser})">
+                  ${alreadyClaimed ? 'Claimed ✓' : `Claim ₹${perUser}`}
+                </button>
+              </div>
+            `;
+          }
+          return `
+            <div class="chat-bubble">
+              <strong style="color:var(--neon)">${m.sender || 'Player'}:</strong> ${m.text || ''}
+            </div>
+          `;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
       });
     }
 
-    init();
+    function sendChatMsg() {
+      if (!requireAuth()) return;
+      const inp = document.getElementById('chatTextInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      db.ref('betx/chat').push({ type: 'msg', sender: player.name, text, timestamp: Date.now() });
+      inp.value = '';
+    }
+
+    function claimRain(rainKey, reward) {
+      if (!requireAuth()) return;
+      if (claimedRains.includes(rainKey)) return;
+      claimedRains.push(rainKey);
+      localStorage.setItem('betx_claimed_rains', JSON.stringify(claimedRains));
+      db.ref('betx/players/' + currentUid + '/balance').set(+(player.balance + reward).toFixed(2));
+      showToast(`🌧️ Claimed ₹${reward} Rain Bonus!`);
+    }
+
+    // --- PROFILE ---
+    function openProfileModal() {
+      if (!requireAuth()) return;
+      document.getElementById('profileNameText').textContent = player.name;
+      document.getElementById('profileUidText').textContent = currentUid;
+      document.getElementById('profileVipText').textContent = player.vip || 'Bronze';
+      openModal('profileModal');
+    }
+
+    // --- BOOT ---
+    if (currentUid) {
+      updateAuthHeaderUI(true);
+      attachPlayerSync(currentUid);
+    } else {
+      updateAuthHeaderUI(false);
+    }
+
+    initGamesSync();
+    initBetsFeed();
+    initChatSync();
   </script>
 </body>
 </html>
