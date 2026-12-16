@@ -1,164 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Admin - Game Engine</title>
-<style>
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #070b14; color: #f8fafc; margin: 0; padding: 16px; }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-  .game-card { background: #101827; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden; }
-  .game-thumb { width: 100%; height: 115px; object-fit: cover; background: #090e1a; }
-  .game-body { padding: 10px; }
-  .game-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 6px; }
-  .badges { display: flex; gap: 6px; margin-bottom: 10px; }
-  .badge { font-size: 0.7rem; padding: 2px 7px; border-radius: 4px; background: #1e293b; color: #94a3b8; }
-  .badge.on { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
-  .badge.feat { background: rgba(234, 179, 8, 0.15); color: #facc15; }
-  .btn { border: none; border-radius: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-  .btn-primary { background: #2563eb; color: #fff; }
-  .btn-edit { background: #1e293b; color: #f8fafc; width: 100%; }
-  .btn-cancel { background: #334155; color: #f8fafc; }
-
-  .modal-overlay { position: fixed; inset: 0; background: rgba(5,9,17,0.8); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
-  .modal-overlay.active { display: flex; }
-  .modal-card { background: #101827; border: 1px solid #1e293b; border-radius: 16px; width: 100%; max-width: 400px; padding: 22px 18px; }
-  .form-group { margin-bottom: 12px; }
-  .form-label { display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 5px; }
-  .form-input, .form-select { width: 100%; background: #090e1a; border: 1px solid #1e293b; border-radius: 8px; padding: 10px; color: #f8fafc; font-size: 0.9rem; }
-  .upload-row { display: flex; gap: 8px; }
-  .btn-upload { background: #1e293b; border: 1px solid #334155; color: #f8fafc; border-radius: 8px; padding: 10px 12px; cursor: pointer; white-space: nowrap; }
-  .checkbox-row { display: flex; gap: 20px; margin: 14px 0 20px; font-size: 0.9rem; }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #090d16; color: #f8fafc; display: flex; justify-content: center; padding: 24px; }
+    .panel { width: 100%; max-width: 480px; background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 24px; }
+    h2 { margin: 0 0 4px; color: #f59e0b; }
+    .sub { font-size: 13px; color: #9ca3af; margin-bottom: 20px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; color: #d1d5db; }
+    input[type="text"], textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #1f2937; color: #fff; font-size: 14px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; background: #1f2937; padding: 12px; border-radius: 8px; margin-top: 16px; }
+    button { width: 100%; margin-top: 20px; padding: 12px; background: #f59e0b; color: #000; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; font-size: 15px; }
+    button:hover { background: #d97706; }
+    #status { margin-top: 12px; text-align: center; font-size: 13px; color: #22c55e; min-height: 18px; }
+  </style>
 </head>
 <body>
+  <div class="panel">
+    <h2>Admin Dashboard</h2>
+    <div class="sub">Updates sync live to index.html</div>
 
-<div class="header">
-  <h2 style="margin:0;">Game Engine</h2>
-  <button class="btn btn-primary" onclick="openModal()">+ Add Game</button>
-</div>
+    <label for="bannerInput">Top Announcement Banner</label>
+    <input type="text" id="bannerInput" placeholder="e.g., Live Event Active!" />
 
-<div class="game-grid" id="gameGrid"></div>
+    <label for="highlightInput">Featured Rate / Amount</label>
+    <input type="text" id="highlightInput" placeholder="e.g., ₹25,000" />
 
-<div class="modal-overlay" id="editModal">
-  <div class="modal-card">
-    <h3 style="margin:0 0 16px; text-align:center;" id="modalHeading">Edit Game</h3>
-    <input type="hidden" id="editId" />
-    <div class="form-group">
-      <label class="form-label">Game Name</label>
-      <input type="text" id="gameName" class="form-input" />
+    <label for="messageInput">Notice / Update Message</label>
+    <textarea id="messageInput" rows="3" placeholder="Enter details shown on user page..."></textarea>
+
+    <div class="toggle-row">
+      <span>Maintenance Mode (Lock User Page)</span>
+      <input type="checkbox" id="maintenanceToggle" style="width:18px; height:18px;" />
     </div>
-    <div class="form-group">
-      <label class="form-label">Game Launch URL (Playable File or API Link)</label>
-      <input type="text" id="gameUrl" class="form-input" placeholder="games/aviator.html" />
-    </div>
-    <div class="form-group">
-      <label class="form-label">API Image URL</label>
-      <input type="url" id="apiImageUrl" class="form-input" />
-    </div>
-    <div class="form-group">
-      <label class="form-label">Custom Image (URL or Upload)</label>
-      <div class="upload-row">
-        <input type="text" id="customImageUrl" class="form-input" placeholder="Image URL" />
-        <button type="button" class="btn-upload" onclick="document.getElementById('fileInput').click()">&#8679; Upload</button>
-        <input type="file" id="fileInput" accept="image/*" hidden onchange="uploadLocal(event)" />
-      </div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Image Type (Which to display)</label>
-      <select id="imageType" class="form-select">
-        <option value="api">API Image</option>
-        <option value="custom">Custom Image</option>
-      </select>
-    </div>
-    <div class="checkbox-row">
-      <label><input type="checkbox" id="isActive" /> Active</label>
-      <label><input type="checkbox" id="isFeatured" /> Featured</label>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="saveGame()">Save</button>
-    </div>
+
+    <button id="saveBtn">Publish Live to Users</button>
+    <div id="status"></div>
   </div>
-</div>
 
-<script>
-  const defaultGames = [
-    { id: 1, name: 'Aviator', gameUrl: 'games/aviator.html', apiImage: 'https://placehold.co/300x200/0f172a/38bdf8?text=Aviator', customImage: '', imageType: 'api', active: true, featured: true },
-    { id: 2, name: 'Chicken Road', gameUrl: 'games/chicken-road.html', apiImage: 'https://placehold.co/300x200/0f172a/facc15?text=Chicken+Road', customImage: '', imageType: 'api', active: true, featured: false },
-    { id: 3, name: 'Mines', gameUrl: 'games/mines.html', apiImage: 'https://placehold.co/300x200/0f172a/4ade80?text=Mines', customImage: '', imageType: 'api', active: true, featured: true }
-  ];
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-  let games = JSON.parse(localStorage.getItem('betx_games')) || defaultGames;
-
-  function render() {
-    document.getElementById('gameGrid').innerHTML = games.map(g => {
-      const img = (g.imageType === 'custom' && g.customImage) ? g.customImage : g.apiImage;
-      return `
-        <div class="game-card">
-          <img class="game-thumb" src="${img}" alt="${g.name}" />
-          <div class="game-body">
-            <div class="game-title">${g.name}</div>
-            <div class="badges">
-              <span class="badge ${g.active ? 'on' : ''}">${g.active ? 'Active' : 'Hidden'}</span>
-              ${g.featured ? '<span class="badge feat">Featured</span>' : ''}
-            </div>
-            <button class="btn btn-edit" onclick="openModal(${g.id})">Edit</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function openModal(id = null) {
-    const g = games.find(item => item.id === id);
-    document.getElementById('modalHeading').textContent = g ? 'Edit Game' : 'Add Game';
-    document.getElementById('editId').value = g ? g.id : '';
-    document.getElementById('gameName').value = g ? g.name : '';
-    document.getElementById('gameUrl').value = g ? (g.gameUrl || '') : '';
-    document.getElementById('apiImageUrl').value = g ? g.apiImage : '';
-    document.getElementById('customImageUrl').value = g ? g.customImage : '';
-    document.getElementById('imageType').value = g ? g.imageType : 'api';
-    document.getElementById('isActive').checked = g ? g.active : true;
-    document.getElementById('isFeatured').checked = g ? g.featured : false;
-    document.getElementById('editModal').classList.add('active');
-  }
-
-  function closeModal() { document.getElementById('editModal').classList.remove('active'); }
-
-  function uploadLocal(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      document.getElementById('customImageUrl').value = reader.result;
-      document.getElementById('imageType').value = 'custom';
+    const firebaseConfig = {
+      apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
+  authDomain: "live-site-sync.firebaseapp.com",
+  databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "live-site-sync",
+  storageBucket: "live-site-sync.firebasestorage.app",
+  messagingSenderId: "53319468946",
+  appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
     };
-    reader.readAsDataURL(file);
-  }
 
-  function saveGame() {
-    const id = Number(document.getElementById('editId').value);
-    const entry = {
-      id: id || Date.now(),
-      name: document.getElementById('gameName').value.trim() || 'Game',
-      gameUrl: document.getElementById('gameUrl').value.trim(),
-      apiImage: document.getElementById('apiImageUrl').value.trim(),
-      customImage: document.getElementById('customImageUrl').value.trim(),
-      imageType: document.getElementById('imageType').value,
-      active: document.getElementById('isActive').checked,
-      featured: document.getElementById('isFeatured').checked
-    };
-    games = id ? games.map(g => g.id === id ? entry : g) : [...games, entry];
-    localStorage.setItem('betx_games', JSON.stringify(games));
-    closeModal();
-    render();
-  }
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const settingsRef = ref(db, "siteSettings");
 
-  render();
-</script>
+    onValue(settingsRef, (snapshot) => {
+      const data = snapshot.val() || {};
+      document.getElementById("bannerInput").value = data.banner || "";
+      document.getElementById("highlightInput").value = data.highlight || "";
+      document.getElementById("messageInput").value = data.message || "";
+      document.getElementById("maintenanceToggle").checked = Boolean(data.maintenance);
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("status");
+      statusEl.style.color = "#22c55e";
+      statusEl.textContent = "Publishing...";
+
+      try {
+        await set(settingsRef, {
+          banner: document.getElementById("bannerInput").value,
+          highlight: document.getElementById("highlightInput").value,
+          message: document.getElementById("messageInput").value,
+          maintenance: document.getElementById("maintenanceToggle").checked
+        });
+        statusEl.textContent = "Published! User page updated live.";
+        setTimeout(() => { statusEl.textContent = ""; }, 3000);
+      } catch (err) {
+        statusEl.style.color = "#ef4444";
+        statusEl.textContent = "Error: " + err.message;
+      }
+    });
+  </script>
 </body>
 </html>
