@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -918,7 +919,7 @@
     // FIREBASE CONFIGURATION (Optional - Replace placeholders to enable cloud)
     // =========================================================================
     var FIREBASE_CONFIG = {
-        apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
+      apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
   authDomain: "live-site-sync.firebaseapp.com",
   databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "live-site-sync",
@@ -1227,6 +1228,52 @@
       if (ref) {
         referredBy = ref; balance = 100;
         transactions.unshift({ id: 'refb_' + Date.now(), type: 'Referral Bonus', method: 'Promo', amount: 100, ref: ref, status: 'Completed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() });
+
+        // Find the referrer in localStorage and credit ₹250 + count + history
+        var allUsers = getUsers();
+        for (var uk in allUsers) {
+          if (!allUsers.hasOwnProperty(uk)) continue;
+          var rName = allUsers[uk].username || uk;
+          if (rName.toLowerCase() === u.toLowerCase()) continue; // prevent self-referral
+
+          var rKey = getStateKey(rName);
+          var rState = null;
+          try { rState = JSON.parse(localStorage.getItem(rKey) || 'null'); } catch (err) {}
+
+          var expectedCode = (rState && rState.referralCode) ? rState.referralCode.toUpperCase() : makeReferralCode(rName);
+          if (expectedCode === ref) {
+            if (!rState) {
+              rState = {
+                balance: 0, vaultBalance: 0, vaultPin: '',
+                transactions: [], betHistory: [], redeemedCodes: [],
+                referralCode: expectedCode, referralCount: 0,
+                referralEarnings: 0, referrals: [], referredBy: ''
+              };
+            }
+            rState.balance = Number((Number(rState.balance || 0) + 250).toFixed(2));
+            rState.referralCount = Number(rState.referralCount || 0) + 1;
+            rState.referralEarnings = Number((Number(rState.referralEarnings || 0) + 250).toFixed(2));
+            if (!Array.isArray(rState.referrals)) rState.referrals = [];
+            rState.referrals.unshift({
+              username: u,
+              reward: 250,
+              date: new Date().toLocaleDateString()
+            });
+            if (!Array.isArray(rState.transactions)) rState.transactions = [];
+            rState.transactions.unshift({
+              id: 'refr_' + Date.now(),
+              type: 'Referral Reward',
+              method: 'Referral',
+              amount: 250,
+              ref: u,
+              status: 'Completed',
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              createdAt: Date.now()
+            });
+            try { localStorage.setItem(rKey, JSON.stringify(rState)); } catch (err) {}
+            break;
+          }
+        }
       }
       saveUserState(); updateUI(); closeModal('auth-modal');
       showToast('Account created! Welcome, ' + currentUsername + '!', 'success');
