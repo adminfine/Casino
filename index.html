@@ -365,6 +365,22 @@
 
           <!-- WITHDRAW PANEL -->
           <div id="panel-withdraw" class="hidden space-y-4">
+            <!-- 1x Wager Requirement Progress Card -->
+            <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447] space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="text-white">1x Wager Requirement</span>
+                <span id="wd-wager-status" class="text-[#00e701]">Unlocked</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-[#1c2a3a] overflow-hidden">
+                <div id="wd-wager-bar" class="h-full bg-[#00e701] transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-semibold text-bx-muted tabular-nums">
+                <span>Wagered: <strong id="wd-wager-done" class="text-white">₹0.00</strong></span>
+                <span>Required: <strong id="wd-wager-req" class="text-white">₹0.00</strong></span>
+              </div>
+              <div id="wd-wager-rem-msg" class="hidden text-[10px] font-bold text-amber-400"></div>
+            </div>
+
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-semibold text-bx-muted mb-1.5" for="wd-network">Currency / Network</label>
@@ -1096,46 +1112,51 @@
       document.getElementById('wallet-balance-label').textContent = fmtINR(balance);
       document.getElementById('user-avatar').textContent = isLoggedIn ? (currentUsername || 'GO').slice(0, 2).toUpperCase() : 'GO';
       updateDemoWalletLock();
+      updateWagerUI();
     }
 
-    // -------------------------------------------------------------------------
-    // Referral Helpers & Firebase Realtime Database Sync
-    // -------------------------------------------------------------------------
-    function normalizeRefCode(code) {
-      return String(code || '').trim().toUpperCase().replace(/^BETX-/, '').replace(/[^A-Z0-9]/g, '');
-    }
-
-    function makeReferralCode(username) {
-      var clean = String(username || 'PLAYER').toUpperCase().replace(/[^A-Z0-9]/g, '');
-      return 'BETX-' + (clean || 'PLAYER');
-    }
-
-    function isFirebaseConfigured() {
-      return FIREBASE_CONFIG &&
-        typeof FIREBASE_CONFIG.apiKey === 'string' &&
-        FIREBASE_CONFIG.apiKey.trim() !== '' &&
-        FIREBASE_CONFIG.apiKey.indexOf('YOUR_') !== 0 &&
-        typeof FIREBASE_CONFIG.databaseURL === 'string' &&
-        (FIREBASE_CONFIG.databaseURL.indexOf('firebaseio.com') !== -1 ||
-         FIREBASE_CONFIG.databaseURL.indexOf('firebasedatabase.app') !== -1);
-    }
-
-    function initFirebaseSync() {
-      if (!isFirebaseConfigured() || typeof firebase === 'undefined') {
-        renderReferralModalStats();
-        return;
-      }
-      try {
-        fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-        fbRtdb = firebase.database();
-        isCloudSync = true;
-        if (isLoggedIn && currentUsername) {
-          syncCurrentUserToRtdb();
-          attachLiveReferralListener();
+    function getWagerStats() {
+      var required = 0;
+      for (var i = 0; i < transactions.length; i++) {
+        var tx = transactions[i];
+        var isCredit = (tx.type === 'Deposit' || tx.type === 'Gift Code' || tx.type === 'Referral Bonus' || tx.type === 'Referral Reward');
+        if (isCredit && tx.status === 'Completed') {
+          required += Number(tx.amount || 0);
         }
-        renderReferralModalStats();
-      } catch (e) {
-        isCloudSync = false;
+      }
+      var wagered = 0;
+      for (var j = 0; j < betHistory.length; j++) {
+        wagered += Number(betHistory[j].bet || 0);
+      }
+      var remaining = Math.max(0, Number((required - wagered).toFixed(2)));
+      var pct = required > 0 ? Math.min(100, (wagered / required) * 100) : 100;
+      return { required: required, wagered: wagered, remaining: remaining, pct: pct };
+    }
+
+    function updateWagerUI() {
+      var doneEl = document.getElementById('wd-wager-done');
+      var reqEl = document.getElementById('wd-wager-req');
+      var barEl = document.getElementById('wd-wager-bar');
+      var statusEl = document.getElementById('wd-wager-status');
+      var remEl = document.getElementById('wd-wager-rem-msg');
+      if (!doneEl || !reqEl || !barEl || !statusEl || !remEl) return;
+
+      var s = getWagerStats();
+      doneEl.textContent = fmtINR(s.wagered);
+      reqEl.textContent = fmtINR(s.required);
+      barEl.style.width = s.pct.toFixed(1) + '%';
+
+      if (s.remaining <= 0) {
+        statusEl.textContent = '1x Met • Unlocked';
+        statusEl.className = 'text-[#00e701]';
+        barEl.className = 'h-full bg-[#00e701] transition-all duration-300';
+        remEl.classList.add('hidden');
+      } else {
+        statusEl.textContent = 'Locked';
+        statusEl.className = 'text-amber-400';
+        barEl.className = 'h-full bg-amber-400 transition-all duration-300';
+        remEl.textContent = 'Wager ' + fmtINR(s.remaining) + ' more to unlock withdrawals.';
+        remEl.classList.remove('hidden');
       }
     }
 
@@ -1713,6 +1734,11 @@
     function setWdAmount(val) { document.getElementById('wd-amount').value = (val === 'max') ? Math.max(0, Math.floor(balance)) : val; }
     function submitWithdraw() {
       if (isDemoUser()) { showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning'); return; }
+      var ws = getWagerStats();
+      if (ws.remaining > 0) {
+        showToast('Complete 1x wager! Play ' + fmtINR(ws.remaining) + ' more to withdraw.', 'warning');
+        return;
+      }
       var amt = Number(document.getElementById('wd-amount').value);
       var dest = document.getElementById('wd-dest').value.trim();
       var key = document.getElementById('wd-network').value;
@@ -2000,6 +2026,52 @@
       var won = Math.random() > 0.35;
       var m = won ? Number((1.2 + Math.random() * 4.5).toFixed(2)) : 0;
       prependWagerRow(g, p, b, m, won ? Number((b * m).toFixed(2)) : 0);
+    }
+
+    // -------------------------------------------------------------------------
+    // Referral & Firebase Helpers
+    // -------------------------------------------------------------------------
+    function normalizeRefCode(code) {
+      return String(code || '').toUpperCase().replace(/^BETX-/, '').replace(/[^A-Z0-9]/g, '');
+    }
+
+    function makeReferralCode(username) {
+      var clean = String(username || 'PLAYER').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return 'BETX-' + (clean || 'PLAYER');
+    }
+
+    function isFirebaseConfigured() {
+      return (
+        typeof FIREBASE_CONFIG === 'object' &&
+        FIREBASE_CONFIG !== null &&
+        typeof FIREBASE_CONFIG.apiKey === 'string' &&
+        FIREBASE_CONFIG.apiKey.length > 10 &&
+        FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY' &&
+        typeof FIREBASE_CONFIG.databaseURL === 'string' &&
+        (FIREBASE_CONFIG.databaseURL.indexOf('firebaseio.com') !== -1 || FIREBASE_CONFIG.databaseURL.indexOf('firebasedatabase.app') !== -1)
+      );
+    }
+
+    function initFirebaseSync() {
+      if (!isFirebaseConfigured()) {
+        isCloudSync = false;
+        return;
+      }
+      if (typeof firebase === 'undefined' || !firebase.initializeApp) {
+        isCloudSync = false;
+        return;
+      }
+      try {
+        fbApp = (firebase.apps && firebase.apps.length) ? firebase.apps[0] : firebase.initializeApp(FIREBASE_CONFIG);
+        fbRtdb = firebase.database(fbApp);
+        isCloudSync = true;
+        if (isLoggedIn) {
+          syncCurrentUserToRtdb();
+          attachLiveReferralListener();
+        }
+      } catch (e) {
+        isCloudSync = false;
+      }
     }
 
     // -------------------------------------------------------------------------
