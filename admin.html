@@ -439,7 +439,7 @@
     // FIREBASE REALTIME DATABASE CONFIG (Replace YOUR_API_KEY for live sync)
     // =========================================================================
     var FIREBASE_CONFIG = {
-       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
+      apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
   authDomain: "live-site-sync.firebaseapp.com",
   databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "live-site-sync",
@@ -559,8 +559,10 @@
             return Object.assign({ id: k }, gVal[k] || {});
           });
           saveCustomGames(gArr);
-          renderAdminPanel();
+        } else {
+          saveCustomGames([]);
         }
+        renderAdminPanel();
       });
     }
 
