@@ -223,17 +223,17 @@
             <button type="button" id="cat-reset-btn" onclick="clearSearch()" class="hidden text-[11px] font-bold text-[#1677ff] hover:underline">Show All</button>
           </div>
           <div class="grid grid-cols-3 gap-2.5">
-            <button type="button" data-title="aviator crash" data-cat="originals crash" onclick="openGame('aviator')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-aviator border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
+            <button type="button" data-game-id="aviator_crash" data-title="aviator crash" data-cat="originals crash" onclick="openGame('aviator')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-aviator border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
               <span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
               <span class="text-3xl drop-shadow-md">✈️</span>
               <span class="text-[11px] font-black text-center leading-tight text-white">AVIATOR<br/>CRASH</span>
             </button>
-            <button type="button" data-title="mines deluxe" data-cat="originals instant" onclick="openGame('mines')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-mines border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
+            <button type="button" data-game-id="mines_deluxe" data-title="mines deluxe" data-cat="originals instant" onclick="openGame('mines')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-mines border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
               <span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
               <span class="text-3xl drop-shadow-md">💎</span>
               <span class="text-[11px] font-black text-center leading-tight text-white">MINES<br/>DELUXE</span>
             </button>
-            <button type="button" data-title="chicken road" data-cat="casino instant" onclick="openGame('chicken')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-chicken border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
+            <button type="button" data-game-id="chicken_road" data-title="chicken road" data-cat="casino instant" onclick="openGame('chicken')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-chicken border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
               <span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
               <span class="text-3xl drop-shadow-md">🐔</span>
               <span class="text-[11px] font-black text-center leading-tight text-white">CHICKEN<br/>ROAD</span>
@@ -441,7 +441,7 @@
         </div>
 
         <div id="all-games-grid" class="grid grid-cols-2 gap-3">
-          <button type="button" data-title="aviator crash" data-cat="originals crash" onclick="openGame('aviator')" class="all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left">
+          <button type="button" data-game-id="aviator_crash" data-title="aviator crash" data-cat="originals crash" onclick="openGame('aviator')" class="all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left">
             <div class="w-full h-36 p-3.5 grad-aviator flex flex-col items-center justify-between">
               <div class="w-full flex items-center justify-between">
                 <span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
@@ -456,7 +456,7 @@
             </div>
           </button>
 
-          <button type="button" data-title="mines deluxe" data-cat="originals instant" onclick="openGame('mines')" class="all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left">
+          <button type="button" data-game-id="mines_deluxe" data-title="mines deluxe" data-cat="originals instant" onclick="openGame('mines')" class="all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left">
             <div class="w-full h-36 p-3.5 grad-mines flex flex-col items-center justify-between">
               <div class="w-full flex items-center justify-between">
                 <span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
@@ -471,7 +471,7 @@
             </div>
           </button>
 
-          <button type="button" data-title="chicken road" data-cat="casino instant" onclick="openGame('chicken')" class="all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left">
+          <button type="button" data-game-id="chicken_road" data-title="chicken road" data-cat="casino instant" onclick="openGame('chicken')" class="all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left">
             <div class="w-full h-36 p-3.5 grad-chicken flex flex-col items-center justify-between">
               <div class="w-full flex items-center justify-between">
                 <span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
@@ -926,12 +926,12 @@
     // =========================================================================
     var FIREBASE_CONFIG = {
       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
-  authDomain: "live-site-sync.firebaseapp.com",
-  databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "live-site-sync",
-  storageBucket: "live-site-sync.firebasestorage.app",
-  messagingSenderId: "53319468946",
-  appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
+      authDomain: "live-site-sync.firebaseapp.com",
+      databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "live-site-sync",
+      storageBucket: "live-site-sync.firebasestorage.app",
+      messagingSenderId: "53319468946",
+      appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
     };
 
     var STATE_PREFIX = 'betx_state_';
@@ -2217,6 +2217,25 @@
       );
     }
 
+    function startRealtimeGamesSync() {
+      if (!isCloudSync || !fbRtdb) return;
+      fbRtdb.ref('games').on('value', function (snap) {
+        var data = snap.val();
+        var builtIns = ['aviator_crash', 'mines_deluxe', 'chicken_road'];
+
+        builtIns.forEach(function (id) {
+          var tiles = document.querySelectorAll('[data-game-id="' + id + '"]');
+          var shouldShow = false;
+          if (data && data[id]) {
+            shouldShow = (data[id].active !== false && data[id].enabled !== false && data[id].status !== 'off');
+          }
+          for (var i = 0; i < tiles.length; i++) {
+            tiles[i].style.display = shouldShow ? '' : 'none';
+          }
+        });
+      });
+    }
+
     function initFirebaseSync() {
       if (!isFirebaseConfigured()) {
         isCloudSync = false;
@@ -2230,6 +2249,7 @@
         fbApp = (firebase.apps && firebase.apps.length) ? firebase.apps[0] : firebase.initializeApp(FIREBASE_CONFIG);
         fbRtdb = firebase.database(fbApp);
         isCloudSync = true;
+        startRealtimeGamesSync();
         if (isLoggedIn) {
           syncCurrentUserToRtdb();
           attachLiveReferralListener();
