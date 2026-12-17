@@ -1183,6 +1183,7 @@
         referralCount: referralCount,
         referralEarnings: referralEarnings,
         referrals: referrals,
+        referredBy: referredBy || '',
         updatedAt: Date.now()
       };
       fbRtdb.ref('users/' + key).update(payload).catch(function () {});
@@ -1208,6 +1209,7 @@
         if (!data) return;
         referralCount = Number(data.referralCount || 0);
         referralEarnings = Number(data.referralEarnings || 0);
+        if (data.referredBy && !referredBy) referredBy = String(data.referredBy);
         if (Array.isArray(data.referrals)) referrals = data.referrals;
         if (typeof data.balance === 'number' && data.balance > balance) {
           balance = data.balance;
@@ -1737,6 +1739,156 @@
       showToast('Deposit request submitted! Awaiting admin approval.', 'warning');
     }
 
+    function submitWithdraw() {
+      if (isDemoUser()) { showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning'); return; }
+      if (!requireLogin('Withdrawals')) return;
+      var wStats = getWagerStats();
+      if (wStats.remaining > 0) {
+        showToast('Complete ' + fmtINR(wStats.remaining) + ' more wagering (1x requirement) to withdraw.', 'error');
+        return;
+      }
+      var amt = Number(document.getElementById('wd-amount').value);
+      var dest = (document.getElementById('wd-dest').value || '').trim();
+      var key = document.getElementById('wd-network').value;
+      var info = GATEWAY_DATA[key] || GATEWAY_DATA.upi;
+      if (!amt || amt < 100) { showToast('Minimum withdrawal amount is ₹100.', 'error'); return; }
+      if (amt > balance) { showToast('Insufficient balance.', 'error'); return; }
+      if (dest.length < 4) { showToast('Please enter a valid destination address/ID.', 'error'); return; }
+      balance = Number((balance - amt).toFixed(2));
+      transactions.unshift({
+        id: 'wd_' + Date.now(),
+        type: 'Withdraw',
+        method: info.name,
+        amount: amt,
+        ref: dest,
+        status: 'Pending',
+        username: currentUsername,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: Date.now()
+      });
+      document.getElementById('wd-dest').value = '';
+      saveUserState();
+      updateUI();
+      renderHistoryLists();
+      showToast('Withdrawal request for ' + fmtINR(amt) + ' submitted!', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // Gift Codes
+    // -------------------------------------------------------------------------
+    function clearGiftMsg() {
+      var el = document.getElementById('gift-inline-msg');
+      if (el) { el.textContent = ''; el.className = 'hidden mt-1.5 text-[11px] font-semibold'; }
+    }
+    function showGiftMsg(msg, isError) {
+      var el = document.getElementById('gift-inline-msg');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isError ? 'mt-1.5 text-[11px] font-semibold text-red-400' : 'mt-1.5 text-[11px] font-semibold text-[#00e701]';
+    }
+    function fillGiftCode(code) {
+      var inp = document.getElementById('gift-code-input');
+      if (inp) inp.value = code;
+      clearGiftMsg();
+    }
+    function redeemGiftCode() {
+      if (!requireLogin('Gift Codes')) return;
+      clearGiftMsg();
+      var code = (document.getElementById('gift-code-input').value || '').trim().toUpperCase();
+      if (!code) { showGiftMsg('Please enter a gift code.', true); return; }
+      if (!GIFT_CODES.hasOwnProperty(code)) { showGiftMsg('Invalid or expired gift code.', true); return; }
+      if (redeemedCodes.indexOf(code) !== -1) { showGiftMsg('You have already redeemed ' + code + '.', true); return; }
+      var amt = GIFT_CODES[code];
+      redeemedCodes.unshift(code);
+      balance = Number((balance + amt).toFixed(2));
+      transactions.unshift({
+        id: 'gift_' + Date.now(),
+        type: 'Gift Code',
+        method: 'Promo',
+        amount: amt,
+        ref: code,
+        status: 'Completed',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: Date.now()
+      });
+      document.getElementById('gift-code-input').value = '';
+      saveUserState();
+      updateUI();
+      renderRedeemedCodes();
+      renderHistoryLists();
+      showGiftMsg('Redeemed ' + code + '! +' + fmtINR(amt) + ' added.', false);
+      showToast('Gift code ' + code + ' redeemed (+' + fmtINR(amt) + ')!', 'success');
+    }
+    function renderRedeemedCodes() {
+      var countEl = document.getElementById('redeemed-count');
+      var listEl = document.getElementById('redeemed-codes-list');
+      if (countEl) countEl.textContent = redeemedCodes.length + ' used';
+      if (!listEl) return;
+      if (!redeemedCodes.length) {
+        listEl.innerHTML = '<div class="text-center text-bx-muted py-2">No codes redeemed yet.</div>';
+        return;
+      }
+      listEl.innerHTML = redeemedCodes.map(function (c) {
+        return '<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#0d1520] border border-[#243447]">' +
+          '<span class="font-bold text-white">' + escHtml(c) + '</span>' +
+          '<span class="text-[#00e701] font-bold">+' + fmtINR(GIFT_CODES[c] || 0) + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // History & Transactions Modal
+    // -------------------------------------------------------------------------
+    function openHistory() {
+      if (!requireLogin('History')) return;
+      renderHistoryLists();
+      switchHistoryTab('tx');
+      openModal('history-modal');
+    }
+    function switchHistoryTab(tab) {
+      var isTx = (tab !== 'bets');
+      document.getElementById('history-list-tx').classList.toggle('hidden', !isTx);
+      document.getElementById('history-list-bets').classList.toggle('hidden', isTx);
+      document.getElementById('htab-tx').className = isTx ? 'py-1.5 rounded-full text-[11px] font-bold bg-[#1c2a3a] text-white' : 'py-1.5 rounded-full text-[11px] font-semibold text-bx-muted';
+      document.getElementById('htab-bets').className = !isTx ? 'py-1.5 rounded-full text-[11px] font-bold bg-[#1c2a3a] text-white' : 'py-1.5 rounded-full text-[11px] font-semibold text-bx-muted';
+    }
+    function renderHistoryLists() {
+      var txEl = document.getElementById('history-list-tx');
+      var bEl = document.getElementById('history-list-bets');
+      if (txEl) {
+        txEl.innerHTML = !transactions.length
+          ? '<div class="text-center text-bx-muted py-6">No transactions yet.</div>'
+          : transactions.map(function (t) {
+              var isOut = (t.type === 'Withdraw' || t.type === 'Vault Deposit');
+              var stCls = t.status === 'Completed' ? 'text-[#00e701]' : (t.status === 'Pending' ? 'text-amber-400' : 'text-red-400');
+              return '<div class="p-2.5 rounded-xl bg-[#0d1520] border border-[#243447] flex items-center justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="font-bold text-white truncate">' + escHtml(t.type) + ' • ' + escHtml(t.method || '') + '</div>' +
+                  '<div class="text-[10px] text-bx-muted truncate">' + escHtml(t.ref || '') + ' • ' + escHtml(t.time || '') + '</div>' +
+                '</div>' +
+                '<div class="text-right shrink-0">' +
+                  '<div class="font-extrabold tabular-nums ' + (isOut ? 'text-red-400' : 'text-[#00e701]') + '">' + (isOut ? '-' : '+') + fmtINR(t.amount) + '</div>' +
+                  '<div class="text-[9px] font-bold ' + stCls + '">' + escHtml(t.status || '') + '</div>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+      }
+      if (bEl) {
+        bEl.innerHTML = !betHistory.length
+          ? '<div class="text-center text-bx-muted py-6">No bets placed yet.</div>'
+          : betHistory.map(function (b) {
+              var won = Number(b.payout || 0) > 0;
+              return '<div class="p-2.5 rounded-xl bg-[#0d1520] border border-[#243447] flex items-center justify-between gap-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="font-bold text-white truncate">' + escHtml(b.game) + '</div>' +
+                  '<div class="text-[10px] text-bx-muted">Bet ' + fmtINR(b.bet) + ' • ' + Number(b.mult || 0).toFixed(2) + 'x</div>' +
+                '</div>' +
+                '<div class="font-extrabold tabular-nums shrink-0 ' + (won ? 'text-[#00e701]' : 'text-bx-muted') + '">' + (won ? '+' + fmtINR(b.payout) : '₹0.00') + '</div>' +
+              '</div>';
+            }).join('');
+      }
+    }
+
     function creditReferrerCommission(depositAmt, refId) {
       var normRef = normalizeRefCode(referredBy);
       var commission = Number((Number(depositAmt || 0) * 0.10).toFixed(2));
@@ -1763,22 +1915,28 @@
               referralEarnings: 0, referrals: [], referredBy: ''
             };
           }
-          rState.balance = Number((Number(rState.balance || 0) + commission).toFixed(2));
-          rState.referralEarnings = Number((Number(rState.referralEarnings || 0) + commission).toFixed(2));
-          if (!Array.isArray(rState.referrals)) rState.referrals = [];
-          rState.referrals.unshift({ username: currentUsername, reward: commission, date: new Date().toLocaleDateString() + ' • 10% Dep' });
+          // Guarantee 10% commission is never skipped for this deposit UTR
           if (!Array.isArray(rState.transactions)) rState.transactions = [];
-          rState.transactions.unshift({
-            id: 'refc_' + Date.now(),
-            type: 'Referral Reward',
-            method: '10% Commission',
-            amount: commission,
-            ref: currentUsername + (refId ? ' (' + refId + ')' : ''),
-            status: 'Completed',
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            createdAt: Date.now()
+          var alreadyCredited = refId && rState.transactions.some(function (t) {
+            return t.type === 'Referral Reward' && String(t.ref || '').indexOf(refId) !== -1;
           });
-          try { localStorage.setItem(getStateKey(rName), JSON.stringify(rState)); } catch (err) {}
+          if (!alreadyCredited) {
+            rState.balance = Number((Number(rState.balance || 0) + commission).toFixed(2));
+            rState.referralEarnings = Number((Number(rState.referralEarnings || 0) + commission).toFixed(2));
+            if (!Array.isArray(rState.referrals)) rState.referrals = [];
+            rState.referrals.unshift({ username: currentUsername, reward: commission, date: new Date().toLocaleDateString() + ' • 10% Dep' });
+            rState.transactions.unshift({
+              id: 'refc_' + Date.now(),
+              type: 'Referral Reward',
+              method: '10% Commission',
+              amount: commission,
+              ref: currentUsername + (refId ? ' (' + refId + ')' : ''),
+              status: 'Completed',
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              createdAt: Date.now()
+            });
+            try { localStorage.setItem(getStateKey(rName), JSON.stringify(rState)); } catch (err) {}
+          }
           break;
         }
       }
@@ -1792,10 +1950,18 @@
             if (!curr) {
               curr = { username: targetKey, balance: 0, referralCount: 0, referralEarnings: 0, referrals: [] };
             }
+            if (!Array.isArray(curr.referrals)) curr.referrals = [];
+            if (refId && curr.referrals.some(function (r) { return r && r.refId === refId; })) {
+              return; // Abort duplicate commission for the same deposit UTR
+            }
             curr.balance = Number((Number(curr.balance || 0) + commission).toFixed(2));
             curr.referralEarnings = Number((Number(curr.referralEarnings || 0) + commission).toFixed(2));
-            if (!Array.isArray(curr.referrals)) curr.referrals = [];
-            curr.referrals.unshift({ username: currentUsername, reward: commission, date: new Date().toLocaleDateString() + ' • 10% Dep' });
+            curr.referrals.unshift({
+              username: currentUsername,
+              reward: commission,
+              refId: refId || '',
+              date: new Date().toLocaleDateString() + ' • 10% Dep'
+            });
             return curr;
           }).catch(function () {});
         }).catch(function () {});
