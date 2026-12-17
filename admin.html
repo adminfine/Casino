@@ -432,7 +432,7 @@
   projectId: "live-site-sync",
   storageBucket: "live-site-sync.firebasestorage.app",
   messagingSenderId: "53319468946",
-  appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
+  appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b""
     };
 
     var STATE_PREFIX = 'betx_state_';
@@ -561,9 +561,9 @@
       ];
       try {
         var raw = localStorage.getItem(GAMES_KEY);
-        if (raw) {
+        if (raw !== null) {
           var arr = JSON.parse(raw);
-          if (Array.isArray(arr) && arr.length > 0) return arr;
+          if (Array.isArray(arr)) return arr;
         }
       } catch (e) {}
       return defaults;
@@ -604,6 +604,107 @@
 
     function saveGameCategories(arr) {
       try { localStorage.setItem(CATS_KEY, JSON.stringify(arr || [])); } catch (e) {}
+    }
+
+    function getGiftCodes() {
+      try {
+        var raw = localStorage.getItem(GIFTCODES_KEY);
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveGiftCodes(arr) {
+      try { localStorage.setItem(GIFTCODES_KEY, JSON.stringify(arr || [])); } catch (e) {}
+    }
+
+    function getPaymentGateways() {
+      try {
+        var raw = localStorage.getItem(GATEWAYS_KEY);
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function savePaymentGateways(arr) {
+      try { localStorage.setItem(GATEWAYS_KEY, JSON.stringify(arr || [])); } catch (e) {}
+    }
+
+    function handleGwQrUpload(input) {
+      if (!input || !input.files || !input.files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        pendingGwQrData = String(ev.target.result || '');
+        var wrap = document.getElementById('adm-gw-qr-preview-wrap');
+        var img = document.getElementById('adm-gw-qr-preview');
+        if (img) img.src = pendingGwQrData;
+        if (wrap) wrap.classList.remove('hidden');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    function clearGwQr() {
+      pendingGwQrData = '';
+      var input = document.getElementById('adm-gw-qr');
+      var wrap = document.getElementById('adm-gw-qr-preview-wrap');
+      var img = document.getElementById('adm-gw-qr-preview');
+      if (input) input.value = '';
+      if (img) img.src = '';
+      if (wrap) wrap.classList.add('hidden');
+    }
+
+    function adminAddSampleGame() {
+      var id = 'sample_dice_' + Date.now();
+      var gameObj = {
+        id: id,
+        name: 'Lucky Dice',
+        category: 'Originals',
+        icon: '🎲',
+        logo: '',
+        active: true,
+        html: '<!DOCTYPE html><html><body style="background:#0d1520;color:#fff;font-family:sans-serif;text-align:center;padding:40px 20px;"><h2>🎲 Lucky Dice</h2><div id="num" style="font-size:64px;font-weight:900;margin:24px 0;color:#00e701;">6</div><button onclick="var r=Math.floor(Math.random()*6)+1;document.getElementById(\'num\').textContent=r;" style="padding:12px 28px;border:none;border-radius:12px;background:#00e701;color:#000;font-weight:900;font-size:16px;cursor:pointer;">Roll Dice</button></body></html>',
+        createdAt: Date.now()
+      };
+      var games = getCustomGames();
+      games.unshift(gameObj);
+      saveCustomGames(games);
+      if (isCloudSync && fbRtdb) {
+        fbRtdb.ref('games/' + id).set(gameObj).catch(function () {});
+      }
+      showToast('Added sample game "Lucky Dice"!', 'success');
+      renderAdminPanel();
+    }
+
+    function syncLiveNow() {
+      if (!isCloudSync || !fbRtdb) {
+        showToast('Replace YOUR_API_KEY in FIREBASE_CONFIG to enable live cloud sync.', 'warning');
+        return;
+      }
+      fbRtdb.ref('users').once('value').then(function (snap) {
+        var val = snap && snap.val ? snap.val() : null;
+        if (val && typeof val === 'object') {
+          localStorage.setItem(USERS_KEY, JSON.stringify(val));
+        }
+        return fbRtdb.ref('games').once('value');
+      }).then(function (gSnap) {
+        var gVal = gSnap && gSnap.val ? gSnap.val() : null;
+        if (gVal && typeof gVal === 'object') {
+          var gArr = Object.keys(gVal).map(function (k) {
+            return Object.assign({ id: k }, gVal[k] || {});
+          });
+          saveCustomGames(gArr);
+        }
+        renderAdminPanel();
+        showToast('Synced users & games from Firebase!', 'success');
+      }).catch(function () {
+        showToast('Sync failed. Check Firebase config & rules.', 'error');
+      });
     }
 
     function renderCategorySelect() {
