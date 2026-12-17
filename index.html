@@ -118,9 +118,9 @@
     <main class="w-full px-3.5 pt-4 space-y-4">
 
       <!-- ========================================================= -->
-      <!-- VIEW 1: WALLET & GATEWAY (Default Active View)            -->
+      <!-- VIEW 1: WALLET & GATEWAY (Hidden by Default)              -->
       <!-- ========================================================= -->
-      <section id="view-wallet" class="w-full space-y-4">
+      <section id="view-wallet" class="hidden w-full space-y-4">
         <div class="w-full rounded-2xl bg-[#1a2c38] border border-[#2f4553] p-4 shadow-xl space-y-4">
 
           <!-- Title & Balance Row -->
@@ -258,9 +258,9 @@
       </section>
 
       <!-- ========================================================= -->
-      <!-- VIEW 2: HOME / LOBBY                                      -->
+      <!-- VIEW 2: HOME / LOBBY (Default Active View)                -->
       <!-- ========================================================= -->
-      <section id="view-lobby" class="hidden w-full space-y-4">
+      <section id="view-lobby" class="w-full space-y-4">
         <!-- Side-by-side Category Cards -->
         <div class="grid grid-cols-2 gap-3">
           <button type="button" onclick="filterByCategory('casino')" class="group text-left rounded-xl overflow-hidden border border-[#2f4553] hover:border-[#2e98ff] transition-all shadow-lg bg-[#1a2c38] flex flex-col">
@@ -400,7 +400,7 @@
     <nav class="fixed bottom-4 left-0 right-0 z-50 flex items-center justify-between gap-4 px-3 w-full pointer-events-none">
       <!-- Left Pill: Home, Games, Gift Code -->
       <div class="glass-dock pointer-events-auto rounded-full px-1.5 py-1.5 flex items-center gap-1">
-        <button type="button" id="dock-home" onclick="dockAction('home')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Home Lobby">
+        <button type="button" id="dock-home" onclick="dockAction('home')" class="dock-btn w-10 h-10 rounded-full bg-[#2b3f4f] text-white flex items-center justify-center shadow-inner transition-colors" title="Home Lobby">
           <span class="text-base">🏠</span>
         </button>
         <button type="button" id="dock-games" onclick="dockAction('games')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Games">
@@ -413,7 +413,7 @@
 
       <!-- Right Pill: Wallet, Live Chat, History -->
       <div class="glass-dock pointer-events-auto rounded-full px-1.5 py-1.5 flex items-center gap-1">
-        <button type="button" id="dock-wallet" onclick="dockAction('wallet')" class="dock-btn w-10 h-10 rounded-full bg-[#2b3f4f] text-white flex items-center justify-center shadow-inner transition-colors" title="Wallet & Gateway">
+        <button type="button" id="dock-wallet" onclick="dockAction('wallet')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Wallet & Gateway">
           <span class="text-base">💼</span>
         </button>
         <button type="button" id="dock-chat" onclick="dockAction('chat')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Live Chat">
@@ -694,9 +694,10 @@
     };
 
     var GIFT_CODES = {
-      BETX500: 100,
-      WELCOME100: 100,
-      LUCKY100: 100
+      BETX500: 500,
+      WELCOME1000: 1000,
+      VIP2026: 2026,
+      LUCKY250: 250
     };
 
     // App State
