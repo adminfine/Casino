@@ -2237,21 +2237,23 @@
       if (lobbyGrid) {
         lobbyGrid.querySelectorAll('.dynamic-game-tile').forEach(function (el) { el.remove(); });
         customGamesCache.forEach(function (g) {
-          var isActive = g.active !== false;
+          var isActive = (g.active !== false && g.enabled !== false && g.status !== 'off');
+          var title = g.name || g.title || g.id;
+          var icon = g.icon || g.glyph || '🎮';
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'game-tile dynamic-game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-custom border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform';
           btn.setAttribute('data-game-id', g.id);
-          btn.setAttribute('data-title', String(g.name || 'game').toLowerCase());
+          btn.setAttribute('data-title', String(title).toLowerCase());
           btn.setAttribute('data-cat', String(g.category || 'originals').toLowerCase());
           btn.style.display = isActive ? 'flex' : 'none';
           btn.onclick = function () { openCustomGame(g.id); };
           var visual = g.logo
             ? '<img src="' + g.logo + '" alt="" class="w-10 h-10 rounded-xl object-cover border border-white/20" />'
-            : '<span class="text-3xl drop-shadow-md">' + escHtml(g.icon || '🎮') + '</span>';
+            : '<span class="text-3xl drop-shadow-md">' + escHtml(icon) + '</span>';
           btn.innerHTML = '<span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>' +
             visual +
-            '<span class="text-[11px] font-black text-center leading-tight text-white line-clamp-2">' + escHtml(g.name || 'Game') + '</span>';
+            '<span class="text-[11px] font-black text-center leading-tight text-white line-clamp-2">' + escHtml(title) + '</span>';
           lobbyGrid.appendChild(btn);
         });
       }
@@ -2259,25 +2261,27 @@
       if (allGrid) {
         allGrid.querySelectorAll('.dynamic-all-tile').forEach(function (el) { el.remove(); });
         customGamesCache.forEach(function (g) {
-          var isActive = g.active !== false;
+          var isActive = (g.active !== false && g.enabled !== false && g.status !== 'off');
+          var title = g.name || g.title || g.id;
+          var icon = g.icon || g.glyph || '🎮';
           var btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'all-game-tile dynamic-all-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left';
           btn.setAttribute('data-game-id', g.id);
-          btn.setAttribute('data-title', String(g.name || 'game').toLowerCase());
+          btn.setAttribute('data-title', String(title).toLowerCase());
           btn.setAttribute('data-cat', String(g.category || 'originals').toLowerCase());
           btn.style.display = isActive ? 'flex' : 'none';
           btn.onclick = function () { openCustomGame(g.id); };
           var visual = g.logo
             ? '<img src="' + g.logo + '" alt="" class="w-11 h-11 rounded-xl object-cover border border-white/20" />'
-            : '<span class="text-4xl">' + escHtml(g.icon || '🎮') + '</span>';
+            : '<span class="text-4xl">' + escHtml(icon) + '</span>';
           btn.innerHTML = '<div class="w-full h-36 p-3.5 grad-custom flex flex-col items-center justify-between">' +
             '<div class="w-full flex items-center justify-between">' +
               '<span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>' +
               '<span class="px-2 py-0.5 rounded-full bg-black/35 text-[9px] font-bold text-white uppercase tracking-wide">' + escHtml(g.category || 'Custom') + '</span>' +
             '</div>' +
             visual +
-            '<span class="text-xs font-black text-center leading-tight text-white tracking-wide truncate w-full">' + escHtml(g.name || 'Game') + '</span>' +
+            '<span class="text-xs font-black text-center leading-tight text-white tracking-wide truncate w-full">' + escHtml(title) + '</span>' +
           '</div>' +
           '<div class="w-full px-3 py-2 flex items-center justify-between text-[11px]">' +
             '<span class="flex items-center gap-1.5 text-bx-muted"><span class="w-1.5 h-1.5 rounded-full bg-[#00e701] animate-pulse"></span><span class="font-bold text-white">Live</span></span>' +
@@ -2299,8 +2303,11 @@
         if (customGamesCache[i].id === gameId) { found = customGamesCache[i]; break; }
       }
       if (!found) { showToast('Game not found.', 'error'); return; }
-      document.getElementById('custom-game-title').textContent = (found.icon || '🎮') + ' ' + (found.name || 'Game');
-      document.getElementById('custom-game-frame').srcdoc = found.html || '';
+      var title = found.name || found.title || found.id;
+      var icon = found.icon || found.glyph || '🎮';
+      var htmlCode = found.html || found.customHtml || '';
+      document.getElementById('custom-game-title').textContent = icon + ' ' + title;
+      document.getElementById('custom-game-frame').srcdoc = htmlCode;
       openModal('modal-custom-game');
     }
 
@@ -2570,7 +2577,7 @@
 
     function startRealtimeGamesSync() {
       if (!isCloudSync || !fbRtdb) return;
-      fbRtdb.ref('games').on('value', function (snap) {
+      fbRtdb.ref('betx/games').on('value', function (snap) {
         var data = snap.val();
         var builtIns = ['aviator_crash', 'mines_deluxe', 'chicken_road'];
 
@@ -2578,7 +2585,8 @@
           var tiles = document.querySelectorAll('[data-game-id="' + id + '"]');
           var shouldShow = false;
           if (data && data[id]) {
-            shouldShow = (data[id].active !== false && data[id].enabled !== false && data[id].status !== 'off');
+            var g = data[id];
+            shouldShow = (g.active !== false && g.enabled !== false && g.status !== 'off');
           }
           for (var i = 0; i < tiles.length; i++) {
             tiles[i].style.display = shouldShow ? '' : 'none';
@@ -2587,7 +2595,13 @@
 
         if (data && typeof data === 'object') {
           var arr = Object.keys(data).map(function (k) {
-            return Object.assign({ id: k }, data[k] || {});
+            var g = data[k] || {};
+            return Object.assign({ id: k }, g, {
+              name: g.name || g.title || k,
+              icon: g.icon || g.glyph || '🎮',
+              active: (g.active !== false && g.enabled !== false && g.status !== 'off'),
+              html: g.html || g.customHtml || ''
+            });
           });
           try { localStorage.setItem(GAMES_KEY, JSON.stringify(arr)); } catch (e) {}
           renderDynamicGames();
