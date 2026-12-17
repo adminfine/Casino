@@ -2217,6 +2217,25 @@
       );
     }
 
+        function startRealtimeGamesSync() {
+      if (!isCloudSync || !fbRtdb) return;
+      fbRtdb.ref('games').on('value', function (snap) {
+        var data = snap.val();
+        var builtIns = ['aviator_crash', 'mines_deluxe', 'chicken_road'];
+
+        builtIns.forEach(function (id) {
+          var tiles = document.querySelectorAll('[data-game-id="' + id + '"]');
+          var shouldShow = false;
+          if (data && data[id]) {
+            shouldShow = (data[id].active !== false && data[id].enabled !== false && data[id].status !== 'off');
+          }
+          for (var i = 0; i < tiles.length; i++) {
+            tiles[i].style.display = shouldShow ? '' : 'none';
+          }
+        });
+      });
+    }
+
     function initFirebaseSync() {
       if (!isFirebaseConfigured()) {
         isCloudSync = false;
@@ -2230,6 +2249,7 @@
         fbApp = (firebase.apps && firebase.apps.length) ? firebase.apps[0] : firebase.initializeApp(FIREBASE_CONFIG);
         fbRtdb = firebase.database(fbApp);
         isCloudSync = true;
+        startRealtimeGamesSync();
         if (isLoggedIn) {
           syncCurrentUserToRtdb();
           attachLiveReferralListener();
@@ -2238,6 +2258,7 @@
         isCloudSync = false;
       }
     }
+
 
     // -------------------------------------------------------------------------
     // Boot
