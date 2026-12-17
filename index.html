@@ -1116,7 +1116,8 @@
         FIREBASE_CONFIG.apiKey.trim() !== '' &&
         FIREBASE_CONFIG.apiKey.indexOf('YOUR_') !== 0 &&
         typeof FIREBASE_CONFIG.databaseURL === 'string' &&
-        FIREBASE_CONFIG.databaseURL.indexOf('firebaseio.com') !== -1;
+        (FIREBASE_CONFIG.databaseURL.indexOf('firebaseio.com') !== -1 ||
+         FIREBASE_CONFIG.databaseURL.indexOf('firebasedatabase.app') !== -1);
     }
 
     function initFirebaseSync() {
@@ -2021,4 +2022,3 @@
   </script>
 </body>
 </html>
-```
