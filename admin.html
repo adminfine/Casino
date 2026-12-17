@@ -440,12 +440,12 @@
     // =========================================================================
     var FIREBASE_CONFIG = {
       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
-  authDomain: "live-site-sync.firebaseapp.com",
-  databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "live-site-sync",
-  storageBucket: "live-site-sync.firebasestorage.app",
-  messagingSenderId: "53319468946",
-  appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
+      authDomain: "live-site-sync.firebaseapp.com",
+      databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "live-site-sync",
+      storageBucket: "live-site-sync.firebasestorage.app",
+      messagingSenderId: "53319468946",
+      appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
     };
 
     var STATE_PREFIX = 'betx_state_';
@@ -523,7 +523,7 @@
           try { localStorage.setItem(USERS_KEY, JSON.stringify(val)); } catch (e) {}
           renderAdminPanel();
         }
-      });
+      }, function () {});
     }
 
     function getAuditLog() {
@@ -559,12 +559,9 @@
             return Object.assign({ id: k }, gVal[k] || {});
           });
           saveCustomGames(gArr);
-        } else {
-          // If Firebase games/ is empty, keep local list cleared only when explicitly deleted
-          saveCustomGames([]);
+          renderAdminPanel();
         }
-        renderAdminPanel();
-      });
+      }, function () {});
     }
 
     function updateSyncBadge() {
@@ -636,23 +633,6 @@
         }
       } catch (e) {}
       return defaults;
-    }
-
-    function adminPushGamesToCloud() {
-      if (!isCloudSync || !fbRtdb) {
-        showToast('Add your Firebase API key first to sync games.', 'warning');
-        return;
-      }
-      var games = getCustomGames();
-      var obj = {};
-      games.forEach(function (g) {
-        if (g && g.id) obj[g.id] = g;
-      });
-      fbRtdb.ref('games').set(obj).then(function () {
-        showToast('Synced ' + games.length + ' games to User Panel!', 'success');
-      }).catch(function () {
-        showToast('Failed to sync games. Check Firebase rules.', 'error');
-      });
     }
 
     function saveGameCategories(arr) {
@@ -739,13 +719,20 @@
         showToast('Replace YOUR_API_KEY in FIREBASE_CONFIG to enable live cloud sync.', 'warning');
         return;
       }
-      fbRtdb.ref('users').once('value').then(function (snap) {
-        var val = snap && snap.val ? snap.val() : null;
-        if (val && typeof val === 'object') {
-          localStorage.setItem(USERS_KEY, JSON.stringify(val));
+      Promise.all([
+        fbRtdb.ref('users').once('value').catch(function () { return null; }),
+        fbRtdb.ref('games').once('value').catch(function () { return null; })
+      ]).then(function (results) {
+        var uSnap = results[0];
+        var gSnap = results[1];
+        if (!uSnap && !gSnap) {
+          showToast('Sync failed. Check Firebase config & rules.', 'error');
+          return;
         }
-        return fbRtdb.ref('games').once('value');
-      }).then(function (gSnap) {
+        var uVal = uSnap && uSnap.val ? uSnap.val() : null;
+        if (uVal && typeof uVal === 'object') {
+          try { localStorage.setItem(USERS_KEY, JSON.stringify(uVal)); } catch (e) {}
+        }
         var gVal = gSnap && gSnap.val ? gSnap.val() : null;
         if (gVal && typeof gVal === 'object') {
           var gArr = Object.keys(gVal).map(function (k) {
@@ -754,9 +741,7 @@
           saveCustomGames(gArr);
         }
         renderAdminPanel();
-        showToast('Synced users & games from Firebase!', 'success');
-      }).catch(function () {
-        showToast('Sync failed. Check Firebase config & rules.', 'error');
+        showToast('Synced with Firebase Realtime Database!', 'success');
       });
     }
 
@@ -931,7 +916,6 @@
         }
         if (panel) panel.classList.toggle('hidden', t !== tab);
       }
-      // Close mobile sidebar after selecting a menu item
       var sb = document.getElementById('admin-sidebar');
       var bd = document.getElementById('sidebar-backdrop');
       if (sb && window.innerWidth < 768) {
@@ -1110,7 +1094,6 @@
       if (minDepEl && setObj.minDeposit != null) minDepEl.value = setObj.minDeposit;
       if (refPctEl && setObj.referralPct != null) refPctEl.value = setObj.referralPct;
 
-      // Revenue & Profit Analytics
       var appDep = 0, appWd = 0;
       queue.forEach(function (q) {
         if (q.status === 'Completed') {
@@ -1125,7 +1108,6 @@
       if (awEl) awEl.textContent = fmtINR(appWd);
       if (pfEl) pfEl.textContent = fmtINR(appDep - appWd);
 
-      // Announcement UI
       var annObj = {};
       try { annObj = JSON.parse(localStorage.getItem(ANN_KEY) || '{}'); } catch (e) {}
       var annTextEl = document.getElementById('adm-ann-text');
@@ -1138,7 +1120,6 @@
           : 'px-2.5 py-1 rounded-full bg-slate-700 text-slate-300 text-[10px] font-bold';
       }
 
-      // Maintenance UI
       var maintBtn = document.getElementById('adm-maint-btn');
       if (maintBtn) {
         var isMaint = !!setObj.maintenance;
