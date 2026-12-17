@@ -301,6 +301,17 @@
             <button type="button" id="wtab-withdraw" onclick="switchWalletTab('withdraw')" class="py-2 rounded-full text-xs font-semibold text-bx-muted hover:text-white transition-all">Withdraw</button>
           </div>
 
+          <!-- Instant Demo Lock Banner -->
+          <div id="demo-wallet-lock-banner" class="hidden p-3.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-200 space-y-2.5">
+            <div class="flex items-start gap-2.5">
+              <span class="text-base leading-none shrink-0">🔒</span>
+              <p class="text-[11px] font-bold leading-snug">Deposits &amp; Withdrawals are locked on the Instant Demo account. Register a real account to unlock.</p>
+            </div>
+            <button type="button" onclick="logoutUser(); openAuthModal('register');" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#0d1520] text-xs font-extrabold transition-colors">
+              Sign Out / Register
+            </button>
+          </div>
+
           <!-- DEPOSIT PANEL -->
           <div id="panel-deposit" class="space-y-4">
             <div class="grid grid-cols-2 gap-3">
@@ -733,11 +744,6 @@
         </div>
         <div id="signin-inline-msg" class="hidden text-[11px] font-semibold"></div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1677ff] hover:bg-[#2d85ff] text-white text-xs font-extrabold transition-colors">Sign In</button>
-        <div class="flex items-center gap-2 py-0.5"><div class="flex-1 h-px bg-[#243447]"></div><span class="text-[10px] font-bold text-bx-muted uppercase tracking-wider">OR</span><div class="flex-1 h-px bg-[#243447]"></div></div>
-        <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
-          <span>Continue with Google</span>
-        </button>
         <button type="button" onclick="submitDemoLogin()" class="w-full py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-[#000000] text-xs font-extrabold transition-colors">Instant Demo Login (₹10,000)</button>
         <div class="text-center text-[11px] text-bx-muted pt-1">Don't have an account? <button type="button" onclick="switchAuthTab('register')" class="text-blue-400 font-bold hover:underline">Register</button></div>
       </form>
@@ -768,11 +774,6 @@
         </div>
         <div id="reg-inline-msg" class="hidden text-[11px] font-semibold"></div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-[#000000] text-xs font-extrabold transition-colors">Create Account</button>
-        <div class="flex items-center gap-2 py-0.5"><div class="flex-1 h-px bg-[#243447]"></div><span class="text-[10px] font-bold text-bx-muted uppercase tracking-wider">OR</span><div class="flex-1 h-px bg-[#243447]"></div></div>
-        <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
-          <span>Continue with Google</span>
-        </button>
         <div class="text-center text-[11px] text-bx-muted pt-1">Already have an account? <button type="button" onclick="switchAuthTab('signin')" class="text-blue-400 font-bold hover:underline">Sign In</button></div>
       </form>
     </div>
@@ -918,7 +919,7 @@
     // FIREBASE CONFIGURATION (Optional - Replace placeholders to enable cloud)
     // =========================================================================
     var FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
+        apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
   authDomain: "live-site-sync.firebaseapp.com",
   databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "live-site-sync",
@@ -1047,6 +1048,31 @@
       return true;
     }
 
+    function isDemoUser() {
+      return isLoggedIn && String(currentUsername || '').toLowerCase() === 'demoplayer';
+    }
+
+    function updateDemoWalletLock() {
+      var locked = isDemoUser();
+      var banner = document.getElementById('demo-wallet-lock-banner');
+      if (banner) banner.classList.toggle('hidden', !locked);
+
+      var panels = [document.getElementById('panel-deposit'), document.getElementById('panel-withdraw')];
+      for (var p = 0; p < panels.length; p++) {
+        if (!panels[p]) continue;
+        var controls = panels[p].querySelectorAll('input, select, button');
+        for (var i = 0; i < controls.length; i++) {
+          var el = controls[i];
+          el.disabled = locked;
+          if (locked) {
+            el.classList.add('opacity-50', 'cursor-not-allowed');
+          } else {
+            el.classList.remove('opacity-50', 'cursor-not-allowed');
+          }
+        }
+      }
+    }
+
     function handleBalanceClick() {
       if (!isLoggedIn) openAuthModal('signin');
       else switchView('wallet');
@@ -1086,6 +1112,7 @@
       document.getElementById('header-balance').textContent = fmtINR(balance);
       document.getElementById('wallet-balance-label').textContent = fmtINR(balance);
       document.getElementById('user-avatar').textContent = isLoggedIn ? (currentUsername || 'GO').slice(0, 2).toUpperCase() : 'GO';
+      updateDemoWalletLock();
     }
 
     // -------------------------------------------------------------------------
@@ -1215,22 +1242,131 @@
       updateUI(); closeModal('auth-modal'); showToast('Signed in as DemoPlayer (₹10,000)!', 'success');
     }
 
-    function handleGoogleSignIn() {
-      if (isCloudSync && fbAuth && typeof firebase !== 'undefined' && firebase.auth && firebase.auth.GoogleAuthProvider) {
-        var provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        fbAuth.signInWithPopup(provider).then(function (res) {
-          var name = (res.user && (res.user.displayName || res.user.email))
-            ? (res.user.displayName || res.user.email.split('@')[0])
-            : 'GoogleUser';
-          completeGoogleLogin(name);
-        }).catch(function (err) {
-          showToast('Google sign-in failed: ' + (err && err.message ? err.message : 'Popup closed'), 'error');
-        });
-      } else {
-        completeGoogleLogin('GoogleUser');
+    function logoutUser() {
+      saveUserState();
+      isLoggedIn = false;
+      currentUsername = 'Player';
+      balance = 0;
+      vaultBalance = 0;
+      vaultPin = '';
+      transactions = [];
+      betHistory = [];
+      redeemedCodes = [];
+      localStorage.removeItem(SESSION_KEY);
+      var chat = document.getElementById('chat-drawer');
+      if (chat) chat.classList.add('hidden');
+      closeAccountMenu();
+      switchView('lobby');
+      updateUI();
+      showToast('Signed out successfully.', 'info');
+    }
+
+    function prefillRefFromUrl() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var ref = params.get('ref');
+        if (ref) {
+          var el = document.getElementById('reg-ref');
+          if (el) el.value = ref.toUpperCase();
+        }
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // Account Dropdown Menu (Stake-style floating card)
+    // -------------------------------------------------------------------------
+    function toggleAccountMenu(e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      if (!requireLogin('Account Menu')) return;
+      var menu = document.getElementById('account-dropdown');
+      var btn = document.getElementById('account-menu-btn');
+      if (!menu) return;
+      var willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
+    function closeAccountMenu() {
+      var menu = document.getElementById('account-dropdown');
+      var btn = document.getElementById('account-menu-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function accountMenuAction(action) {
+      closeAccountMenu();
+      if (action === 'wallet') {
+        switchView('wallet');
+      } else if (action === 'vault') {
+        openVaultModal();
+      } else if (action === 'vip' || action === 'statistics') {
+        openProfileModal();
+      } else if (action === 'affiliate') {
+        openReferralModal();
+      } else if (action === 'transactions') {
+        openHistory();
+        switchHistoryTab('tx');
+      } else if (action === 'mybets') {
+        openHistory();
+        switchHistoryTab('bets');
+      } else if (action === 'settings') {
+        openVaultModal();
+        var pinPanel = document.getElementById('vault-pin-setup-panel');
+        if (pinPanel) pinPanel.classList.remove('hidden');
+      } else if (action === 'smart') {
+        showToast('BetX Smart: Play responsibly & lock funds safely with a 4-digit Vault PIN.', 'info');
+      } else if (action === 'support') {
+        var chatEl = document.getElementById('chat-drawer');
+        if (chatEl && chatEl.classList.contains('hidden')) toggleChat();
+      } else if (action === 'signout') {
+        logoutUser();
       }
     }
+
+    function openProfileModal() {
+      if (!requireLogin('Profile')) return;
+      var av = document.getElementById('profile-avatar');
+      var un = document.getElementById('profile-username');
+      var bal = document.getElementById('profile-balance');
+      var tb = document.getElementById('stat-total-bets');
+      var tw = document.getElementById('stat-total-wagered');
+      var bw = document.getElementById('stat-biggest-win');
+      var gc = document.getElementById('stat-gift-codes');
+      if (av) av.textContent = (currentUsername || 'BX').slice(0, 2).toUpperCase();
+      if (un) un.textContent = currentUsername || 'Player';
+      if (bal) bal.textContent = fmtINR(balance);
+      var totalWagered = 0, biggestWin = 0;
+      for (var i = 0; i < betHistory.length; i++) {
+        totalWagered += Number(betHistory[i].bet || 0);
+        if (Number(betHistory[i].payout || 0) > biggestWin) biggestWin = Number(betHistory[i].payout || 0);
+      }
+      if (tb) tb.textContent = String(betHistory.length);
+      if (tw) tw.textContent = fmtINR(totalWagered);
+      if (bw) bw.textContent = fmtINR(biggestWin);
+      if (gc) gc.textContent = String(redeemedCodes.length);
+      openModal('profile-modal');
+    }
+
+    function openReferralModal() {
+      if (!requireLogin('Refer & Earn')) return;
+      var code = referralCode || makeReferralCode(currentUsername);
+      var baseUrl = window.location.origin + window.location.pathname;
+      if (!window.location.origin || window.location.origin === 'null') baseUrl = window.location.href.split('?')[0].split('#')[0];
+      document.getElementById('ref-code-display').value = code;
+      document.getElementById('ref-link-display').value = baseUrl + '?ref=' + encodeURIComponent(code);
+      document.getElementById('ref-stat-count').textContent = String(referralCount || referrals.length || 0);
+      document.getElementById('ref-stat-earnings').textContent = fmtINR(referralEarnings || 0);
+      var listEl = document.getElementById('ref-recent-list');
+      if (listEl) {
+        listEl.innerHTML = (!referrals || referrals.length === 0)
+          ? '<div class="text-center text-bx-muted py-4 bg-[#0d1520] rounded-xl border border-[#243447]">No referrals yet. Share your link to start earning!</div>'
+          : referrals.map(function (r) {
+              return '<div class="flex items-center justify-between bg-[#0d1520] border border-[#243447] rounded-xl px-3 py-2"><div class="min-w-0"><div class="font-bold text-white truncate">' + escHtml(r.username) + '</div><div class="text-[10px] text-bx-muted">' + escHtml(r.date || '') + '</div></div><span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-extrabold text-[#00e701] tabular-nums shrink-0">+' + fmtINR(r.reward || 250) + '</span></div>';
+            }).join('');
+      }
+      openModal('referral-modal');
+    }
+
     function copyReferralField(inputId, successMsg) {
       var el = document.getElementById(inputId); if (!el) return;
       el.select(); el.setSelectionRange(0, 99999);
@@ -1339,6 +1475,7 @@
       document.getElementById('panel-withdraw').classList.toggle('hidden', isDep);
       document.getElementById('wtab-deposit').className = isDep ? 'py-2 rounded-full text-xs font-bold bg-[#1c2a3a] text-white transition-all shadow-sm' : 'py-2 rounded-full text-xs font-semibold text-bx-muted hover:text-white transition-all';
       document.getElementById('wtab-withdraw').className = !isDep ? 'py-2 rounded-full text-xs font-bold bg-[#1c2a3a] text-white transition-all shadow-sm' : 'py-2 rounded-full text-xs font-semibold text-bx-muted hover:text-white transition-all';
+      updateDemoWalletLock();
     }
     function updateDepositGateway() {
       var key = document.getElementById('dep-network').value;
@@ -1361,18 +1498,42 @@
         if (qrFb) qrFb.classList.add('hidden');
       }
     }
-    function setDepAmount(val) { document.getElementById('dep-amount').value = val; updateDepositHelper(); }
-    function copyDepositId() {
-      var el = document.getElementById('dep-id-value'); if (!el) return;
-      el.select(); el.setSelectionRange(0, 99999);
-      try { document.execCommand('copy'); showToast('Copied: ' + el.value, 'success'); }
-      catch (e) { showToast('Copy failed. Please copy manually.', 'error'); }
+    function setDepAmount(val) {
+      if (isDemoUser()) {
+        showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning');
+        return;
+      }
+      document.getElementById('dep-amount').value = val;
+      updateDepositHelper();
     }
-    function autoFillUTR() { document.getElementById('dep-utr').value = String(Math.floor(100000000000 + Math.random() * 899999999999)); clearDepositMsg(); }
+    function copyDepositId() {
+      var el = document.getElementById('dep-id-value');
+      if (!el) return;
+      el.select();
+      el.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Copied: ' + el.value, 'success');
+      } catch (e) {
+        showToast('Copy failed. Please copy manually.', 'error');
+      }
+    }
+    function autoFillUTR() {
+      if (isDemoUser()) {
+        showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning');
+        return;
+      }
+      document.getElementById('dep-utr').value = String(Math.floor(100000000000 + Math.random() * 899999999999));
+      clearDepositMsg();
+    }
     function clearDepositMsg() { var el = document.getElementById('dep-inline-msg'); if (el) { el.textContent = ''; el.className = 'hidden mt-1.5 text-[11px] font-semibold'; } }
     function showDepositMsg(msg, isError) { var el = document.getElementById('dep-inline-msg'); if (!el) return; el.textContent = msg; el.className = isError ? 'mt-1.5 text-[11px] font-semibold text-red-400' : 'mt-1.5 text-[11px] font-semibold text-amber-400'; }
 
     function submitDeposit() {
+      if (isDemoUser()) {
+        showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning');
+        return;
+      }
       if (!requireLogin('Deposits')) return;
       clearDepositMsg();
       var amt = Number(document.getElementById('dep-amount').value);
@@ -1429,6 +1590,10 @@
     }
     function setWdAmount(val) { document.getElementById('wd-amount').value = (val === 'max') ? Math.max(0, Math.floor(balance)) : val; }
     function submitWithdraw() {
+      if (isDemoUser()) {
+        showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning');
+        return;
+      }
       var amt = Number(document.getElementById('wd-amount').value);
       var dest = document.getElementById('wd-dest').value.trim();
       var key = document.getElementById('wd-network').value;
@@ -1765,3 +1930,4 @@
   </script>
 </body>
 </html>
+```
