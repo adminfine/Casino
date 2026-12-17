@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,10 +32,13 @@
   </script>
   <style>
     html, body {
-      background-color: #091219;
+      background-color: #0f1923;
       color: #ffffff;
       font-family: 'Inter', system-ui, sans-serif;
       overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      width: 100%;
     }
 
     ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -78,13 +80,13 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-[#091219]">
+<body class="min-h-screen w-full bg-[#0f1923] m-0 p-0">
 
-  <!-- Mobile Container (max-w-[430px]) -->
-  <div class="w-full max-w-[430px] min-h-screen bg-[#0f1923] relative pb-28 shadow-2xl shadow-black/80 border-x border-white/5">
+  <!-- Full-Screen Container -->
+  <div class="w-full min-h-screen bg-[#0f1923] relative pb-28">
 
     <!-- Top Toast Container -->
-    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[150] flex flex-col gap-2 w-[calc(100%-28px)] max-w-[390px] pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[150] flex flex-col gap-2 w-[calc(100%-24px)] pointer-events-none"></div>
 
     <!-- 1. Sticky Top Header (#1a2c38) -->
     <header class="sticky top-0 z-40 bg-[#1a2c38] border-b border-[#263947]">
@@ -397,7 +399,7 @@
     </main>
 
     <!-- 2. Split Floating Glassmorphic Bottom Dock -->
-    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between gap-4 px-2 w-[calc(100%-24px)] max-w-[406px] pointer-events-none">
+    <nav class="fixed bottom-4 left-0 right-0 z-50 flex items-center justify-between gap-4 px-3 w-full pointer-events-none">
       <!-- Left Pill: Home, Games, Gift -->
       <div class="glass-dock pointer-events-auto rounded-full px-1.5 py-1.5 flex items-center gap-1">
         <button type="button" id="dock-home" onclick="dockAction('home')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Home Lobby">
@@ -525,7 +527,7 @@
   </div>
 
   <!-- Live Chat Drawer -->
-  <div id="chat-drawer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[90] hidden w-[calc(100%-24px)] max-w-[406px] rounded-2xl bg-[#1a2c38] border border-[#263947] shadow-2xl overflow-hidden flex flex-col max-h-80">
+  <div id="chat-drawer" class="fixed bottom-20 left-3 right-3 z-[90] hidden rounded-2xl bg-[#1a2c38] border border-[#263947] shadow-2xl overflow-hidden flex flex-col max-h-80">
     <div class="px-3.5 py-2.5 bg-[#16232e] border-b border-[#263947] flex items-center justify-between">
       <div class="flex items-center gap-2 text-xs font-bold text-white">
         <span class="w-2 h-2 rounded-full bg-[#00e701] animate-pulse"></span>
@@ -637,7 +639,7 @@
   projectId: "live-site-sync",
   storageBucket: "live-site-sync.firebasestorage.app",
   messagingSenderId: "53319468946",
-  appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
+  appId: "1:53319468946:web:e26a40fdbb3b8d3
     };
 
     var STORAGE_KEY = 'betx_gateway_state_v1';
