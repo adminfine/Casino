@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -427,7 +426,7 @@
     // FIREBASE REALTIME DATABASE CONFIG (Replace YOUR_API_KEY for live sync)
     // =========================================================================
     var FIREBASE_CONFIG = {
-        apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
+      apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
   authDomain: "live-site-sync.firebaseapp.com",
   databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "live-site-sync",
@@ -494,41 +493,24 @@
         fbRtdb = firebase.database();
         isCloudSync = true;
         updateSyncBadge();
+        startRealtimeGameSync();
       } catch (e) {
         isCloudSync = false;
         updateSyncBadge();
       }
     }
 
-    function syncLiveNow() {
-      if (!isCloudSync || !fbRtdb) {
-        initFirebaseSync();
-      }
-      if (!isCloudSync || !fbRtdb) {
-        showToast('Add your Firebase API key for Live Sync (using local data).', 'warning');
-        renderAdminPanel();
-        return;
-      }
-      showToast('Syncing live data...', 'success');
-      fbRtdb.ref('users').once('value').then(function (snap) {
-        var val = snap.val();
-        if (val && typeof val === 'object') {
-          try {
-            localStorage.setItem(USERS_KEY, JSON.stringify(val));
-            Object.keys(val).forEach(function (k) {
-              var u = val[k] || {};
-              localStorage.setItem(STATE_PREFIX + k, JSON.stringify({
-                balance: Number(u.balance || 0),
-                referralCode: u.referralCode || ''
-              }));
-            });
-          } catch (e) {}
+    function startRealtimeGameSync() {
+      if (!isCloudSync || !fbRtdb) return;
+      fbRtdb.ref('games').on('value', function (gSnap) {
+        var gVal = gSnap && gSnap.val ? gSnap.val() : null;
+        if (gVal && typeof gVal === 'object') {
+          var gArr = Object.keys(gVal).map(function (k) {
+            return Object.assign({ id: k }, gVal[k] || {});
+          });
+          saveCustomGames(gArr);
+          renderAdminPanel();
         }
-        renderAdminPanel();
-        showToast('Live data synced!', 'success');
-      }).catch(function () {
-        showToast('Live sync failed. Check Firebase rules/key.', 'error');
-        renderAdminPanel();
       });
     }
 
@@ -572,14 +554,19 @@
     }
 
     function getCustomGames() {
+      var defaults = [
+        { id: 'aviator_crash', name: 'Aviator Crash', category: 'Crash', icon: '✈️', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>✈️ Aviator Crash</h2><p>Built-in User Panel game.</p></div>' },
+        { id: 'mines_deluxe', name: 'Mines Deluxe', category: 'Originals', icon: '💎', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>💎 Mines Deluxe</h2><p>Built-in User Panel game.</p></div>' },
+        { id: 'chicken_road', name: 'Chicken Road', category: 'Originals', icon: '🐔', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>🐔 Chicken Road</h2><p>Built-in User Panel game.</p></div>' }
+      ];
       try {
         var raw = localStorage.getItem(GAMES_KEY);
         if (raw) {
           var arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return arr;
+          if (Array.isArray(arr) && arr.length > 0) return arr;
         }
       } catch (e) {}
-      return [];
+      return defaults;
     }
 
     function saveCustomGames(arr) {
@@ -596,6 +583,23 @@
         }
       } catch (e) {}
       return defaults;
+    }
+
+    function adminPushGamesToCloud() {
+      if (!isCloudSync || !fbRtdb) {
+        showToast('Add your Firebase API key first to sync games.', 'warning');
+        return;
+      }
+      var games = getCustomGames();
+      var obj = {};
+      games.forEach(function (g) {
+        if (g && g.id) obj[g.id] = g;
+      });
+      fbRtdb.ref('games').set(obj).then(function () {
+        showToast('Synced ' + games.length + ' games to User Panel!', 'success');
+      }).catch(function () {
+        showToast('Failed to sync games. Check Firebase rules.', 'error');
+      });
     }
 
     function saveGameCategories(arr) {
@@ -1476,4 +1480,3 @@
   </script>
 </body>
 </html>
-```
