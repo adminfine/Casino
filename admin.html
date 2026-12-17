@@ -560,6 +560,7 @@
           });
           saveCustomGames(gArr);
         } else {
+          // If Firebase games/ is empty, keep local list cleared only when explicitly deleted
           saveCustomGames([]);
         }
         renderAdminPanel();
