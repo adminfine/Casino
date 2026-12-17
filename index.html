@@ -1,13 +1,23 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BetX — Casino &amp; Wallet</title>
+
+  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter Google Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Compat SDK v10.14.1 via CDN (No npm required) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -88,14 +98,14 @@
   <!-- Full-Screen Edge-to-Edge Shell -->
   <div class="w-full min-h-screen bg-[#0d1520] relative pb-28">
 
-    <!-- Sticky Top Header (Matches Screenshot: BetX left, ₹0.00 pill + GO avatar right) -->
+    <!-- Sticky Top Header -->
     <header class="sticky top-0 z-40 w-full bg-[#16202c] border-b border-[#243447]">
       <div class="w-full max-w-[520px] mx-auto px-4 h-14 flex items-center justify-between gap-2">
         <button type="button" onclick="switchView('lobby')" class="focus:outline-none active:scale-95 transition-transform">
           <span class="text-2xl font-black italic tracking-tight text-white font-serif select-none">BetX</span>
         </button>
 
-        <!-- Always-Visible Balance Pill + Blue GO Avatar -->
+        <!-- Balance Pill + GO Avatar -->
         <div class="flex items-center gap-2 relative" id="account-menu-wrap">
           <button type="button" onclick="handleBalanceClick()" class="flex items-center gap-1.5 bg-[#0d1520] border-[1.5px] border-[#00e701] rounded-full px-3 py-1.5 text-xs font-extrabold tabular-nums text-white shadow-sm shadow-emerald-950/40 active:scale-95 transition-transform">
             <span class="w-2 h-2 rounded-full bg-[#00e701] animate-pulse"></span>
@@ -106,61 +116,50 @@
             <span id="user-avatar">GO</span>
           </button>
 
-          <!-- Stake-style 11-Item Floating Account Dropdown Menu (When Logged In) -->
+          <!-- Stake-style 11-Item Floating Account Dropdown Menu -->
           <div id="account-dropdown" class="hidden absolute right-0 top-[calc(100%+12px)] w-52 rounded-xl bg-[#1a2c38] border border-[#243447] shadow-2xl shadow-black/70 py-1.5 z-[120]">
             <div class="w-3 h-3 bg-[#1a2c38] border-l border-t border-[#243447] rotate-45 absolute -top-[7px] right-2.5 pointer-events-none"></div>
 
-            <!-- 1. Wallet -->
             <button type="button" onclick="accountMenuAction('wallet')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 0-3 3H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3h-3a3 3 0 0 0-3-3zm-1 3a1 1 0 1 1 2 0h-2zm6 10a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
               <span>Wallet</span>
             </button>
-            <!-- 2. Vault -->
             <button type="button" onclick="accountMenuAction('vault')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2v1.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5V19H9v1.5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5V19a2 2 0 0 1-2-2V5zm8 3a2.5 2.5 0 0 0-1 4.79V15a1 1 0 1 0 2 0v-2.21A2.5 2.5 0 0 0 12 8z"/></svg>
               <span>Vault</span>
             </button>
-            <!-- 3. VIP -->
             <button type="button" onclick="accountMenuAction('vip')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v2h2a1 1 0 0 1 1 1v2a4 4 0 0 1-3.32 3.94A6 6 0 0 1 13 15.92V19h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-3.08A6 6 0 0 1 6.32 11.94 4 4 0 0 1 3 8V6a1 1 0 0 1 1-1h2V3zm-1 4v1a2 2 0 0 0 1.24 1.85A6 6 0 0 1 6 8V7H5zm14 0h-1v1a6 6 0 0 1-.24 1.85A2 2 0 0 0 19 8V7zm-7-.25.9 1.82 2.01.29-1.45 1.42.34 2L12 11.33l-1.8.95.34-2-1.45-1.42 2.01-.29L12 6.75z"/></svg>
               <span>VIP</span>
             </button>
-            <!-- 4. Affiliate -->
             <button type="button" onclick="accountMenuAction('affiliate')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-2.99-3c0 .24.04.47.09.7L8.04 9.81A3 3 0 0 0 6 9a3 3 0 1 0 0 6c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"/></svg>
-              <span>Affiliate</span>
+              <span>Affiliate / Refer</span>
             </button>
-            <!-- 5. Statistics -->
             <button type="button" onclick="accountMenuAction('statistics')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M5 12a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8zm5-7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V5zm5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9z"/></svg>
               <span>Statistics</span>
             </button>
-            <!-- 6. Transactions -->
             <button type="button" onclick="accountMenuAction('transactions')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H5zm2 4h2v2H7V8zm4 0h6v2h-6V8zm-4 4h2v2H7v-2zm4 0h6v2h-6v-2zm-4 4h2v2H7v-2zm4 0h6v2h-6v-2z"/></svg>
               <span>Transactions</span>
             </button>
-            <!-- 7. My Bets -->
             <button type="button" onclick="accountMenuAction('mybets')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a1 1 0 0 0-1-1h-2V5a2 2 0 0 0-2-2H5zm2 4h7v2H7V7zm0 4h7v2H7v-2zm0 4h5v2H7v-2zm11 4V9h1v10a1 1 0 0 1-1 1v-1z"/></svg>
               <span>My Bets</span>
             </button>
-            <!-- 8. Settings -->
             <button type="button" onclick="accountMenuAction('settings')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94a7.43 7.43 0 0 0 .05-.94 7.43 7.43 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.14 7.14 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54a7.14 7.14 0 0 0-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.43 7.43 0 0 0-.05.94 7.43 7.43 0 0 0 .05.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54a.5.5 0 0 0 .5.42h3.84a.5.5 0 0 0 .5-.42l.36-2.54a7.14 7.14 0 0 0 1.62-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
               <span>Settings</span>
             </button>
-            <!-- 9. BetX Smart -->
             <button type="button" onclick="accountMenuAction('smart')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1 14-4-4 1.41-1.41L11 13.17l4.59-4.58L17 10l-6 6z"/></svg>
               <span>BetX Smart</span>
             </button>
-            <!-- 10. Live support -->
             <button type="button" onclick="accountMenuAction('support')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h2v-7H5v-1a7 7 0 0 1 14 0v1h-3v7h1a3 3 0 0 1-3 3h-2v2h2a5 5 0 0 0 5-5v-8a9 9 0 0 0-9-9z"/></svg>
               <span>Live support</span>
             </button>
-            <!-- 11. Sign Out -->
             <button type="button" onclick="accountMenuAction('signout')" class="w-full px-4 py-2.5 flex items-center gap-3 text-left text-sm font-bold text-white hover:bg-[#243447]/70 transition-colors">
               <svg class="w-[18px] h-[18px] text-[#94a3b8] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3a1 1 0 0 0-1 1v4h2V5h8v14h-8v-3H9v4a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H10zm1.7 5.3-1.4-1.4L5.2 12l5.1 5.1 1.4-1.4L9 13h7v-2H9l2.7-2.7z"/></svg>
               <span>Sign Out</span>
@@ -174,7 +173,7 @@
     <main class="w-full max-w-[520px] mx-auto px-4 pt-4 space-y-5">
 
       <!-- ========================================================= -->
-      <!-- VIEW 1: HOME / LOBBY (No guest banner, exact screenshot)  -->
+      <!-- VIEW 1: HOME / LOBBY                                      -->
       <!-- ========================================================= -->
       <section id="view-lobby" class="space-y-4">
         <!-- Two Bright Blue Feature Cards -->
@@ -211,21 +210,11 @@
 
         <!-- Category Filter Pills -->
         <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-          <button type="button" data-cat-btn="all" onclick="filterByCategory('all')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#1677ff] text-white text-[11px] font-bold whitespace-nowrap border border-[#1677ff] transition-colors shrink-0">
-            All Games
-          </button>
-          <button type="button" data-cat-btn="originals" onclick="filterByCategory('originals')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#16202c] text-bx-muted hover:text-white text-[11px] font-semibold whitespace-nowrap border border-[#243447] transition-colors shrink-0">
-            Originals
-          </button>
-          <button type="button" data-cat-btn="casino" onclick="filterByCategory('casino')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#16202c] text-bx-muted hover:text-white text-[11px] font-semibold whitespace-nowrap border border-[#243447] transition-colors shrink-0">
-            Casino
-          </button>
-          <button type="button" data-cat-btn="crash" onclick="filterByCategory('crash')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#16202c] text-bx-muted hover:text-white text-[11px] font-semibold whitespace-nowrap border border-[#243447] transition-colors shrink-0">
-            Crash
-          </button>
-          <button type="button" data-cat-btn="instant" onclick="filterByCategory('instant')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#16202c] text-bx-muted hover:text-white text-[11px] font-semibold whitespace-nowrap border border-[#243447] transition-colors shrink-0">
-            Instant Win
-          </button>
+          <button type="button" data-cat-btn="all" onclick="filterByCategory('all')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#1677ff] text-white text-[11px] font-bold whitespace-nowrap border border-[#1677ff] transition-colors shrink-0">All Games</button>
+          <button type="button" data-cat-btn="originals" onclick="filterByCategory('originals')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#16202c] text-bx-muted hover:text-white text-[11px] font-semibold whitespace-nowrap border border-[#243447] transition-colors shrink-0">Originals</button>
+          <button type="button" data-cat-btn="casino" onclick="filterByCategory('casino')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#16202c] text-bx-muted hover:text-white text-[11px] font-semibold whitespace-nowrap border border-[#243447] transition-colors shrink-0">Casino</button>
+          <button type="button" data-cat-btn="crash" onclick="filterByCategory('crash')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#16202c] text-bx-muted hover:text-white text-[11px] font-semibold whitespace-nowrap border border-[#243447] transition-colors shrink-0">Crash</button>
+          <button type="button" data-cat-btn="instant" onclick="filterByCategory('instant')" class="cat-pill px-3.5 py-1.5 rounded-full bg-[#16202c] text-bx-muted hover:text-white text-[11px] font-semibold whitespace-nowrap border border-[#243447] transition-colors shrink-0">Instant Win</button>
         </div>
 
         <!-- Games For You (3-column tall gradient cards) -->
@@ -294,7 +283,6 @@
             </div>
           </div>
 
-          <!-- Segmented Deposit / Withdraw Toggle -->
           <div class="grid grid-cols-2 bg-[#0d1520] p-1 rounded-full border border-[#243447]">
             <button type="button" id="wtab-deposit" onclick="switchWalletTab('deposit')" class="py-2 rounded-full text-xs font-bold bg-[#1c2a3a] text-white transition-all shadow-sm">Deposit</button>
             <button type="button" id="wtab-withdraw" onclick="switchWalletTab('withdraw')" class="py-2 rounded-full text-xs font-semibold text-bx-muted hover:text-white transition-all">Withdraw</button>
@@ -585,7 +573,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- REFER & EARN MODAL                                        -->
+  <!-- REFER & EARN MODAL (With Live Sync Badge + Preview Mode)  -->
   <!-- ========================================================= -->
   <div id="referral-modal" class="fixed inset-0 z-[107] hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-sm rounded-2xl bg-[#16202c] border border-[#243447] p-5 shadow-2xl space-y-4">
@@ -627,7 +615,10 @@
       </div>
 
       <div class="space-y-1.5">
-        <div class="text-[11px] font-bold text-bx-muted">Recent Referrals</div>
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold text-bx-muted">Recent Referrals</span>
+          <span id="ref-sync-badge" class="text-[10px] font-bold text-amber-400">Add API Key / Local Sync</span>
+        </div>
         <div id="ref-recent-list" class="max-h-36 overflow-y-auto space-y-1.5 text-xs"></div>
       </div>
     </div>
@@ -714,7 +705,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- SIGN IN & REGISTER MODAL (Single-handler forms)           -->
+  <!-- SIGN IN & REGISTER MODAL                                  -->
   <!-- ========================================================= -->
   <div id="auth-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-sm rounded-2xl bg-[#16202c] border border-[#243447] p-5 shadow-2xl space-y-4">
@@ -728,7 +719,6 @@
         <button type="button" id="atab-register" onclick="switchAuthTab('register')" class="py-1.5 rounded-full text-xs font-semibold text-bx-muted hover:text-white transition-all">Register</button>
       </div>
 
-      <!-- SIGN IN FORM (single onsubmit handler only) -->
       <form id="auth-form-signin" onsubmit="return handleSignIn(event);" class="space-y-3" novalidate>
         <div>
           <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="signin-username">Username</label>
@@ -747,7 +737,6 @@
         <div class="text-center text-[11px] text-bx-muted pt-1">Don't have an account? <button type="button" onclick="switchAuthTab('register')" class="text-blue-400 font-bold hover:underline">Register</button></div>
       </form>
 
-      <!-- REGISTER FORM (single onsubmit handler only) -->
       <form id="auth-form-register" onsubmit="return handleRegister(event);" class="hidden space-y-3" novalidate>
         <div>
           <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="reg-username">Username</label>
@@ -769,7 +758,7 @@
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="reg-ref">Referral Code (Optional)</label>
-          <input id="reg-ref" type="text" oninput="this.value = this.value.toUpperCase(); clearAuthMsg();" placeholder="e.g. BETX-DEMO" class="w-full px-3 py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-xs font-bold tracking-wider uppercase text-white placeholder-bx-muted/60 focus:outline-none focus:border-[#00e701]" />
+          <input id="reg-ref" type="text" oninput="this.value = this.value.toUpperCase(); clearAuthMsg();" placeholder="e.g. BETX-DEMO or DEMO" class="w-full px-3 py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-xs font-bold tracking-wider uppercase text-white placeholder-bx-muted/60 focus:outline-none focus:border-[#00e701]" />
         </div>
         <div id="reg-inline-msg" class="hidden text-[11px] font-semibold"></div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-[#000000] text-xs font-extrabold transition-colors">Create Account</button>
@@ -915,7 +904,7 @@
 
   <script>
     // =========================================================================
-    // FIREBASE CONFIGURATION (Optional - Replace placeholders to enable cloud)
+    // FIREBASE REALTIME DATABASE CONFIG (Replace YOUR_API_KEY for live sync)
     // =========================================================================
     var FIREBASE_CONFIG = {
       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
@@ -933,10 +922,9 @@
     var PENDING_KEY = 'betx_pending_deposits';
 
     var fbApp = null;
-    var fbAuth = null;
-    var fbDb = null;
-    var fbUser = null;
+    var fbRtdb = null;
     var isCloudSync = false;
+    var liveRefListenerRef = null;
 
     var GATEWAY_DATA = {
       upi: {
@@ -1063,11 +1051,8 @@
         for (var i = 0; i < controls.length; i++) {
           var el = controls[i];
           el.disabled = locked;
-          if (locked) {
-            el.classList.add('opacity-50', 'cursor-not-allowed');
-          } else {
-            el.classList.remove('opacity-50', 'cursor-not-allowed');
-          }
+          if (locked) el.classList.add('opacity-50', 'cursor-not-allowed');
+          else el.classList.remove('opacity-50', 'cursor-not-allowed');
         }
       }
     }
@@ -1115,12 +1100,130 @@
     }
 
     // -------------------------------------------------------------------------
-    // Per-User Isolated State & Authentication
+    // Referral Helpers & Firebase Realtime Database Sync
     // -------------------------------------------------------------------------
+    function normalizeRefCode(code) {
+      return String(code || '').trim().toUpperCase().replace(/^BETX-/, '').replace(/[^A-Z0-9]/g, '');
+    }
+
     function makeReferralCode(username) {
       var clean = String(username || 'PLAYER').toUpperCase().replace(/[^A-Z0-9]/g, '');
       return 'BETX-' + (clean || 'PLAYER');
     }
+
+    function isFirebaseConfigured() {
+      return FIREBASE_CONFIG &&
+        typeof FIREBASE_CONFIG.apiKey === 'string' &&
+        FIREBASE_CONFIG.apiKey.trim() !== '' &&
+        FIREBASE_CONFIG.apiKey.indexOf('YOUR_') !== 0 &&
+        typeof FIREBASE_CONFIG.databaseURL === 'string' &&
+        FIREBASE_CONFIG.databaseURL.indexOf('firebaseio.com') !== -1;
+    }
+
+    function initFirebaseSync() {
+      if (!isFirebaseConfigured() || typeof firebase === 'undefined') {
+        renderReferralModalStats();
+        return;
+      }
+      try {
+        fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+        fbRtdb = firebase.database();
+        isCloudSync = true;
+        if (isLoggedIn && currentUsername) {
+          syncCurrentUserToRtdb();
+          attachLiveReferralListener();
+        }
+        renderReferralModalStats();
+      } catch (e) {
+        isCloudSync = false;
+      }
+    }
+
+    function syncCurrentUserToRtdb() {
+      if (!isCloudSync || !fbRtdb || !isLoggedIn || !currentUsername) return;
+      var key = currentUsername.toLowerCase().trim();
+      var code = referralCode || makeReferralCode(currentUsername);
+      var bare = normalizeRefCode(code);
+      var payload = {
+        username: currentUsername,
+        balance: balance,
+        referralCode: code,
+        referralCount: referralCount,
+        referralEarnings: referralEarnings,
+        referrals: referrals,
+        updatedAt: Date.now()
+      };
+      fbRtdb.ref('users/' + key).update(payload).catch(function () {});
+      if (bare) {
+        fbRtdb.ref('referralCodes/' + bare).set(key).catch(function () {});
+      }
+    }
+
+    function detachLiveReferralListener() {
+      if (liveRefListenerRef) {
+        try { liveRefListenerRef.off(); } catch (e) {}
+        liveRefListenerRef = null;
+      }
+    }
+
+    function attachLiveReferralListener() {
+      detachLiveReferralListener();
+      if (!isCloudSync || !fbRtdb || !isLoggedIn || !currentUsername) return;
+      var key = currentUsername.toLowerCase().trim();
+      liveRefListenerRef = fbRtdb.ref('users/' + key);
+      liveRefListenerRef.on('value', function (snap) {
+        var data = snap.val();
+        if (!data) return;
+        referralCount = Number(data.referralCount || 0);
+        referralEarnings = Number(data.referralEarnings || 0);
+        if (Array.isArray(data.referrals)) referrals = data.referrals;
+        if (typeof data.balance === 'number' && data.balance > balance) {
+          balance = data.balance;
+        }
+        saveUserState();
+        updateUI();
+        renderReferralModalStats();
+      });
+    }
+
+    function renderReferralModalStats() {
+      var countEl = document.getElementById('ref-stat-count');
+      var earnEl = document.getElementById('ref-stat-earnings');
+      var listEl = document.getElementById('ref-recent-list');
+      var badgeEl = document.getElementById('ref-sync-badge');
+
+      var displayCount = Math.max(Number(referralCount || 0), Array.isArray(referrals) ? referrals.length : 0);
+      var displayEarn = Math.max(Number(referralEarnings || 0), displayCount * 250);
+
+      if (badgeEl) {
+        if (isCloudSync && fbRtdb) {
+          badgeEl.textContent = '● Live Sync';
+          badgeEl.className = 'text-[10px] font-bold text-[#00e701]';
+        } else {
+          badgeEl.textContent = 'Add API Key / Local Sync';
+          badgeEl.className = 'text-[10px] font-bold text-amber-400';
+        }
+      }
+      if (countEl) countEl.textContent = String(displayCount);
+      if (earnEl) earnEl.textContent = fmtINR(displayEarn);
+      if (listEl) {
+        listEl.innerHTML = (!referrals || referrals.length === 0)
+          ? '<div class="text-center text-bx-muted py-4 bg-[#0d1520] rounded-xl border border-[#243447]">No referrals yet. Share your link to start earning!</div>'
+          : referrals.map(function (r) {
+              return '<div class="flex items-center justify-between bg-[#0d1520] border border-[#243447] rounded-xl px-3 py-2">' +
+                '<div class="min-w-0">' +
+                  '<div class="font-bold text-white truncate">' + escHtml(r.username) + '</div>' +
+                  '<div class="text-[10px] text-bx-muted">' + escHtml(r.date || '') + '</div>' +
+                '</div>' +
+                '<span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-extrabold text-[#00e701] tabular-nums shrink-0">+' + fmtINR(r.reward || 250) + '</span>' +
+              '</div>';
+            }).join('');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Per-User Isolated State & Authentication
+    // -------------------------------------------------------------------------
     function getStateKey(username) { return STATE_PREFIX + String(username || 'guest').toLowerCase().trim(); }
     function getUsers() {
       try { var u = JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); return (u && typeof u === 'object') ? u : {}; }
@@ -1202,7 +1305,11 @@
       if (!users[key] || users[key].password !== p) { showAuthMsg('signin-inline-msg', 'Invalid username or password.', true); return false; }
       isLoggedIn = true; currentUsername = users[key].username || u;
       localStorage.setItem(SESSION_KEY, currentUsername);
-      loadStateForUser(currentUsername); updateUI(); closeModal('auth-modal');
+      loadStateForUser(currentUsername);
+      updateUI();
+      closeModal('auth-modal');
+      syncCurrentUserToRtdb();
+      attachLiveReferralListener();
       showToast('Welcome back, ' + currentUsername + '!', 'success');
       return false;
     }
@@ -1213,39 +1320,55 @@
       var u = (document.getElementById('reg-username').value || '').trim();
       var p = (document.getElementById('reg-password').value || '');
       var c = (document.getElementById('reg-confirm').value || '');
-      var ref = (document.getElementById('reg-ref').value || '').trim().toUpperCase();
+      var rawRef = (document.getElementById('reg-ref').value || '').trim().toUpperCase();
+      var normRef = normalizeRefCode(rawRef);
+
       if (u.length < 3) { showAuthMsg('reg-inline-msg', 'Username must be at least 3 characters.', true); return false; }
       if (p.length < 4) { showAuthMsg('reg-inline-msg', 'Password must be at least 4 characters.', true); return false; }
       if (p !== c) { showAuthMsg('reg-inline-msg', 'Passwords do not match.', true); return false; }
+
       var users = getUsers(); var key = u.toLowerCase();
       if (users[key]) { showAuthMsg('reg-inline-msg', 'Username already exists.', true); return false; }
+
       users[key] = { username: u, password: p, createdAt: Date.now() };
       saveUsers(users);
+
       isLoggedIn = true; currentUsername = u;
       localStorage.setItem(SESSION_KEY, currentUsername);
       loadStateForUser(currentUsername);
-      if (ref) {
-        referredBy = ref; balance = 100;
-        transactions.unshift({ id: 'refb_' + Date.now(), type: 'Referral Bonus', method: 'Promo', amount: 100, ref: ref, status: 'Completed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() });
 
-        // Find the referrer in localStorage and credit ₹250 + count + history
+      if (normRef && normRef !== normalizeRefCode(u)) {
+        referredBy = rawRef || ('BETX-' + normRef);
+        balance = 100;
+        transactions.unshift({
+          id: 'refb_' + Date.now(),
+          type: 'Referral Bonus',
+          method: 'Promo',
+          amount: 100,
+          ref: referredBy,
+          status: 'Completed',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAt: Date.now()
+        });
+
+        // Credit referrer locally across betx_users + betx_state_*
         var allUsers = getUsers();
+        var matchedKey = null;
         for (var uk in allUsers) {
           if (!allUsers.hasOwnProperty(uk)) continue;
           var rName = allUsers[uk].username || uk;
-          if (rName.toLowerCase() === u.toLowerCase()) continue; // prevent self-referral
-
-          var rKey = getStateKey(rName);
+          if (rName.toLowerCase() === u.toLowerCase()) continue;
           var rState = null;
-          try { rState = JSON.parse(localStorage.getItem(rKey) || 'null'); } catch (err) {}
-
-          var expectedCode = (rState && rState.referralCode) ? rState.referralCode.toUpperCase() : makeReferralCode(rName);
-          if (expectedCode === ref) {
+          try { rState = JSON.parse(localStorage.getItem(getStateKey(rName)) || 'null'); } catch (err) {}
+          var codeA = normalizeRefCode(rName);
+          var codeB = rState && rState.referralCode ? normalizeRefCode(rState.referralCode) : codeA;
+          if (normRef === codeA || normRef === codeB) {
+            matchedKey = rName;
             if (!rState) {
               rState = {
                 balance: 0, vaultBalance: 0, vaultPin: '',
                 transactions: [], betHistory: [], redeemedCodes: [],
-                referralCode: expectedCode, referralCount: 0,
+                referralCode: makeReferralCode(rName), referralCount: 0,
                 referralEarnings: 0, referrals: [], referredBy: ''
               };
             }
@@ -1253,11 +1376,7 @@
             rState.referralCount = Number(rState.referralCount || 0) + 1;
             rState.referralEarnings = Number((Number(rState.referralEarnings || 0) + 250).toFixed(2));
             if (!Array.isArray(rState.referrals)) rState.referrals = [];
-            rState.referrals.unshift({
-              username: u,
-              reward: 250,
-              date: new Date().toLocaleDateString()
-            });
+            rState.referrals.unshift({ username: u, reward: 250, date: new Date().toLocaleDateString() });
             if (!Array.isArray(rState.transactions)) rState.transactions = [];
             rState.transactions.unshift({
               id: 'refr_' + Date.now(),
@@ -1269,13 +1388,37 @@
               time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               createdAt: Date.now()
             });
-            try { localStorage.setItem(rKey, JSON.stringify(rState)); } catch (err) {}
+            try { localStorage.setItem(getStateKey(rName), JSON.stringify(rState)); } catch (err) {}
             break;
           }
         }
+
+        // Atomic credit in Firebase Realtime Database if configured
+        if (isCloudSync && fbRtdb) {
+          fbRtdb.ref('referralCodes/' + normRef).once('value').then(function (snap) {
+            var targetKey = snap.val() || (matchedKey ? matchedKey.toLowerCase() : normRef.toLowerCase());
+            if (!targetKey || targetKey === u.toLowerCase()) return;
+            fbRtdb.ref('users/' + targetKey).transaction(function (curr) {
+              if (!curr) {
+                curr = { username: targetKey, balance: 0, referralCount: 0, referralEarnings: 0, referrals: [] };
+              }
+              curr.balance = Number((Number(curr.balance || 0) + 250).toFixed(2));
+              curr.referralCount = Number(curr.referralCount || 0) + 1;
+              curr.referralEarnings = Number((Number(curr.referralEarnings || 0) + 250).toFixed(2));
+              if (!Array.isArray(curr.referrals)) curr.referrals = [];
+              curr.referrals.unshift({ username: u, reward: 250, date: new Date().toLocaleDateString() });
+              return curr;
+            }).catch(function () {});
+          }).catch(function () {});
+        }
       }
-      saveUserState(); updateUI(); closeModal('auth-modal');
-      showToast('Account created! Welcome, ' + currentUsername + '!', 'success');
+
+      saveUserState();
+      updateUI();
+      closeModal('auth-modal');
+      syncCurrentUserToRtdb();
+      attachLiveReferralListener();
+      showToast('Account created! Welcome, ' + currentUsername + (referredBy ? ' (+₹100 bonus!)' : '!'), 'success');
       return false;
     }
 
@@ -1289,14 +1432,11 @@
 
     function logoutUser() {
       saveUserState();
+      detachLiveReferralListener();
       isLoggedIn = false;
       currentUsername = 'Player';
-      balance = 0;
-      vaultBalance = 0;
-      vaultPin = '';
-      transactions = [];
-      betHistory = [];
-      redeemedCodes = [];
+      balance = 0; vaultBalance = 0; vaultPin = '';
+      transactions = []; betHistory = []; redeemedCodes = [];
       localStorage.removeItem(SESSION_KEY);
       var chat = document.getElementById('chat-drawer');
       if (chat) chat.classList.add('hidden');
@@ -1318,7 +1458,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // Account Dropdown Menu (Stake-style floating card)
+    // Account Dropdown Menu
     // -------------------------------------------------------------------------
     function toggleAccountMenu(e) {
       if (e && e.stopPropagation) e.stopPropagation();
@@ -1340,21 +1480,13 @@
 
     function accountMenuAction(action) {
       closeAccountMenu();
-      if (action === 'wallet') {
-        switchView('wallet');
-      } else if (action === 'vault') {
-        openVaultModal();
-      } else if (action === 'vip' || action === 'statistics') {
-        openProfileModal();
-      } else if (action === 'affiliate') {
-        openReferralModal();
-      } else if (action === 'transactions') {
-        openHistory();
-        switchHistoryTab('tx');
-      } else if (action === 'mybets') {
-        openHistory();
-        switchHistoryTab('bets');
-      } else if (action === 'settings') {
+      if (action === 'wallet') switchView('wallet');
+      else if (action === 'vault') openVaultModal();
+      else if (action === 'vip' || action === 'statistics') openProfileModal();
+      else if (action === 'affiliate') openReferralModal();
+      else if (action === 'transactions') { openHistory(); switchHistoryTab('tx'); }
+      else if (action === 'mybets') { openHistory(); switchHistoryTab('bets'); }
+      else if (action === 'settings') {
         openVaultModal();
         var pinPanel = document.getElementById('vault-pin-setup-panel');
         if (pinPanel) pinPanel.classList.remove('hidden');
@@ -1363,51 +1495,46 @@
       } else if (action === 'support') {
         var chatEl = document.getElementById('chat-drawer');
         if (chatEl && chatEl.classList.contains('hidden')) toggleChat();
-      } else if (action === 'signout') {
-        logoutUser();
-      }
+      } else if (action === 'signout') logoutUser();
     }
 
     function openProfileModal() {
       if (!requireLogin('Profile')) return;
-      var av = document.getElementById('profile-avatar');
-      var un = document.getElementById('profile-username');
-      var bal = document.getElementById('profile-balance');
-      var tb = document.getElementById('stat-total-bets');
-      var tw = document.getElementById('stat-total-wagered');
-      var bw = document.getElementById('stat-biggest-win');
-      var gc = document.getElementById('stat-gift-codes');
-      if (av) av.textContent = (currentUsername || 'BX').slice(0, 2).toUpperCase();
-      if (un) un.textContent = currentUsername || 'Player';
-      if (bal) bal.textContent = fmtINR(balance);
+      document.getElementById('profile-avatar').textContent = (currentUsername || 'BX').slice(0, 2).toUpperCase();
+      document.getElementById('profile-username').textContent = currentUsername || 'Player';
+      document.getElementById('profile-balance').textContent = fmtINR(balance);
       var totalWagered = 0, biggestWin = 0;
       for (var i = 0; i < betHistory.length; i++) {
         totalWagered += Number(betHistory[i].bet || 0);
         if (Number(betHistory[i].payout || 0) > biggestWin) biggestWin = Number(betHistory[i].payout || 0);
       }
-      if (tb) tb.textContent = String(betHistory.length);
-      if (tw) tw.textContent = fmtINR(totalWagered);
-      if (bw) bw.textContent = fmtINR(biggestWin);
-      if (gc) gc.textContent = String(redeemedCodes.length);
+      document.getElementById('stat-total-bets').textContent = String(betHistory.length);
+      document.getElementById('stat-total-wagered').textContent = fmtINR(totalWagered);
+      document.getElementById('stat-biggest-win').textContent = fmtINR(biggestWin);
+      document.getElementById('stat-gift-codes').textContent = String(redeemedCodes.length);
       openModal('profile-modal');
     }
 
     function openReferralModal() {
       if (!requireLogin('Refer & Earn')) return;
+      loadStateForUser(currentUsername);
       var code = referralCode || makeReferralCode(currentUsername);
       var baseUrl = window.location.origin + window.location.pathname;
       if (!window.location.origin || window.location.origin === 'null') baseUrl = window.location.href.split('?')[0].split('#')[0];
       document.getElementById('ref-code-display').value = code;
       document.getElementById('ref-link-display').value = baseUrl + '?ref=' + encodeURIComponent(code);
-      document.getElementById('ref-stat-count').textContent = String(referralCount || referrals.length || 0);
-      document.getElementById('ref-stat-earnings').textContent = fmtINR(referralEarnings || 0);
-      var listEl = document.getElementById('ref-recent-list');
-      if (listEl) {
-        listEl.innerHTML = (!referrals || referrals.length === 0)
-          ? '<div class="text-center text-bx-muted py-4 bg-[#0d1520] rounded-xl border border-[#243447]">No referrals yet. Share your link to start earning!</div>'
-          : referrals.map(function (r) {
-              return '<div class="flex items-center justify-between bg-[#0d1520] border border-[#243447] rounded-xl px-3 py-2"><div class="min-w-0"><div class="font-bold text-white truncate">' + escHtml(r.username) + '</div><div class="text-[10px] text-bx-muted">' + escHtml(r.date || '') + '</div></div><span class="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-extrabold text-[#00e701] tabular-nums shrink-0">+' + fmtINR(r.reward || 250) + '</span></div>';
-            }).join('');
+      renderReferralModalStats();
+      if (isCloudSync && fbRtdb) {
+        fbRtdb.ref('users/' + currentUsername.toLowerCase()).once('value').then(function (snap) {
+          var data = snap.val();
+          if (data) {
+            referralCount = Number(data.referralCount || 0);
+            referralEarnings = Number(data.referralEarnings || 0);
+            if (Array.isArray(data.referrals)) referrals = data.referrals;
+            saveUserState();
+            renderReferralModalStats();
+          }
+        }).catch(function () {});
       }
       openModal('referral-modal');
     }
@@ -1460,15 +1587,13 @@
       if (vaultMode === 'deposit') {
         if (amt > balance) { showVaultMsg('Insufficient play balance.', true); return; }
         balance = Number((balance - amt).toFixed(2)); vaultBalance = Number((vaultBalance + amt).toFixed(2));
-        var dtx = { id: 'vlt_d_' + Date.now(), type: 'Vault Deposit', method: 'INR Vault', amount: amt, ref: 'Locked in Vault', status: 'Completed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
-        transactions.unshift(dtx); pushCloudTx(dtx);
+        transactions.unshift({ id: 'vlt_d_' + Date.now(), type: 'Vault Deposit', method: 'INR Vault', amount: amt, ref: 'Locked in Vault', status: 'Completed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() });
         showVaultMsg('Deposited ' + fmtINR(amt) + ' to Vault.', false); showToast('Moved ' + fmtINR(amt) + ' to Vault!', 'success');
       } else {
         if (amt > vaultBalance) { showVaultMsg('Insufficient vault balance.', true); return; }
         if (vaultPin && (document.getElementById('vault-withdraw-pin').value || '').trim() !== vaultPin) { showVaultMsg('Incorrect 4-digit Vault PIN.', true); return; }
         vaultBalance = Number((vaultBalance - amt).toFixed(2)); balance = Number((balance + amt).toFixed(2));
-        var wtx = { id: 'vlt_w_' + Date.now(), type: 'Vault Withdraw', method: 'INR Vault', amount: amt, ref: 'Moved to Play Balance', status: 'Completed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
-        transactions.unshift(wtx); pushCloudTx(wtx);
+        transactions.unshift({ id: 'vlt_w_' + Date.now(), type: 'Vault Withdraw', method: 'INR Vault', amount: amt, ref: 'Moved to Play Balance', status: 'Completed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() });
         document.getElementById('vault-withdraw-pin').value = '';
         showVaultMsg('Withdrew ' + fmtINR(amt) + ' from Vault.', false); showToast('Moved ' + fmtINR(amt) + ' to Play Balance!', 'success');
       }
@@ -1512,7 +1637,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // Wallet & Gateway (Deposit + Synchronized Pending Approval Queue)
+    // Wallet & Gateway
     // -------------------------------------------------------------------------
     function switchWalletTab(tab) {
       var isDep = (tab !== 'withdraw');
@@ -1544,30 +1669,17 @@
       }
     }
     function setDepAmount(val) {
-      if (isDemoUser()) {
-        showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning');
-        return;
-      }
-      document.getElementById('dep-amount').value = val;
-      updateDepositHelper();
+      if (isDemoUser()) { showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning'); return; }
+      document.getElementById('dep-amount').value = val; updateDepositHelper();
     }
     function copyDepositId() {
-      var el = document.getElementById('dep-id-value');
-      if (!el) return;
-      el.select();
-      el.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('Copied: ' + el.value, 'success');
-      } catch (e) {
-        showToast('Copy failed. Please copy manually.', 'error');
-      }
+      var el = document.getElementById('dep-id-value'); if (!el) return;
+      el.select(); el.setSelectionRange(0, 99999);
+      try { document.execCommand('copy'); showToast('Copied: ' + el.value, 'success'); }
+      catch (e) { showToast('Copy failed. Please copy manually.', 'error'); }
     }
     function autoFillUTR() {
-      if (isDemoUser()) {
-        showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning');
-        return;
-      }
+      if (isDemoUser()) { showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning'); return; }
       document.getElementById('dep-utr').value = String(Math.floor(100000000000 + Math.random() * 899999999999));
       clearDepositMsg();
     }
@@ -1575,10 +1687,7 @@
     function showDepositMsg(msg, isError) { var el = document.getElementById('dep-inline-msg'); if (!el) return; el.textContent = msg; el.className = isError ? 'mt-1.5 text-[11px] font-semibold text-red-400' : 'mt-1.5 text-[11px] font-semibold text-amber-400'; }
 
     function submitDeposit() {
-      if (isDemoUser()) {
-        showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning');
-        return;
-      }
+      if (isDemoUser()) { showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning'); return; }
       if (!requireLogin('Deposits')) return;
       clearDepositMsg();
       var amt = Number(document.getElementById('dep-amount').value);
@@ -1589,43 +1698,11 @@
       if (utr.length < 6) { showDepositMsg('Please enter a valid 12-digit UTR / Reference ID.', true); showToast('Enter a valid UTR / Reference ID.', 'error'); return; }
       var tx = { id: 'dep_' + Date.now(), type: 'Deposit', method: info.name, amount: amt, ref: utr, status: 'Pending', username: currentUsername, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
       transactions.unshift(tx);
-      try {
-        var pq = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
-        if (!Array.isArray(pq)) pq = [];
-        pq.unshift(tx);
-        localStorage.setItem(PENDING_KEY, JSON.stringify(pq));
-      } catch (e) {}
-      pushCloudTx(tx);
-      if (isCloudSync && fbDb) fbDb.collection('pendingDeposits').add(tx).catch(function () {});
       document.getElementById('dep-utr').value = '';
       saveUserState(); updateUI(); renderHistoryLists();
       showDepositMsg('Deposit request submitted! Awaiting admin approval.', false);
       showToast('Deposit request submitted! Awaiting admin approval.', 'warning');
     }
-
-    window.approvePendingDeposit = function (txIdOrRef) {
-      var found = null;
-      for (var i = 0; i < transactions.length; i++) {
-        if ((transactions[i].id === txIdOrRef || transactions[i].ref === txIdOrRef) && transactions[i].status === 'Pending') {
-          transactions[i].status = 'Completed';
-          found = transactions[i];
-          break;
-        }
-      }
-      try {
-        var pq = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
-        if (Array.isArray(pq)) {
-          pq = pq.filter(function (item) { return item.id !== txIdOrRef && item.ref !== txIdOrRef; });
-          localStorage.setItem(PENDING_KEY, JSON.stringify(pq));
-        }
-      } catch (e) {}
-      if (found) {
-        balance = Number((balance + Number(found.amount || 0)).toFixed(2));
-        saveUserState(); updateUI(); renderHistoryLists();
-        showToast('Deposit of ' + fmtINR(found.amount) + ' approved!', 'success');
-      }
-      return Boolean(found);
-    };
 
     function updateWithdrawLabels() {
       var key = document.getElementById('wd-network').value;
@@ -1635,10 +1712,7 @@
     }
     function setWdAmount(val) { document.getElementById('wd-amount').value = (val === 'max') ? Math.max(0, Math.floor(balance)) : val; }
     function submitWithdraw() {
-      if (isDemoUser()) {
-        showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning');
-        return;
-      }
+      if (isDemoUser()) { showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning'); return; }
       var amt = Number(document.getElementById('wd-amount').value);
       var dest = document.getElementById('wd-dest').value.trim();
       var key = document.getElementById('wd-network').value;
@@ -1647,8 +1721,7 @@
       if (amt > balance) { showToast('Insufficient balance for this withdrawal.', 'error'); return; }
       if (!dest) { showToast('Please enter your destination details.', 'error'); return; }
       balance -= amt;
-      var tx = { id: 'wd_' + Date.now(), type: 'Withdrawal', method: info.name, amount: amt, ref: dest, status: 'Pending', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
-      transactions.unshift(tx); pushCloudTx(tx);
+      transactions.unshift({ id: 'wd_' + Date.now(), type: 'Withdrawal', method: info.name, amount: amt, ref: dest, status: 'Pending', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() });
       document.getElementById('wd-dest').value = '';
       saveUserState(); updateUI(); renderHistoryLists();
       showToast('Withdrawal of ' + fmtINR(amt) + ' submitted (Pending).', 'info');
@@ -1680,10 +1753,8 @@
         if (redeemedCodes[i].code === code) { showGiftMsg('Code "' + code + '" has already been redeemed!', true); return; }
       }
       balance += reward;
-      var entry = { code: code, amount: reward, redeemedAt: Date.now() };
-      var tx = { id: 'gc_' + Date.now(), type: 'Gift Code', method: 'Promo Code', amount: reward, ref: code, status: 'Completed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
-      redeemedCodes.unshift(entry); transactions.unshift(tx); pushCloudTx(tx);
-      if (isCloudSync && fbDb && fbUser) fbDb.collection('users').doc(fbUser.uid).collection('redeemedCodes').add(entry).catch(function () {});
+      redeemedCodes.unshift({ code: code, amount: reward, redeemedAt: Date.now() });
+      transactions.unshift({ id: 'gc_' + Date.now(), type: 'Gift Code', method: 'Promo Code', amount: reward, ref: code, status: 'Completed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() });
       inp.value = ''; saveUserState(); updateUI(); renderRedeemedCodes(); renderHistoryLists();
       showGiftMsg('Redeemed ' + code + ' (+' + fmtINR(reward) + ')!', false); showToast('Redeemed ' + code + ' (+' + fmtINR(reward) + ')!', 'success');
     }
@@ -1706,9 +1777,8 @@
           ? '<div class="text-center text-bx-muted py-6">No transactions yet.</div>'
           : transactions.map(function (tx) {
               var isCredit = (tx.type === 'Deposit' || tx.type === 'Gift Code' || tx.type === 'Referral Bonus' || tx.type === 'Referral Reward');
-              var statusLabel = (tx.type === 'Deposit' && tx.status === 'Pending') ? 'Pending Approval' : tx.status;
               var badge = (tx.status === 'Completed') ? 'text-[#00e701] bg-emerald-500/10 border-emerald-500/30' : 'text-amber-400 bg-amber-500/10 border-amber-500/30';
-              return '<div class="flex items-center justify-between bg-[#0d1520] border border-[#243447] rounded-xl px-3 py-2"><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="font-bold text-white">' + escHtml(tx.type) + '</span><span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ' + badge + '">' + escHtml(statusLabel) + '</span></div><div class="text-[10px] text-bx-muted truncate">' + escHtml(tx.method) + (tx.ref ? ' • ' + escHtml(tx.ref) : '') + (tx.time ? ' • ' + escHtml(tx.time) : '') + '</div></div><div class="font-extrabold tabular-nums ml-2 ' + (isCredit ? 'text-[#00e701]' : 'text-amber-300') + '">' + (isCredit ? '+' : '-') + fmtINR(tx.amount) + '</div></div>';
+              return '<div class="flex items-center justify-between bg-[#0d1520] border border-[#243447] rounded-xl px-3 py-2"><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="font-bold text-white">' + escHtml(tx.type) + '</span><span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ' + badge + '">' + escHtml(tx.status) + '</span></div><div class="text-[10px] text-bx-muted truncate">' + escHtml(tx.method) + (tx.ref ? ' • ' + escHtml(tx.ref) : '') + (tx.time ? ' • ' + escHtml(tx.time) : '') + '</div></div><div class="font-extrabold tabular-nums ml-2 ' + (isCredit ? 'text-[#00e701]' : 'text-amber-300') + '">' + (isCredit ? '+' : '-') + fmtINR(tx.amount) + '</div></div>';
             }).join('');
       }
       var betEl = document.getElementById('history-list-bets');
@@ -1786,9 +1856,8 @@
     // Playable Mini-Games
     // -------------------------------------------------------------------------
     function recordBet(game, bet, mult, payout) {
-      var betObj = { game: game, bet: bet, mult: mult, payout: payout, createdAt: Date.now() };
-      betHistory.unshift(betObj); saveUserState();
-      if (isCloudSync && fbDb && fbUser) fbDb.collection('users').doc(fbUser.uid).collection('bets').add(betObj).catch(function () {});
+      betHistory.unshift({ game: game, bet: bet, mult: mult, payout: payout, createdAt: Date.now() });
+      saveUserState();
       prependWagerRow(game, isLoggedIn ? currentUsername : 'You', bet, mult, payout);
     }
     function openGame(game) {
@@ -1934,28 +2003,6 @@
     }
 
     // -------------------------------------------------------------------------
-    // Optional Non-Blocking Firebase Compat Sync
-    // -------------------------------------------------------------------------
-    function pushCloudTx(tx) { if (isCloudSync && fbDb && fbUser) fbDb.collection('users').doc(fbUser.uid).collection('transactions').add(tx).catch(function () {}); }
-    function loadScriptSafe(src, onload) { var s = document.createElement('script'); s.src = src; s.async = true; s.defer = true; s.onload = onload; document.head.appendChild(s); }
-    function isFirebaseConfigured() { return FIREBASE_CONFIG && typeof FIREBASE_CONFIG.apiKey === 'string' && FIREBASE_CONFIG.apiKey.trim() !== '' && FIREBASE_CONFIG.apiKey.indexOf('YOUR_') !== 0 && typeof FIREBASE_CONFIG.projectId === 'string' && FIREBASE_CONFIG.projectId.indexOf('YOUR_') !== 0; }
-    function initFirebaseSync() {
-      if (!isFirebaseConfigured()) return;
-      var base = 'https://www.gstatic.com/firebasejs/10.12.2/';
-      loadScriptSafe(base + 'firebase-app-compat.js', function () {
-        loadScriptSafe(base + 'firebase-auth-compat.js', function () {
-          loadScriptSafe(base + 'firebase-firestore-compat.js', function () {
-            try {
-              fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-              fbAuth = firebase.auth(); fbDb = firebase.firestore();
-              fbAuth.signInAnonymously().then(function (cred) { fbUser = cred.user; isCloudSync = true; }).catch(function () {});
-            } catch (e) {}
-          });
-        });
-      });
-    }
-
-    // -------------------------------------------------------------------------
     // Boot
     // -------------------------------------------------------------------------
     document.addEventListener('DOMContentLoaded', function () {
@@ -1975,3 +2022,4 @@
   </script>
 </body>
 </html>
+```
