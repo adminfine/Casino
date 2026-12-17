@@ -229,6 +229,7 @@
           <input id="adm-new-cat" type="text" placeholder="New category (e.g. Live Dealer)" class="flex-1 px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
           <button type="button" onclick="adminAddCategory()" class="shrink-0 px-3 py-2 rounded-xl bg-[#1677ff] hover:bg-blue-600 text-white text-xs font-bold">+ Add Cat</button>
         </div>
+        <div id="adm-cat-chips" class="flex flex-wrap gap-1.5"></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-game-icon">Icon / Emoji (fallback)</label>
@@ -258,6 +259,9 @@
         </div>
         <button type="button" onclick="adminDeleteAllGames()" class="w-full py-2 rounded-xl bg-red-600/20 border border-red-500/50 hover:bg-red-600/35 text-red-300 text-xs font-black">
           🗑️ Delete All Games
+        </button>
+        <button type="button" onclick="adminRestoreUserGames()" class="w-full py-2 rounded-xl bg-amber-500/20 border border-amber-500/50 hover:bg-amber-500/30 text-amber-300 text-xs font-black">
+          📥 Load User Panel Games (Aviator, Mines, Chicken)
         </button>
       </div>
 
@@ -364,6 +368,15 @@
         </button>
         <div id="adm-gateways-list" class="space-y-2 pt-1"></div>
       </div>
+
+      <!-- Transaction History / Audit Log -->
+      <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">📜 Transaction History / Audit Log</h2>
+          <button type="button" onclick="adminClearAuditLog()" class="text-[10px] font-bold text-red-400 hover:text-red-300">Clear</button>
+        </div>
+        <div id="adm-audit-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+      </div>
     </section>
 
     </main>
@@ -426,7 +439,7 @@
     // FIREBASE REALTIME DATABASE CONFIG (Replace YOUR_API_KEY for live sync)
     // =========================================================================
     var FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
+       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
   authDomain: "live-site-sync.firebaseapp.com",
   databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "live-site-sync",
@@ -445,6 +458,7 @@
     var GATEWAYS_KEY = 'betx_payment_gateways';
     var RISK_KEY = 'betx_risk_control';
     var ANN_KEY = 'betx_announcement';
+    var AUDIT_KEY = 'betx_audit_log';
     var pendingGameLogoData = '';
     var pendingEditLogoData = '';
     var pendingGwQrData = '';
@@ -494,10 +508,46 @@
         isCloudSync = true;
         updateSyncBadge();
         startRealtimeGameSync();
+        startRealtimeUserSync();
       } catch (e) {
         isCloudSync = false;
         updateSyncBadge();
       }
+    }
+
+    function startRealtimeUserSync() {
+      if (!isCloudSync || !fbRtdb) return;
+      fbRtdb.ref('users').on('value', function (snap) {
+        var val = snap && snap.val ? snap.val() : null;
+        if (val && typeof val === 'object') {
+          try { localStorage.setItem(USERS_KEY, JSON.stringify(val)); } catch (e) {}
+          renderAdminPanel();
+        }
+      });
+    }
+
+    function getAuditLog() {
+      try {
+        var raw = localStorage.getItem(AUDIT_KEY);
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function addAuditEntry(action, detail) {
+      var list = getAuditLog();
+      list.unshift({ action: action, detail: detail, ts: Date.now() });
+      if (list.length > 50) list = list.slice(0, 50);
+      try { localStorage.setItem(AUDIT_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function adminClearAuditLog() {
+      try { localStorage.setItem(AUDIT_KEY, '[]'); } catch (e) {}
+      showToast('Audit log cleared.', 'warning');
+      renderAdminPanel();
     }
 
     function startRealtimeGameSync() {
@@ -709,13 +759,38 @@
 
     function renderCategorySelect() {
       var sel = document.getElementById('adm-game-cat');
-      if (!sel) return;
       var cats = getGameCategories();
-      var current = sel.value;
-      sel.innerHTML = cats.map(function (c) {
-        return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>';
-      }).join('');
-      if (current && cats.indexOf(current) !== -1) sel.value = current;
+      if (sel) {
+        var current = sel.value;
+        sel.innerHTML = cats.map(function (c) {
+          return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>';
+        }).join('');
+        if (current && cats.indexOf(current) !== -1) sel.value = current;
+      }
+      var chipsEl = document.getElementById('adm-cat-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = cats.map(function (c, idx) {
+          return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0d1520] border border-[#243447] text-[10px] font-bold text-white">' +
+            escHtml(c) +
+            '<button type="button" onclick="adminDeleteCategory(' + idx + ')" class="text-red-400 hover:text-red-300 font-black leading-none ml-0.5" title="Delete category">×</button>' +
+          '</span>';
+        }).join('');
+      }
+    }
+
+    function adminDeleteCategory(idx) {
+      var cats = getGameCategories();
+      if (cats.length <= 1) {
+        showToast('At least one category is required.', 'warning');
+        return;
+      }
+      var removed = cats.splice(idx, 1)[0];
+      saveGameCategories(cats);
+      if (isCloudSync && fbRtdb) {
+        fbRtdb.ref('categories').set(cats).catch(function () {});
+      }
+      renderCategorySelect();
+      showToast('Deleted category "' + removed + '".', 'warning');
     }
 
     function adminAddCategory() {
@@ -1099,6 +1174,23 @@
           }).join('');
         }
       }
+
+      var auditEl = document.getElementById('adm-audit-list');
+      if (auditEl) {
+        var logs = getAuditLog();
+        if (logs.length === 0) {
+          auditEl.innerHTML = '<div class="text-center text-[11px] text-bx-muted py-3">No activity logged yet.</div>';
+        } else {
+          auditEl.innerHTML = logs.map(function (l) {
+            var dt = new Date(l.ts || Date.now());
+            var timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px]">' +
+              '<div class="min-w-0 truncate"><strong class="text-white">' + escHtml(l.action || 'Action') + ':</strong> <span class="text-bx-muted">' + escHtml(l.detail || '') + '</span></div>' +
+              '<span class="shrink-0 text-[10px] text-bx-muted tabular-nums">' + timeStr + '</span>' +
+            '</div>';
+          }).join('');
+        }
+      }
     }
 
     function adminAddGiftCode() {
@@ -1338,7 +1430,7 @@
       }
 
       var id = 'game_' + Date.now();
-      var gameObj = { id: id, name: name, category: category, icon: icon, logo: pendingGameLogoData || '', html: html, createdAt: Date.now() };
+      var gameObj = { id: id, name: name, category: category, icon: icon, logo: pendingGameLogoData || '', active: true, html: html, createdAt: Date.now() };
       var games = getCustomGames();
       games.unshift(gameObj);
       saveCustomGames(games);
@@ -1378,6 +1470,28 @@
         fbRtdb.ref('games').remove().catch(function () {});
       }
       showToast('All games deleted from Admin & Firebase!', 'warning');
+      renderAdminPanel();
+    }
+
+    function adminRestoreUserGames() {
+      var userDefaults = [
+        { id: 'aviator_crash', name: 'Aviator Crash', category: 'Crash', icon: '✈️', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>✈️ Aviator Crash</h2><p>Built-in User Panel game.</p></div>' },
+        { id: 'mines_deluxe', name: 'Mines Deluxe', category: 'Originals', icon: '💎', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>💎 Mines Deluxe</h2><p>Built-in User Panel game.</p></div>' },
+        { id: 'chicken_road', name: 'Chicken Road', category: 'Originals', icon: '🐔', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>🐔 Chicken Road</h2><p>Built-in User Panel game.</p></div>' }
+      ];
+      var games = getCustomGames();
+      var added = 0;
+      userDefaults.forEach(function (dg) {
+        if (!games.some(function (g) { return g.id === dg.id; })) {
+          games.push(dg);
+          added++;
+          if (isCloudSync && fbRtdb) {
+            fbRtdb.ref('games/' + dg.id).set(dg).catch(function () {});
+          }
+        }
+      });
+      saveCustomGames(games);
+      showToast(added > 0 ? ('Loaded ' + added + ' User Panel games!') : 'All User Panel games are already in the list.', added > 0 ? 'success' : 'warning');
       renderAdminPanel();
     }
 
@@ -1538,9 +1652,11 @@
             fbRtdb.ref('users/' + uKey).update({ balance: st.balance, updatedAt: Date.now() }).catch(function () {});
           }
         }
+        addAuditEntry('Approved ' + (req.type || 'Request'), (req.username || 'User') + ' • ' + fmtINR(amt));
         showToast('Approved ' + (req.type || 'request') + ' of ' + fmtINR(amt) + ' for ' + (req.username || 'User') + '!', 'success');
       } else {
         req.status = 'Rejected';
+        addAuditEntry('Rejected ' + (req.type || 'Request'), (req.username || 'User') + ' • ' + fmtINR(amt));
         showToast('Rejected ' + (req.type || 'request') + ' for ' + (req.username || 'User') + '.', 'warning');
       }
 
@@ -1570,6 +1686,7 @@
         fbRtdb.ref('users/' + uKey).update({ balance: st.balance, updatedAt: Date.now() }).catch(function () {});
       }
       if (aInput) aInput.value = '';
+      addAuditEntry(mode === 'add' ? 'Added Balance' : 'Deducted Balance', uname + ' • ' + fmtINR(amt));
       showToast((mode === 'add' ? 'Added ' : 'Deducted ') + fmtINR(amt) + ' for ' + uname, 'success');
       renderAdminPanel();
     }
