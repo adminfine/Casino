@@ -465,6 +465,7 @@
     var fbApp = null;
     var fbRtdb = null;
     var isCloudSync = false;
+    var suppressNextGameSnapshot = false;
 
     function fmtINR(val) {
       var n = Number(val || 0);
@@ -553,6 +554,10 @@
     function startRealtimeGameSync() {
       if (!isCloudSync || !fbRtdb) return;
       fbRtdb.ref('games').on('value', function (gSnap) {
+        if (suppressNextGameSnapshot) {
+          suppressNextGameSnapshot = false;
+          return;
+        }
         var gVal = gSnap && gSnap.val ? gSnap.val() : null;
         if (gVal && typeof gVal === 'object') {
           var gArr = Object.keys(gVal).map(function (k) {
@@ -603,12 +608,15 @@
       try { localStorage.setItem(PENDING_KEY, JSON.stringify(arr || [])); } catch (e) {}
     }
 
-    function getCustomGames() {
-      var defaults = [
+    function getDefaultGamesList() {
+      return [
         { id: 'aviator_crash', name: 'Aviator Crash', category: 'Crash', icon: '✈️', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>✈️ Aviator Crash</h2><p>Built-in User Panel game.</p></div>' },
         { id: 'mines_deluxe', name: 'Mines Deluxe', category: 'Originals', icon: '💎', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>💎 Mines Deluxe</h2><p>Built-in User Panel game.</p></div>' },
         { id: 'chicken_road', name: 'Chicken Road', category: 'Originals', icon: '🐔', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>🐔 Chicken Road</h2><p>Built-in User Panel game.</p></div>' }
       ];
+    }
+
+    function getCustomGames() {
       try {
         var raw = localStorage.getItem(GAMES_KEY);
         if (raw !== null) {
@@ -616,7 +624,9 @@
           if (Array.isArray(arr)) return arr;
         }
       } catch (e) {}
-      return defaults;
+      var defs = getDefaultGamesList();
+      saveCustomGames(defs);
+      return defs;
     }
 
     function saveCustomGames(arr) {
@@ -707,8 +717,9 @@
       var games = getCustomGames();
       games.unshift(gameObj);
       saveCustomGames(games);
+      suppressNextGameSnapshot = true;
       if (isCloudSync && fbRtdb) {
-        fbRtdb.ref('games/' + id).set(gameObj).catch(function () {});
+        fbRtdb.ref('games/' + id).set(gameObj).catch(function () { suppressNextGameSnapshot = false; });
       }
       showToast('Added sample game "Lucky Dice"!', 'success');
       renderAdminPanel();
@@ -1272,8 +1283,9 @@
       if (!g) return;
       g.active = (g.active === false);
       saveCustomGames(games);
+      suppressNextGameSnapshot = true;
       if (isCloudSync && fbRtdb && g.id) {
-        fbRtdb.ref('games/' + g.id).update({ active: g.active }).catch(function () {});
+        fbRtdb.ref('games/' + g.id).update({ active: g.active }).catch(function () { suppressNextGameSnapshot = false; });
       }
       showToast((g.name || 'Game') + (g.active ? ' is now LIVE.' : ' is now HIDDEN.'), 'success');
       renderAdminPanel();
@@ -1419,8 +1431,9 @@
       games.unshift(gameObj);
       saveCustomGames(games);
 
+      suppressNextGameSnapshot = true;
       if (isCloudSync && fbRtdb) {
-        fbRtdb.ref('games/' + id).set(gameObj).catch(function () {});
+        fbRtdb.ref('games/' + id).set(gameObj).catch(function () { suppressNextGameSnapshot = false; });
       }
 
       if (nameEl) nameEl.value = '';
@@ -1436,8 +1449,9 @@
       if (!target) return;
       games.splice(idx, 1);
       saveCustomGames(games);
+      suppressNextGameSnapshot = true;
       if (isCloudSync && fbRtdb && target.id) {
-        fbRtdb.ref('games/' + target.id).remove().catch(function () {});
+        fbRtdb.ref('games/' + target.id).remove().catch(function () { suppressNextGameSnapshot = false; });
       }
       showToast('Deleted "' + (target.name || 'game') + '".', 'warning');
       renderAdminPanel();
@@ -1450,19 +1464,16 @@
         return;
       }
       saveCustomGames([]);
+      suppressNextGameSnapshot = true;
       if (isCloudSync && fbRtdb) {
-        fbRtdb.ref('games').remove().catch(function () {});
+        fbRtdb.ref('games').remove().catch(function () { suppressNextGameSnapshot = false; });
       }
       showToast('All games deleted from Admin & Firebase!', 'warning');
       renderAdminPanel();
     }
 
     function adminRestoreUserGames() {
-      var userDefaults = [
-        { id: 'aviator_crash', name: 'Aviator Crash', category: 'Crash', icon: '✈️', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>✈️ Aviator Crash</h2><p>Built-in User Panel game.</p></div>' },
-        { id: 'mines_deluxe', name: 'Mines Deluxe', category: 'Originals', icon: '💎', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>💎 Mines Deluxe</h2><p>Built-in User Panel game.</p></div>' },
-        { id: 'chicken_road', name: 'Chicken Road', category: 'Originals', icon: '🐔', active: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>🐔 Chicken Road</h2><p>Built-in User Panel game.</p></div>' }
-      ];
+      var userDefaults = getDefaultGamesList();
       var games = getCustomGames();
       var added = 0;
       userDefaults.forEach(function (dg) {
@@ -1547,6 +1558,7 @@
       g.html = newHtml;
       saveCustomGames(games);
 
+      suppressNextGameSnapshot = true;
       if (isCloudSync && fbRtdb && g.id) {
         fbRtdb.ref('games/' + g.id).update({
           name: g.name,
@@ -1554,7 +1566,7 @@
           icon: g.icon,
           logo: g.logo,
           html: g.html
-        }).catch(function () {});
+        }).catch(function () { suppressNextGameSnapshot = false; });
       }
 
       closeEditGameModal();
