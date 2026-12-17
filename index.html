@@ -71,6 +71,7 @@
     .grad-aviator { background: linear-gradient(155deg, #4b1d36 0%, #8c2328 52%, #c94e16 100%); }
     .grad-mines { background: linear-gradient(155deg, #4e229e 0%, #2a3fc7 55%, #0e70e8 100%); }
     .grad-chicken { background: linear-gradient(155deg, #1b4d3e 0%, #6e2f24 55%, #c94a15 100%); }
+    .grad-custom { background: linear-gradient(155deg, #1e293b 0%, #1677ff 65%, #0ea5e9 100%); }
 
     @keyframes rowIn {
       from { opacity: 0; transform: translateY(-6px); background-color: rgba(22, 119, 255, 0.22); }
@@ -168,6 +169,18 @@
       </div>
     </header>
 
+    <!-- Broadcast Announcement Banner -->
+    <div id="announcement-banner" class="hidden w-full bg-amber-500/15 border-b border-amber-500/40 px-4 py-2 text-center text-xs font-bold text-amber-200"></div>
+
+    <!-- Maintenance Overlay -->
+    <div id="maintenance-overlay" class="hidden fixed inset-0 z-[180] bg-[#0d1520]/95 backdrop-blur-md flex items-center justify-center p-6 text-center">
+      <div class="max-w-sm rounded-2xl bg-[#16202c] border border-amber-500/40 p-6 space-y-3 shadow-2xl">
+        <div class="text-4xl">🔧</div>
+        <h2 class="text-lg font-black text-white">Under Maintenance</h2>
+        <p class="text-xs text-bx-muted leading-relaxed">BetX is briefly paused while we update games or payment gateways. Please check back shortly.</p>
+      </div>
+    </div>
+
     <!-- Main Content Area -->
     <main class="w-full max-w-[520px] mx-auto px-4 pt-4 space-y-5">
 
@@ -222,7 +235,7 @@
             <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">🔥 Games For You</h2>
             <button type="button" id="cat-reset-btn" onclick="clearSearch()" class="hidden text-[11px] font-bold text-[#1677ff] hover:underline">Show All</button>
           </div>
-          <div class="grid grid-cols-3 gap-2.5">
+          <div id="lobby-games-grid" class="grid grid-cols-3 gap-2.5">
             <button type="button" data-game-id="aviator_crash" data-title="aviator crash" data-cat="originals crash" onclick="openGame('aviator')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-aviator border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
               <span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
               <span class="text-3xl drop-shadow-md">✈️</span>
@@ -580,7 +593,7 @@
       </div>
 
       <button type="button" onclick="closeModal('profile-modal'); openReferralModal();" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#1677ff] to-[#00b0ff] hover:opacity-95 text-xs font-extrabold text-white transition-opacity flex items-center justify-center gap-1.5">
-        <span>🤝</span> Refer &amp; Earn (10% Every Deposit)
+        <span>🤝</span> Refer &amp; Earn (<span id="profile-ref-pct">10</span>% Every Deposit)
       </button>
 
       <button type="button" onclick="closeModal('profile-modal'); logoutUser();" class="w-full py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/80 border border-red-500/40 text-xs font-extrabold text-red-300 hover:text-white transition-colors">Sign Out</button>
@@ -588,7 +601,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- REFER & EARN MODAL (With Live Sync Badge + Preview Mode)  -->
+  <!-- REFER & EARN MODAL                                        -->
   <!-- ========================================================= -->
   <div id="referral-modal" class="fixed inset-0 z-[107] hidden items-center justify-center p-4 modal-backdrop">
     <div class="w-full max-w-sm rounded-2xl bg-[#16202c] border border-[#243447] p-5 shadow-2xl space-y-4">
@@ -598,7 +611,7 @@
       </div>
 
       <div class="p-3.5 rounded-xl bg-gradient-to-r from-[#1677ff]/25 via-[#1c2a3a] to-[#00e701]/20 border border-[#1677ff]/40 text-center space-y-1">
-        <div class="text-xs font-extrabold text-white">Invite friends &amp; earn <span class="text-[#00e701]">10% commission</span> on every deposit</div>
+        <div class="text-xs font-extrabold text-white">Invite friends &amp; earn <span id="ref-pct-label" class="text-[#00e701]">10%</span> commission on every deposit</div>
         <div class="text-[11px] font-semibold text-bx-muted">Friend gets <span class="text-white font-bold">₹100</span> instant welcome bonus</div>
       </div>
 
@@ -802,7 +815,7 @@
       <button type="button" onclick="redeemGiftCode()" class="w-full py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-[#000000] text-xs font-extrabold shadow-lg transition-colors">Redeem Code</button>
       <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447] space-y-2">
         <div class="text-[10px] font-bold text-bx-muted uppercase tracking-wider">Quick-Fill Demo Codes</div>
-        <div class="grid grid-cols-2 gap-1.5">
+        <div id="gift-quick-codes" class="grid grid-cols-2 gap-1.5">
           <button type="button" onclick="fillGiftCode('BETX10')" class="text-left px-2.5 py-1.5 rounded-lg bg-[#16202c] hover:bg-[#1c2a3a] border border-[#243447] text-[10px]"><span class="font-extrabold text-white block">BETX10</span><span class="text-[#00e701] font-semibold">+₹10</span></button>
           <button type="button" onclick="fillGiftCode('WELCOME20')" class="text-left px-2.5 py-1.5 rounded-lg bg-[#16202c] hover:bg-[#1c2a3a] border border-[#243447] text-[10px]"><span class="font-extrabold text-white block">WELCOME20</span><span class="text-[#00e701] font-semibold">+₹20</span></button>
           <button type="button" onclick="fillGiftCode('LUCKY50')" class="text-left px-2.5 py-1.5 rounded-lg bg-[#16202c] hover:bg-[#1c2a3a] border border-[#243447] text-[10px]"><span class="font-extrabold text-white block">LUCKY50</span><span class="text-[#00e701] font-semibold">+₹50</span></button>
@@ -920,6 +933,19 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- DYNAMIC CUSTOM HTML GAME MODAL                            -->
+  <!-- ========================================================= -->
+  <div id="modal-custom-game" class="fixed inset-0 z-[115] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-lg h-[82vh] rounded-2xl bg-[#16202c] border border-[#243447] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 bg-[#0d1520] border-b border-[#243447] flex items-center justify-between gap-2">
+        <div id="custom-game-title" class="font-black text-sm text-white truncate">🎮 Custom Game</div>
+        <button type="button" onclick="closeCustomGame()" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <iframe id="custom-game-frame" class="w-full flex-1 bg-[#0d1520] border-0" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // FIREBASE REALTIME DATABASE CONFIG (Replace YOUR_API_KEY for live sync)
@@ -938,11 +964,19 @@
     var SESSION_KEY = 'betx_session';
     var USERS_KEY = 'betx_users';
     var PENDING_KEY = 'betx_pending_deposits';
+    var GAMES_KEY = 'betx_custom_games';
+    var CATS_KEY = 'betx_game_categories';
+    var GIFTCODES_KEY = 'betx_gift_codes';
+    var SETTINGS_KEY = 'betx_admin_settings';
+    var GATEWAYS_KEY = 'betx_payment_gateways';
+    var RISK_KEY = 'betx_risk_control';
+    var ANN_KEY = 'betx_announcement';
 
     var fbApp = null;
     var fbRtdb = null;
     var isCloudSync = false;
     var liveRefListenerRef = null;
+    var customGamesCache = [];
 
     var GATEWAY_DATA = {
       upi: {
@@ -979,7 +1013,7 @@
       }
     };
 
-    var GIFT_CODES = { BETX10: 10, WELCOME20: 20, LUCKY50: 50, VIP100: 100 };
+    var DEFAULT_GIFT_CODES = { BETX10: 10, WELCOME20: 20, LUCKY50: 50, VIP100: 100 };
 
     // Isolated App State
     var balance = 0;
@@ -1044,10 +1078,96 @@
       el.classList.remove('flex');
     }
 
+    function getAdminSettings() {
+      var def = { upi: '', minDeposit: 100, referralPct: 10, maintenance: false };
+      try {
+        var raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && typeof p === 'object') return Object.assign({}, def, p);
+        }
+      } catch (e) {}
+      return def;
+    }
+
+    function getRiskControl() {
+      var def = { rtp: 96, minBet: 10, maxBet: 10000, maxWin: 50000, mode: 'normal', frozen: false };
+      try {
+        var raw = localStorage.getItem(RISK_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && typeof p === 'object') return Object.assign({}, def, p);
+        }
+      } catch (e) {}
+      return def;
+    }
+
+    function getActiveGiftCodesMap() {
+      var map = Object.assign({}, DEFAULT_GIFT_CODES);
+      try {
+        var raw = localStorage.getItem(GIFTCODES_KEY);
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            arr.forEach(function (item) {
+              if (item && item.code && Number(item.amount) > 0) {
+                map[String(item.code).toUpperCase()] = Number(item.amount);
+              }
+            });
+          }
+        }
+      } catch (e) {}
+      return map;
+    }
+
+    function applyAdminSettingsAndAnnouncement() {
+      var s = getAdminSettings();
+      if (s.upi && GATEWAY_DATA.upi) {
+        GATEWAY_DATA.upi.value = s.upi;
+      }
+      var depAmtEl = document.getElementById('dep-amount');
+      if (depAmtEl && Number(s.minDeposit) > 0) {
+        depAmtEl.min = String(s.minDeposit);
+      }
+      var pct = Number(s.referralPct != null ? s.referralPct : 10);
+      var profPct = document.getElementById('profile-ref-pct');
+      var refPctLbl = document.getElementById('ref-pct-label');
+      if (profPct) profPct.textContent = String(pct);
+      if (refPctLbl) refPctLbl.textContent = pct + '%';
+
+      var maintEl = document.getElementById('maintenance-overlay');
+      if (maintEl) maintEl.classList.toggle('hidden', !s.maintenance);
+
+      var ann = {};
+      try { ann = JSON.parse(localStorage.getItem(ANN_KEY) || '{}'); } catch (e) {}
+      var banner = document.getElementById('announcement-banner');
+      if (banner) {
+        if (ann && ann.active && ann.text) {
+          banner.textContent = ann.text;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+      updateDepositGateway();
+    }
+
+    function isCurrentUserBanned() {
+      if (!isLoggedIn || !currentUsername) return false;
+      var users = getUsers();
+      var u = users[currentUsername.toLowerCase()];
+      return !!(u && u.banned);
+    }
+
     function requireLogin(actionName) {
       if (!isLoggedIn) {
         showToast('Please sign in or register to access ' + (actionName || 'this feature') + '.', 'warning');
         openAuthModal('signin');
+        return false;
+      }
+      if (isCurrentUserBanned()) {
+        showToast('This account has been suspended.', 'error');
+        logoutUser();
         return false;
       }
       return true;
@@ -1130,7 +1250,6 @@
           if (tx.type === 'Referral Reward') refRewardInTx += amt;
         }
       }
-      // Include live-synced referralEarnings even if not yet logged in local transactions
       var syncedRefEarn = Number(referralEarnings || 0);
       if (syncedRefEarn > refRewardInTx) {
         required += (syncedRefEarn - refRewardInTx);
@@ -1211,7 +1330,7 @@
         referralEarnings = Number(data.referralEarnings || 0);
         if (data.referredBy && !referredBy) referredBy = String(data.referredBy);
         if (Array.isArray(data.referrals)) referrals = data.referrals;
-        if (typeof data.balance === 'number' && data.balance > balance) {
+        if (typeof data.balance === 'number' && data.balance !== balance) {
           balance = data.balance;
         }
         saveUserState();
@@ -1235,7 +1354,7 @@
           badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#00e701] animate-pulse shadow-[0_0_8px_#00e701]"></span><span>Live Sync</span>';
         } else {
           badgeEl.className = 'inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-400';
-          badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Add API Key / Local Sync</span>';
+          badgeEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Local Sync</span>';
         }
       }
       if (countEl) countEl.textContent = String(displayCount);
@@ -1265,16 +1384,70 @@
     }
     function saveUsers(users) { try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (e) {} }
 
+    function getPendingQueue() {
+      try {
+        var q = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
+        return Array.isArray(q) ? q : [];
+      } catch (e) { return []; }
+    }
+
+    function savePendingQueue(q) {
+      try { localStorage.setItem(PENDING_KEY, JSON.stringify(q || [])); } catch (e) {}
+    }
+
+    function syncAdminRequestStatusToUser() {
+      if (!isLoggedIn || !currentUsername) return;
+      var uKey = currentUsername.toLowerCase().trim();
+      var queue = getPendingQueue();
+      var changed = false;
+      for (var i = 0; i < queue.length; i++) {
+        var q = queue[i];
+        if (!q || String(q.username || '').toLowerCase().trim() !== uKey) continue;
+        if (q.status === 'Pending') continue;
+        for (var j = 0; j < transactions.length; j++) {
+          var t = transactions[j];
+          var sameTx = (q.id && t.id === q.id) || (!q.id && t.type === q.type && Number(t.amount) === Number(q.amount) && t.ref === q.ref);
+          if (sameTx && t.status === 'Pending') {
+            if (q.status === 'Completed' && q.type === 'Deposit' && !q._userCredited) {
+              balance = Number((balance + Number(q.amount || 0)).toFixed(2));
+              q._userCredited = true;
+              changed = true;
+            } else if (q.status === 'Rejected' && q.type === 'Withdraw' && !q._userRefunded) {
+              balance = Number((balance + Number(q.amount || 0)).toFixed(2));
+              q._userRefunded = true;
+              changed = true;
+            }
+            t.status = q.status;
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        savePendingQueue(queue);
+        saveUserState();
+        updateUI();
+        renderHistoryLists();
+      }
+    }
+
     function saveUserState() {
       if (!isLoggedIn || !currentUsername) return;
+      var code = referralCode || makeReferralCode(currentUsername);
       var payload = {
         balance: balance, vaultBalance: vaultBalance, vaultPin: vaultPin,
         transactions: transactions, betHistory: betHistory, redeemedCodes: redeemedCodes,
-        referralCode: referralCode || makeReferralCode(currentUsername),
+        referralCode: code,
         referralCount: referralCount, referralEarnings: referralEarnings,
         referrals: referrals, referredBy: referredBy
       };
       try { localStorage.setItem(getStateKey(currentUsername), JSON.stringify(payload)); } catch (e) {}
+      var users = getUsers();
+      var key = currentUsername.toLowerCase().trim();
+      if (users[key]) {
+        users[key].balance = balance;
+        users[key].referralCode = code;
+        saveUsers(users);
+      }
     }
 
     function loadStateForUser(username) {
@@ -1295,12 +1468,26 @@
           referredBy = String(s.referredBy || '');
         }
       } catch (e) {}
+      var users = getUsers();
+      var u = users[String(username || '').toLowerCase().trim()];
+      if (u && typeof u.balance === 'number' && !localStorage.getItem(getStateKey(username))) {
+        balance = Number(u.balance || 0);
+      }
     }
 
     function loadUserState() {
       try {
         var sessionUser = localStorage.getItem(SESSION_KEY);
-        if (sessionUser) { isLoggedIn = true; currentUsername = sessionUser; loadStateForUser(sessionUser); }
+        if (sessionUser) {
+          isLoggedIn = true;
+          currentUsername = sessionUser;
+          loadStateForUser(sessionUser);
+          if (isCurrentUserBanned()) {
+            logoutUser();
+          } else {
+            syncAdminRequestStatusToUser();
+          }
+        }
       } catch (e) {}
     }
 
@@ -1337,9 +1524,11 @@
       if (!u || !p) { showAuthMsg('signin-inline-msg', 'Please enter username and password.', true); return false; }
       var users = getUsers(); var key = u.toLowerCase();
       if (!users[key] || users[key].password !== p) { showAuthMsg('signin-inline-msg', 'Invalid username or password.', true); return false; }
+      if (users[key].banned) { showAuthMsg('signin-inline-msg', 'This account has been banned.', true); return false; }
       isLoggedIn = true; currentUsername = users[key].username || u;
       localStorage.setItem(SESSION_KEY, currentUsername);
       loadStateForUser(currentUsername);
+      syncAdminRequestStatusToUser();
       updateUI();
       closeModal('auth-modal');
       syncCurrentUserToRtdb();
@@ -1364,7 +1553,7 @@
       var users = getUsers(); var key = u.toLowerCase();
       if (users[key]) { showAuthMsg('reg-inline-msg', 'Username already exists.', true); return false; }
 
-      users[key] = { username: u, password: p, createdAt: Date.now() };
+      users[key] = { username: u, password: p, referralCode: makeReferralCode(u), balance: 0, createdAt: Date.now() };
       saveUsers(users);
 
       isLoggedIn = true; currentUsername = u;
@@ -1385,7 +1574,6 @@
           createdAt: Date.now()
         });
 
-        // Register referral relationship locally (10% commission will be credited on every deposit)
         var allUsers = getUsers();
         var matchedKey = null;
         for (var uk in allUsers) {
@@ -1414,7 +1602,6 @@
           }
         }
 
-        // Record referral count in Firebase Realtime Database (commission pays on deposit)
         if (isCloudSync && fbRtdb) {
           fbRtdb.ref('referralCodes/' + normRef).once('value').then(function (snap) {
             var targetKey = snap.val() || (matchedKey ? matchedKey.toLowerCase() : normRef.toLowerCase());
@@ -1519,6 +1706,7 @@
 
     function openProfileModal() {
       if (!requireLogin('Profile')) return;
+      applyAdminSettingsAndAnnouncement();
       document.getElementById('profile-avatar').textContent = (currentUsername || 'BX').slice(0, 2).toUpperCase();
       document.getElementById('profile-username').textContent = currentUsername || 'Player';
       document.getElementById('profile-balance').textContent = fmtINR(balance);
@@ -1536,6 +1724,7 @@
 
     function openReferralModal() {
       if (!requireLogin('Refer & Earn')) return;
+      applyAdminSettingsAndAnnouncement();
       loadStateForUser(currentUsername);
       var code = referralCode || makeReferralCode(currentUsername);
       var baseUrl = window.location.origin + window.location.pathname;
@@ -1720,18 +1909,41 @@
     function clearDepositMsg() { var el = document.getElementById('dep-inline-msg'); if (el) { el.textContent = ''; el.className = 'hidden mt-1.5 text-[11px] font-semibold'; } }
     function showDepositMsg(msg, isError) { var el = document.getElementById('dep-inline-msg'); if (!el) return; el.textContent = msg; el.className = isError ? 'mt-1.5 text-[11px] font-semibold text-red-400' : 'mt-1.5 text-[11px] font-semibold text-amber-400'; }
 
+    function enqueueAdminRequest(reqObj) {
+      var q = getPendingQueue();
+      q.unshift(reqObj);
+      savePendingQueue(q);
+      if (isCloudSync && fbRtdb && reqObj.id) {
+        fbRtdb.ref('pendingRequests/' + reqObj.id).set(reqObj).catch(function () {});
+      }
+    }
+
     function submitDeposit() {
       if (isDemoUser()) { showToast('Deposit/Withdrawal is locked for Demo accounts. Please register an account.', 'warning'); return; }
       if (!requireLogin('Deposits')) return;
       clearDepositMsg();
+      var minDep = Number(getAdminSettings().minDeposit || 100);
       var amt = Number(document.getElementById('dep-amount').value);
       var utr = (document.getElementById('dep-utr').value || '').trim();
       var key = document.getElementById('dep-network').value;
       var info = GATEWAY_DATA[key] || GATEWAY_DATA.upi;
-      if (!amt || amt <= 0) { showDepositMsg('Please enter a valid deposit amount.', true); return; }
+      if (!amt || amt < minDep) { showDepositMsg('Minimum deposit amount is ' + fmtINR(minDep) + '.', true); return; }
       if (utr.length < 6) { showDepositMsg('Please enter a valid 12-digit UTR / Reference ID.', true); showToast('Enter a valid UTR / Reference ID.', 'error'); return; }
-      var tx = { id: 'dep_' + Date.now(), type: 'Deposit', method: info.name, amount: amt, ref: utr, status: 'Pending', username: currentUsername, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() };
+      var txId = 'dep_' + Date.now();
+      var timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      var tx = { id: txId, type: 'Deposit', method: info.name, amount: amt, ref: utr, status: 'Pending', username: currentUsername, time: timeStr, createdAt: Date.now() };
       transactions.unshift(tx);
+      enqueueAdminRequest({
+        id: txId,
+        type: 'Deposit',
+        method: info.name,
+        username: currentUsername,
+        amount: amt,
+        ref: utr,
+        status: 'Pending',
+        time: timeStr,
+        createdAt: Date.now()
+      });
       document.getElementById('dep-utr').value = '';
       if (referredBy) creditReferrerCommission(amt, utr);
       saveUserState(); updateUI(); renderHistoryLists();
@@ -1755,15 +1967,28 @@
       if (amt > balance) { showToast('Insufficient balance.', 'error'); return; }
       if (dest.length < 4) { showToast('Please enter a valid destination address/ID.', 'error'); return; }
       balance = Number((balance - amt).toFixed(2));
+      var txId = 'wd_' + Date.now();
+      var timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       transactions.unshift({
-        id: 'wd_' + Date.now(),
+        id: txId,
         type: 'Withdraw',
         method: info.name,
         amount: amt,
         ref: dest,
         status: 'Pending',
         username: currentUsername,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        time: timeStr,
+        createdAt: Date.now()
+      });
+      enqueueAdminRequest({
+        id: txId,
+        type: 'Withdraw',
+        method: info.name,
+        username: currentUsername,
+        amount: amt,
+        ref: dest,
+        status: 'Pending',
+        time: timeStr,
         createdAt: Date.now()
       });
       document.getElementById('wd-dest').value = '';
@@ -1791,14 +2016,24 @@
       if (inp) inp.value = code;
       clearGiftMsg();
     }
+    function renderQuickGiftCodes() {
+      var container = document.getElementById('gift-quick-codes');
+      if (!container) return;
+      var codesMap = getActiveGiftCodesMap();
+      var keys = Object.keys(codesMap);
+      container.innerHTML = keys.map(function (c) {
+        return '<button type="button" onclick="fillGiftCode(\'' + escHtml(c) + '\')" class="text-left px-2.5 py-1.5 rounded-lg bg-[#16202c] hover:bg-[#1c2a3a] border border-[#243447] text-[10px]"><span class="font-extrabold text-white block">' + escHtml(c) + '</span><span class="text-[#00e701] font-semibold">+' + fmtINR(codesMap[c]) + '</span></button>';
+      }).join('');
+    }
     function redeemGiftCode() {
       if (!requireLogin('Gift Codes')) return;
       clearGiftMsg();
       var code = (document.getElementById('gift-code-input').value || '').trim().toUpperCase();
+      var activeMap = getActiveGiftCodesMap();
       if (!code) { showGiftMsg('Please enter a gift code.', true); return; }
-      if (!GIFT_CODES.hasOwnProperty(code)) { showGiftMsg('Invalid or expired gift code.', true); return; }
+      if (!activeMap.hasOwnProperty(code)) { showGiftMsg('Invalid or expired gift code.', true); return; }
       if (redeemedCodes.indexOf(code) !== -1) { showGiftMsg('You have already redeemed ' + code + '.', true); return; }
-      var amt = GIFT_CODES[code];
+      var amt = Number(activeMap[code]);
       redeemedCodes.unshift(code);
       balance = Number((balance + amt).toFixed(2));
       transactions.unshift({
@@ -1820,6 +2055,8 @@
       showToast('Gift code ' + code + ' redeemed (+' + fmtINR(amt) + ')!', 'success');
     }
     function renderRedeemedCodes() {
+      renderQuickGiftCodes();
+      var activeMap = getActiveGiftCodesMap();
       var countEl = document.getElementById('redeemed-count');
       var listEl = document.getElementById('redeemed-codes-list');
       if (countEl) countEl.textContent = redeemedCodes.length + ' used';
@@ -1831,7 +2068,7 @@
       listEl.innerHTML = redeemedCodes.map(function (c) {
         return '<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#0d1520] border border-[#243447]">' +
           '<span class="font-bold text-white">' + escHtml(c) + '</span>' +
-          '<span class="text-[#00e701] font-bold">+' + fmtINR(GIFT_CODES[c] || 0) + '</span>' +
+          '<span class="text-[#00e701] font-bold">+' + fmtINR(activeMap[c] || 0) + '</span>' +
         '</div>';
       }).join('');
     }
@@ -1841,6 +2078,7 @@
     // -------------------------------------------------------------------------
     function openHistory() {
       if (!requireLogin('History')) return;
+      syncAdminRequestStatusToUser();
       renderHistoryLists();
       switchHistoryTab('tx');
       openModal('history-modal');
@@ -1891,10 +2129,10 @@
 
     function creditReferrerCommission(depositAmt, refId) {
       var normRef = normalizeRefCode(referredBy);
-      var commission = Number((Number(depositAmt || 0) * 0.10).toFixed(2));
+      var pct = Number(getAdminSettings().referralPct != null ? getAdminSettings().referralPct : 10) / 100;
+      var commission = Number((Number(depositAmt || 0) * pct).toFixed(2));
       if (!normRef || commission <= 0) return;
 
-      // Credit referrer locally if present in this browser
       var allUsers = getUsers();
       var matchedKey = null;
       for (var uk in allUsers) {
@@ -1915,7 +2153,6 @@
               referralEarnings: 0, referrals: [], referredBy: ''
             };
           }
-          // Guarantee 10% commission is never skipped for this deposit UTR
           if (!Array.isArray(rState.transactions)) rState.transactions = [];
           var alreadyCredited = refId && rState.transactions.some(function (t) {
             return t.type === 'Referral Reward' && String(t.ref || '').indexOf(refId) !== -1;
@@ -1924,11 +2161,11 @@
             rState.balance = Number((Number(rState.balance || 0) + commission).toFixed(2));
             rState.referralEarnings = Number((Number(rState.referralEarnings || 0) + commission).toFixed(2));
             if (!Array.isArray(rState.referrals)) rState.referrals = [];
-            rState.referrals.unshift({ username: currentUsername, reward: commission, date: new Date().toLocaleDateString() + ' • 10% Dep' });
+            rState.referrals.unshift({ username: currentUsername, reward: commission, date: new Date().toLocaleDateString() + ' • Dep Comm' });
             rState.transactions.unshift({
               id: 'refc_' + Date.now(),
               type: 'Referral Reward',
-              method: '10% Commission',
+              method: 'Referral Comm',
               amount: commission,
               ref: currentUsername + (refId ? ' (' + refId + ')' : ''),
               status: 'Completed',
@@ -1941,7 +2178,6 @@
         }
       }
 
-      // Atomic 10% commission credit in Firebase Realtime Database
       if (isCloudSync && fbRtdb) {
         fbRtdb.ref('referralCodes/' + normRef).once('value').then(function (snap) {
           var targetKey = snap.val() || (matchedKey ? matchedKey.toLowerCase() : normRef.toLowerCase());
@@ -1952,7 +2188,7 @@
             }
             if (!Array.isArray(curr.referrals)) curr.referrals = [];
             if (refId && curr.referrals.some(function (r) { return r && r.refId === refId; })) {
-              return; // Abort duplicate commission for the same deposit UTR
+              return;
             }
             curr.balance = Number((Number(curr.balance || 0) + commission).toFixed(2));
             curr.referralEarnings = Number((Number(curr.referralEarnings || 0) + commission).toFixed(2));
@@ -1960,7 +2196,7 @@
               username: currentUsername,
               reward: commission,
               refId: refId || '',
-              date: new Date().toLocaleDateString() + ' • 10% Dep'
+              date: new Date().toLocaleDateString() + ' • Dep Comm'
             });
             return curr;
           }).catch(function () {});
@@ -1978,8 +2214,101 @@
     }
 
     // -------------------------------------------------------------------------
-    // Search & Category Filters
+    // Dynamic Custom Games Rendering & Search/Category Filters
     // -------------------------------------------------------------------------
+    function getStoredCustomGames() {
+      try {
+        var raw = localStorage.getItem(GAMES_KEY);
+        if (raw) {
+          var arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function renderDynamicGames() {
+      var builtInIds = { aviator_crash: true, mines_deluxe: true, chicken_road: true };
+      var allStored = getStoredCustomGames();
+      customGamesCache = allStored.filter(function (g) { return g && g.id && !builtInIds[g.id]; });
+
+      var lobbyGrid = document.getElementById('lobby-games-grid');
+      var allGrid = document.getElementById('all-games-grid');
+      if (lobbyGrid) {
+        lobbyGrid.querySelectorAll('.dynamic-game-tile').forEach(function (el) { el.remove(); });
+        customGamesCache.forEach(function (g) {
+          var isActive = g.active !== false;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'game-tile dynamic-game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-custom border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform';
+          btn.setAttribute('data-game-id', g.id);
+          btn.setAttribute('data-title', String(g.name || 'game').toLowerCase());
+          btn.setAttribute('data-cat', String(g.category || 'originals').toLowerCase());
+          btn.style.display = isActive ? 'flex' : 'none';
+          btn.onclick = function () { openCustomGame(g.id); };
+          var visual = g.logo
+            ? '<img src="' + g.logo + '" alt="" class="w-10 h-10 rounded-xl object-cover border border-white/20" />'
+            : '<span class="text-3xl drop-shadow-md">' + escHtml(g.icon || '🎮') + '</span>';
+          btn.innerHTML = '<span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>' +
+            visual +
+            '<span class="text-[11px] font-black text-center leading-tight text-white line-clamp-2">' + escHtml(g.name || 'Game') + '</span>';
+          lobbyGrid.appendChild(btn);
+        });
+      }
+
+      if (allGrid) {
+        allGrid.querySelectorAll('.dynamic-all-tile').forEach(function (el) { el.remove(); });
+        customGamesCache.forEach(function (g) {
+          var isActive = g.active !== false;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'all-game-tile dynamic-all-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left';
+          btn.setAttribute('data-game-id', g.id);
+          btn.setAttribute('data-title', String(g.name || 'game').toLowerCase());
+          btn.setAttribute('data-cat', String(g.category || 'originals').toLowerCase());
+          btn.style.display = isActive ? 'flex' : 'none';
+          btn.onclick = function () { openCustomGame(g.id); };
+          var visual = g.logo
+            ? '<img src="' + g.logo + '" alt="" class="w-11 h-11 rounded-xl object-cover border border-white/20" />'
+            : '<span class="text-4xl">' + escHtml(g.icon || '🎮') + '</span>';
+          btn.innerHTML = '<div class="w-full h-36 p-3.5 grad-custom flex flex-col items-center justify-between">' +
+            '<div class="w-full flex items-center justify-between">' +
+              '<span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>' +
+              '<span class="px-2 py-0.5 rounded-full bg-black/35 text-[9px] font-bold text-white uppercase tracking-wide">' + escHtml(g.category || 'Custom') + '</span>' +
+            '</div>' +
+            visual +
+            '<span class="text-xs font-black text-center leading-tight text-white tracking-wide truncate w-full">' + escHtml(g.name || 'Game') + '</span>' +
+          '</div>' +
+          '<div class="w-full px-3 py-2 flex items-center justify-between text-[11px]">' +
+            '<span class="flex items-center gap-1.5 text-bx-muted"><span class="w-1.5 h-1.5 rounded-full bg-[#00e701] animate-pulse"></span><span class="font-bold text-white">Live</span></span>' +
+            '<span class="text-[#1677ff] font-extrabold">Play →</span>' +
+          '</div>';
+          allGrid.appendChild(btn);
+        });
+      }
+      filterGames();
+      filterAllGames();
+    }
+
+    function openCustomGame(gameId) {
+      if (!requireLogin('Custom Game')) return;
+      var rc = getRiskControl();
+      if (rc.frozen) { showToast('Games are temporarily paused by admin.', 'warning'); return; }
+      var found = null;
+      for (var i = 0; i < customGamesCache.length; i++) {
+        if (customGamesCache[i].id === gameId) { found = customGamesCache[i]; break; }
+      }
+      if (!found) { showToast('Game not found.', 'error'); return; }
+      document.getElementById('custom-game-title').textContent = (found.icon || '🎮') + ' ' + (found.name || 'Game');
+      document.getElementById('custom-game-frame').srcdoc = found.html || '';
+      openModal('modal-custom-game');
+    }
+
+    function closeCustomGame() {
+      document.getElementById('custom-game-frame').srcdoc = '';
+      closeModal('modal-custom-game');
+    }
+
     var activeCategory = 'all';
     function updateCategoryPills(cat) {
       activeCategory = cat || 'all';
@@ -1990,7 +2319,9 @@
       }
     }
     function filterGames() {
-      var q = document.getElementById('game-search').value.toLowerCase().trim();
+      var searchEl = document.getElementById('game-search');
+      if (!searchEl) return;
+      var q = searchEl.value.toLowerCase().trim();
       document.getElementById('search-clear').classList.toggle('hidden', !q);
       document.getElementById('cat-reset-btn').classList.toggle('hidden', !q && activeCategory === 'all');
       var tiles = document.querySelectorAll('.game-tile');
@@ -2013,7 +2344,9 @@
       }
     }
     function filterAllGames() {
-      var q = (document.getElementById('all-games-search').value || '').toLowerCase().trim();
+      var searchEl = document.getElementById('all-games-search');
+      if (!searchEl) return;
+      var q = (searchEl.value || '').toLowerCase().trim();
       document.getElementById('all-games-search-clear').classList.toggle('hidden', !q);
       var tiles = document.querySelectorAll('.all-game-tile'); var visible = 0;
       for (var i = 0; i < tiles.length; i++) {
@@ -2030,11 +2363,26 @@
     function clearAllGamesSearch() { document.getElementById('all-games-search').value = ''; updateAllGamesCategoryPills('all'); filterAllGames(); }
 
     // -------------------------------------------------------------------------
-    // Playable Mini-Games
+    // Playable Mini-Games (With Risk Control Enforcement)
     // -------------------------------------------------------------------------
+    function validateBetAmount(b) {
+      var rc = getRiskControl();
+      if (rc.frozen) { showToast('Games are temporarily frozen by admin.', 'warning'); return false; }
+      if (!b || isNaN(b) || b <= 0 || b > balance) { showToast('Invalid bet or insufficient balance.', 'error'); return false; }
+      if (b < Number(rc.minBet || 10)) { showToast('Minimum bet is ' + fmtINR(rc.minBet || 10) + '.', 'warning'); return false; }
+      if (b > Number(rc.maxBet || 10000)) { showToast('Maximum bet is ' + fmtINR(rc.maxBet || 10000) + '.', 'warning'); return false; }
+      return true;
+    }
+
+    function capPayout(rawPay) {
+      var cap = Number(getRiskControl().maxWin || 50000);
+      return Number(Math.min(rawPay, cap).toFixed(2));
+    }
+
     function recordBet(game, bet, mult, payout) {
       betHistory.unshift({ game: game, bet: bet, mult: mult, payout: payout, createdAt: Date.now() });
       saveUserState();
+      updateWagerUI();
       prependWagerRow(game, isLoggedIn ? currentUsername : 'You', bet, mult, payout);
     }
     function openGame(game) {
@@ -2056,9 +2404,11 @@
       var statusEl = document.getElementById('aviator-status');
       if (!aviatorRunning) {
         var b = Number(document.getElementById('aviator-bet').value);
-        if (!b || b < 10 || b > balance) { showToast('Invalid bet or insufficient balance.', 'error'); return; }
-        aviatorBet = b; balance -= b; saveUserState(); updateUI();
-        aviatorMult = 1; aviatorCrash = Number((1.15 + Math.pow(Math.random(), 1.8) * 6).toFixed(2));
+        if (!validateBetAmount(b)) return;
+        aviatorBet = b; balance = Number((balance - b).toFixed(2)); saveUserState(); updateUI();
+        var rc = getRiskControl();
+        var maxCrash = rc.mode === 'house' ? 2.4 : (rc.mode === 'bonus' ? 12 : 7.15);
+        aviatorMult = 1; aviatorCrash = Number((1.12 + Math.pow(Math.random(), 1.8) * maxCrash).toFixed(2));
         aviatorRunning = true; btn.textContent = 'Cash Out';
         btn.className = 'px-5 py-2.5 rounded-xl bg-[#00e701] text-[#000000] text-xs font-extrabold min-w-[120px]';
         multEl.className = 'text-4xl font-black tabular-nums text-[#00e701]'; statusEl.textContent = 'Flying...';
@@ -2075,8 +2425,8 @@
         }, 75);
       } else {
         clearInterval(aviatorTimer); aviatorRunning = false;
-        var pay = Number((aviatorBet * aviatorMult).toFixed(2));
-        balance += pay; saveUserState(); updateUI(); statusEl.textContent = 'Won ' + fmtINR(pay) + '!';
+        var pay = capPayout(aviatorBet * aviatorMult);
+        balance = Number((balance + pay).toFixed(2)); saveUserState(); updateUI(); statusEl.textContent = 'Won ' + fmtINR(pay) + '!';
         btn.textContent = 'Place Bet'; btn.className = 'px-5 py-2.5 rounded-xl bg-[#1677ff] text-white text-xs font-extrabold min-w-[120px]';
         showToast('Won ' + fmtINR(pay) + '!', 'success'); recordBet('Aviator Crash', aviatorBet, aviatorMult, pay);
       }
@@ -2111,15 +2461,15 @@
       var btn = document.getElementById('mines-action-btn');
       if (!minesActive) {
         var b = Number(document.getElementById('mines-bet').value);
-        if (!b || b < 10 || b > balance) { showToast('Invalid bet or insufficient balance.', 'error'); return; }
+        if (!validateBetAmount(b)) return;
         minesCount = Number(document.getElementById('mines-count').value) || 5;
-        minesBet = b; balance -= b; saveUserState(); updateUI(); minePos = {}; var p = 0;
+        minesBet = b; balance = Number((balance - b).toFixed(2)); saveUserState(); updateUI(); minePos = {}; var p = 0;
         while (p < minesCount) { var r = Math.floor(Math.random() * 25); if (!minePos[r]) { minePos[r] = true; p++; } }
         revealed = 0; minesActive = true; document.getElementById('mines-mult').textContent = '1.00x'; btn.textContent = 'Cash Out'; renderMinesGrid();
       } else {
         var m = Number((1 + revealed * (0.14 + (minesCount / 25) * 0.6)).toFixed(2));
-        var pay = Number((minesBet * m).toFixed(2));
-        balance += pay; saveUserState(); updateUI(); minesActive = false; btn.textContent = 'Start Game';
+        var pay = capPayout(minesBet * m);
+        balance = Number((balance + pay).toFixed(2)); saveUserState(); updateUI(); minesActive = false; btn.textContent = 'Start Game';
         showToast('Cashed out ' + fmtINR(pay) + '!', 'success'); recordBet('Mines Deluxe', minesBet, m, pay);
       }
     }
@@ -2136,11 +2486,13 @@
     function chickenAction() {
       if (!chickenActive) {
         var b = Number(document.getElementById('chicken-bet').value);
-        if (!b || b < 10 || b > balance) { showToast('Invalid bet or insufficient balance.', 'error'); return; }
-        chickenBet = b; balance -= b; saveUserState(); updateUI(); chickenActive = true; chickenStep = -1;
+        if (!validateBetAmount(b)) return;
+        chickenBet = b; balance = Number((balance - b).toFixed(2)); saveUserState(); updateUI(); chickenActive = true; chickenStep = -1;
         document.getElementById('chicken-step-btn').textContent = 'Advance'; document.getElementById('chicken-cash-btn').disabled = true; renderChickenLanes();
       } else {
-        if (Math.random() < 0.75) {
+        var rc = getRiskControl();
+        var safeChance = rc.mode === 'house' ? 0.55 : (rc.mode === 'bonus' ? 0.88 : 0.75);
+        if (Math.random() < safeChance) {
           chickenStep++; document.getElementById('chicken-mult').textContent = chickenMults[chickenStep].toFixed(2) + 'x';
           document.getElementById('chicken-cash-btn').disabled = false; renderChickenLanes();
           if (chickenStep === chickenMults.length - 1) chickenCashOut();
@@ -2152,8 +2504,8 @@
     }
     function chickenCashOut() {
       if (!chickenActive || chickenStep < 0) return;
-      var m = chickenMults[chickenStep]; var pay = Number((chickenBet * m).toFixed(2));
-      balance += pay; saveUserState(); updateUI(); chickenActive = false;
+      var m = chickenMults[chickenStep]; var pay = capPayout(chickenBet * m);
+      balance = Number((balance + pay).toFixed(2)); saveUserState(); updateUI(); chickenActive = false;
       document.getElementById('chicken-step-btn').textContent = 'Start'; document.getElementById('chicken-cash-btn').disabled = true;
       showToast('Won ' + fmtINR(pay) + '!', 'success'); recordBet('Chicken Road', chickenBet, m, pay);
     }
@@ -2180,7 +2532,6 @@
     function pushRandomWager() {
       var g = wGames[Math.floor(Math.random() * wGames.length)];
       var p = wPlayers[Math.floor(Math.random() * wPlayers.length)];
-      // Ensure the same bot player name never repeats back-to-back
       var tries = 0;
       while (p === lastBotPlayer && tries < 10) {
         p = wPlayers[Math.floor(Math.random() * wPlayers.length)];
@@ -2233,6 +2584,14 @@
             tiles[i].style.display = shouldShow ? '' : 'none';
           }
         });
+
+        if (data && typeof data === 'object') {
+          var arr = Object.keys(data).map(function (k) {
+            return Object.assign({ id: k }, data[k] || {});
+          });
+          try { localStorage.setItem(GAMES_KEY, JSON.stringify(arr)); } catch (e) {}
+          renderDynamicGames();
+        }
       });
     }
 
@@ -2266,11 +2625,24 @@
       loadUserState();
       updateUI();
       prefillRefFromUrl();
-      updateDepositGateway();
+      applyAdminSettingsAndAnnouncement();
+      renderDynamicGames();
+      renderQuickGiftCodes();
       updateWithdrawLabels();
       for (var i = 0; i < 6; i++) pushRandomWager();
       setInterval(pushRandomWager, 3200);
       initFirebaseSync();
+      window.addEventListener('storage', function () {
+        applyAdminSettingsAndAnnouncement();
+        renderDynamicGames();
+        renderQuickGiftCodes();
+        if (isLoggedIn) {
+          loadStateForUser(currentUsername);
+          syncAdminRequestStatusToUser();
+          updateUI();
+          renderHistoryLists();
+        }
+      });
       document.addEventListener('click', function (e) {
         var wrap = document.getElementById('account-menu-wrap');
         if (wrap && !wrap.contains(e.target)) closeAccountMenu();
