@@ -510,6 +510,7 @@
         updateSyncBadge();
         startRealtimeGameSync();
         startRealtimeUserSync();
+        startRealtimeRequestsSync();
       } catch (e) {
         isCloudSync = false;
         updateSyncBadge();
@@ -522,6 +523,20 @@
         var val = snap && snap.val ? snap.val() : null;
         if (val && typeof val === 'object') {
           try { localStorage.setItem(USERS_KEY, JSON.stringify(val)); } catch (e) {}
+          renderAdminPanel();
+        }
+      }, function () {});
+    }
+
+    function startRealtimeRequestsSync() {
+      if (!isCloudSync || !fbRtdb) return;
+      fbRtdb.ref('pendingRequests').on('value', function (snap) {
+        var val = snap && snap.val ? snap.val() : null;
+        if (val && typeof val === 'object') {
+          var arr = Object.keys(val).map(function (k) {
+            return Object.assign({ id: k }, val[k] || {});
+          }).sort(function (a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); });
+          savePendingQueue(arr);
           renderAdminPanel();
         }
       }, function () {});
@@ -591,6 +606,10 @@
         }
       } catch (e) {}
       return map;
+    }
+
+    function saveAllUsersMap(map) {
+      try { localStorage.setItem(USERS_KEY, JSON.stringify(map || {})); } catch (e) {}
     }
 
     function getPendingQueue() {
@@ -732,17 +751,19 @@
       }
       Promise.all([
         fbRtdb.ref('users').once('value').catch(function () { return null; }),
-        fbRtdb.ref('games').once('value').catch(function () { return null; })
+        fbRtdb.ref('games').once('value').catch(function () { return null; }),
+        fbRtdb.ref('pendingRequests').once('value').catch(function () { return null; })
       ]).then(function (results) {
         var uSnap = results[0];
         var gSnap = results[1];
-        if (!uSnap && !gSnap) {
+        var rSnap = results[2];
+        if (!uSnap && !gSnap && !rSnap) {
           showToast('Sync failed. Check Firebase config & rules.', 'error');
           return;
         }
         var uVal = uSnap && uSnap.val ? uSnap.val() : null;
         if (uVal && typeof uVal === 'object') {
-          try { localStorage.setItem(USERS_KEY, JSON.stringify(uVal)); } catch (e) {}
+          saveAllUsersMap(uVal);
         }
         var gVal = gSnap && gSnap.val ? gSnap.val() : null;
         if (gVal && typeof gVal === 'object') {
@@ -750,6 +771,13 @@
             return Object.assign({ id: k }, gVal[k] || {});
           });
           saveCustomGames(gArr);
+        }
+        var rVal = rSnap && rSnap.val ? rSnap.val() : null;
+        if (rVal && typeof rVal === 'object') {
+          var rArr = Object.keys(rVal).map(function (k) {
+            return Object.assign({ id: k }, rVal[k] || {});
+          }).sort(function (a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); });
+          savePendingQueue(rArr);
         }
         renderAdminPanel();
         showToast('Synced with Firebase Realtime Database!', 'success');
@@ -905,6 +933,19 @@
       renderAdminPanel();
     }
 
+    function adminDeleteGateway(idx) {
+      var list = getPaymentGateways();
+      var gw = list[idx];
+      if (!gw) return;
+      list.splice(idx, 1);
+      savePaymentGateways(list);
+      if (isCloudSync && fbRtdb && gw.id) {
+        fbRtdb.ref('paymentGateways/' + gw.id).remove().catch(function () {});
+      }
+      showToast('Deleted gateway "' + (gw.name || '') + '".', 'warning');
+      renderAdminPanel();
+    }
+
     function toggleSidebar() {
       var sb = document.getElementById('admin-sidebar');
       var bd = document.getElementById('sidebar-backdrop');
@@ -936,19 +977,6 @@
       renderAdminPanel();
     }
 
-    function adminDeleteGateway(idx) {
-      var list = getPaymentGateways();
-      var gw = list[idx];
-      if (!gw) return;
-      list.splice(idx, 1);
-      savePaymentGateways(list);
-      if (isCloudSync && fbRtdb && gw.id) {
-        fbRtdb.ref('paymentGateways/' + gw.id).remove().catch(function () {});
-      }
-      showToast('Deleted gateway "' + (gw.name || '') + '".', 'warning');
-      renderAdminPanel();
-    }
-
     function renderAdminPanel() {
       var usersMap = getAllUsersMap();
       var userKeys = Object.keys(usersMap);
@@ -961,7 +989,7 @@
         var u = usersMap[k] || {};
         var st = {};
         try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {}
-        totalBal += Number(st.balance || u.balance || 0);
+        totalBal += Number(st.balance != null ? st.balance : (u.balance || 0));
       });
 
       var su = document.getElementById('adm-stat-users');
@@ -1023,7 +1051,7 @@
             var u = usersMap[k] || {};
             var st = {};
             try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {}
-            var bal = Number(st.balance || u.balance || 0);
+            var bal = Number(st.balance != null ? st.balance : (u.balance || 0));
             var isBanned = !!u.banned;
             var banBtn = isBanned
               ? '<button type="button" onclick="adminToggleBan(\'' + escHtml(k) + '\')" class="px-2 py-1 rounded-lg bg-[#00e701]/20 text-[#00e701] text-[10px] font-bold">Unban</button>'
@@ -1205,6 +1233,7 @@
       }
       if (codeEl) codeEl.value = '';
       if (amtEl) amtEl.value = '';
+      addAuditEntry('Created Gift Code', code + ' • ' + fmtINR(amt));
       showToast('Gift code ' + code + ' created!', 'success');
       renderAdminPanel();
     }
@@ -1233,6 +1262,7 @@
       if (isCloudSync && fbRtdb) {
         fbRtdb.ref('settings').set(settings).catch(function () {});
       }
+      addAuditEntry('Saved Settings', 'MinDep ' + fmtINR(minDeposit) + ' • Ref ' + referralPct + '%');
       showToast('Settings saved!', 'success');
     }
 
@@ -1247,6 +1277,7 @@
       if (isCloudSync && fbRtdb) {
         fbRtdb.ref('announcement').set(ann).catch(function () {});
       }
+      addAuditEntry('Announcement Pushed', text);
       showToast('Announcement pushed live!', 'success');
       renderAdminPanel();
     }
@@ -1273,6 +1304,7 @@
       if (isCloudSync && fbRtdb) {
         fbRtdb.ref('settings/maintenance').set(settings.maintenance).catch(function () {});
       }
+      addAuditEntry('Maintenance Mode', settings.maintenance ? 'ON' : 'OFF');
       showToast(settings.maintenance ? 'Maintenance Mode ON!' : 'Maintenance Mode OFF — Site is Live!', settings.maintenance ? 'warning' : 'success');
       renderAdminPanel();
     }
@@ -1439,6 +1471,7 @@
       if (nameEl) nameEl.value = '';
       if (htmlEl) htmlEl.value = '';
       clearGameLogo();
+      addAuditEntry('Added Game', name + ' (' + category + ')');
       showToast('Game "' + name + '" saved!', 'success');
       renderAdminPanel();
     }
@@ -1584,7 +1617,7 @@
       if (!newName) return;
       u.username = newName;
       usersMap[userKey] = u;
-      try { localStorage.setItem(USERS_KEY, JSON.stringify(usersMap)); } catch (e) {}
+      saveAllUsersMap(usersMap);
       if (isCloudSync && fbRtdb) {
         fbRtdb.ref('users/' + userKey).update({ username: newName }).catch(function () {});
       }
@@ -1598,10 +1631,11 @@
       if (!u) return;
       u.banned = !u.banned;
       usersMap[userKey] = u;
-      try { localStorage.setItem(USERS_KEY, JSON.stringify(usersMap)); } catch (e) {}
+      saveAllUsersMap(usersMap);
       if (isCloudSync && fbRtdb) {
         fbRtdb.ref('users/' + userKey).update({ banned: u.banned }).catch(function () {});
       }
+      addAuditEntry(u.banned ? 'Banned User' : 'Unbanned User', u.username || userKey);
       showToast((u.username || userKey) + (u.banned ? ' has been BANNED.' : ' has been UNBANNED.'), u.banned ? 'warning' : 'success');
       renderAdminPanel();
     }
@@ -1612,16 +1646,50 @@
         rohan99: { username: 'rohan99', referralCode: 'BETX-ROHAN99', balance: 1200 }
       };
       try {
-        localStorage.setItem(USERS_KEY, JSON.stringify(users));
-        localStorage.setItem(STATE_PREFIX + 'shadowrr', JSON.stringify({ balance: 450, referralCode: 'BETX-SHADOWRR' }));
-        localStorage.setItem(STATE_PREFIX + 'rohan99', JSON.stringify({ balance: 1200, referralCode: 'BETX-ROHAN99' }));
+        saveAllUsersMap(users);
+        localStorage.setItem(STATE_PREFIX + 'shadowrr', JSON.stringify({ balance: 450, referralCode: 'BETX-SHADOWRR', transactions: [], betHistory: [], redeemedCodes: [] }));
+        localStorage.setItem(STATE_PREFIX + 'rohan99', JSON.stringify({ balance: 1200, referralCode: 'BETX-ROHAN99', transactions: [], betHistory: [], redeemedCodes: [] }));
         savePendingQueue([
-          { type: 'Deposit', username: 'shadowrr', amount: 500, ref: 'UTR1234567890', status: 'Pending' },
-          { type: 'Withdraw', username: 'rohan99', amount: 300, ref: 'rohan@upi', status: 'Pending' }
+          { id: 'dep_demo_1', type: 'Deposit', username: 'shadowrr', amount: 500, ref: 'UTR1234567890', status: 'Pending', createdAt: Date.now() },
+          { id: 'wd_demo_2', type: 'Withdraw', username: 'rohan99', amount: 300, ref: 'rohan@upi', status: 'Pending', createdAt: Date.now() - 1000 }
         ]);
       } catch (e) {}
       showToast('Demo users & requests loaded!', 'success');
       renderAdminPanel();
+    }
+
+    function updateUserTransactionStatus(uKey, req, newStatus, newBal) {
+      var stKey = STATE_PREFIX + uKey;
+      var st = {};
+      try { st = JSON.parse(localStorage.getItem(stKey) || '{}'); } catch (e) {}
+      st.balance = newBal;
+      if (!Array.isArray(st.transactions)) st.transactions = [];
+      var matched = false;
+      for (var i = 0; i < st.transactions.length; i++) {
+        var t = st.transactions[i];
+        if ((req.id && t.id === req.id) || (!req.id && t.type === req.type && Number(t.amount) === Number(req.amount) && t.ref === req.ref)) {
+          t.status = newStatus;
+          matched = true;
+        }
+      }
+      if (!matched) {
+        st.transactions.unshift({
+          id: req.id || ('adm_' + Date.now()),
+          type: req.type || 'Transaction',
+          method: req.method || 'Admin',
+          amount: Number(req.amount || 0),
+          ref: req.ref || '',
+          status: newStatus,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          createdAt: Date.now()
+        });
+      }
+      try { localStorage.setItem(stKey, JSON.stringify(st)); } catch (e) {}
+      var usersMap = getAllUsersMap();
+      if (usersMap[uKey]) {
+        usersMap[uKey].balance = newBal;
+        saveAllUsersMap(usersMap);
+      }
     }
 
     function adminHandleRequest(idx, action) {
@@ -1633,25 +1701,52 @@
 
       if (action === 'approve') {
         req.status = 'Completed';
+        var newBal = null;
         if (uKey && amt > 0) {
           var stKey = STATE_PREFIX + uKey;
           var st = {};
           try { st = JSON.parse(localStorage.getItem(stKey) || '{}'); } catch (e) {}
-          var currentBal = Number(st.balance || 0);
+          var usersMap = getAllUsersMap();
+          var currentBal = Number(st.balance != null ? st.balance : ((usersMap[uKey] && usersMap[uKey].balance) || 0));
           if (req.type === 'Deposit') {
-            st.balance = Number((currentBal + amt).toFixed(2));
+            newBal = Number((currentBal + amt).toFixed(2));
+            req._userCredited = true;
           } else if (req.type === 'Withdraw') {
-            st.balance = Number(Math.max(0, currentBal - amt).toFixed(2));
+            newBal = currentBal;
           }
-          try { localStorage.setItem(stKey, JSON.stringify(st)); } catch (e) {}
-          if (isCloudSync && fbRtdb) {
-            fbRtdb.ref('users/' + uKey).update({ balance: st.balance, updatedAt: Date.now() }).catch(function () {});
+          if (newBal !== null) {
+            updateUserTransactionStatus(uKey, req, 'Completed', newBal);
+            if (isCloudSync && fbRtdb) {
+              fbRtdb.ref('users/' + uKey).update({ balance: newBal, updatedAt: Date.now() }).catch(function () {});
+            }
           }
+        }
+        if (isCloudSync && fbRtdb && req.id) {
+          fbRtdb.ref('pendingRequests/' + req.id).update({ status: 'Completed', _userCredited: !!req._userCredited }).catch(function () {});
         }
         addAuditEntry('Approved ' + (req.type || 'Request'), (req.username || 'User') + ' • ' + fmtINR(amt));
         showToast('Approved ' + (req.type || 'request') + ' of ' + fmtINR(amt) + ' for ' + (req.username || 'User') + '!', 'success');
       } else {
         req.status = 'Rejected';
+        if (uKey && amt > 0) {
+          var stKey = STATE_PREFIX + uKey;
+          var st = {};
+          try { st = JSON.parse(localStorage.getItem(stKey) || '{}'); } catch (e) {}
+          var usersMap = getAllUsersMap();
+          var currentBal = Number(st.balance != null ? st.balance : ((usersMap[uKey] && usersMap[uKey].balance) || 0));
+          var nextBal = currentBal;
+          if (req.type === 'Withdraw') {
+            nextBal = Number((currentBal + amt).toFixed(2));
+            req._userRefunded = true;
+          }
+          updateUserTransactionStatus(uKey, req, 'Rejected', nextBal);
+          if (isCloudSync && fbRtdb && req.type === 'Withdraw') {
+            fbRtdb.ref('users/' + uKey).update({ balance: nextBal, updatedAt: Date.now() }).catch(function () {});
+          }
+        }
+        if (isCloudSync && fbRtdb && req.id) {
+          fbRtdb.ref('pendingRequests/' + req.id).update({ status: 'Rejected', _userRefunded: !!req._userRefunded }).catch(function () {});
+        }
         addAuditEntry('Rejected ' + (req.type || 'Request'), (req.username || 'User') + ' • ' + fmtINR(amt));
         showToast('Rejected ' + (req.type || 'request') + ' for ' + (req.username || 'User') + '.', 'warning');
       }
@@ -1673,10 +1768,26 @@
       var stKey = STATE_PREFIX + uKey;
       var st = {};
       try { st = JSON.parse(localStorage.getItem(stKey) || '{}'); } catch (e) {}
-      var currentBal = Number(st.balance || 0);
-      var newBal = (mode === 'add') ? currentBal + amt : Math.max(0, currentBal - amt);
-      st.balance = Number(newBal.toFixed(2));
+      var usersMap = getAllUsersMap();
+      var currentBal = Number(st.balance != null ? st.balance : ((usersMap[uKey] && usersMap[uKey].balance) || 0));
+      var newBal = Number(((mode === 'add') ? currentBal + amt : Math.max(0, currentBal - amt)).toFixed(2));
+      st.balance = newBal;
+      if (!Array.isArray(st.transactions)) st.transactions = [];
+      st.transactions.unshift({
+        id: 'adj_' + Date.now(),
+        type: mode === 'add' ? 'Admin Credit' : 'Admin Debit',
+        method: 'Admin Panel',
+        amount: amt,
+        ref: mode === 'add' ? 'Added by Admin' : 'Deducted by Admin',
+        status: 'Completed',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAt: Date.now()
+      });
       try { localStorage.setItem(stKey, JSON.stringify(st)); } catch (e) {}
+      if (usersMap[uKey]) {
+        usersMap[uKey].balance = newBal;
+        saveAllUsersMap(usersMap);
+      }
 
       if (isCloudSync && fbRtdb) {
         fbRtdb.ref('users/' + uKey).update({ balance: st.balance, updatedAt: Date.now() }).catch(function () {});
