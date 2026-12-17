@@ -4,1165 +4,391 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BetX — Casino & Originals</title>
-  <!-- Firebase Compat SDKs (v10.12.2) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <title>BetX — Wallet & Gateway</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            bx: {
+              outer: '#091219',
+              bg: '#0f1923',
+              surface: '#16232e',
+              header: '#1a2c38',
+              input: '#0f1923',
+              border: '#263947',
+              blue: '#2563eb',
+              green: '#00e701',
+              muted: '#94a3b8'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg-darkest: #0f212e;
-      --bg-main: #1a2c38;
-      --bg-card: #213743;
-      --bg-card-hover: #2f4553;
-      --border: #2f4553;
-      --blue: #1475e1;
-      --blue-hover: #1f85f5;
-      --green: #00e701;
-      --danger: #ed4163;
-      --gold: #f59e0b;
-      --text-main: #ffffff;
-      --text-muted: #b1bad3;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    }
-
-    body {
-      background: var(--bg-main);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    html, body {
+      background-color: #091219;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, sans-serif;
       overflow-x: hidden;
     }
 
-    /* 1. Top Sticky Header */
-    header {
-      background: var(--bg-main);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      position: sticky;
-      top: 0;
-      z-index: 45;
-      border-bottom: 1px solid rgba(47, 69, 83, 0.55);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    }
-
-    .brand {
-      font-family: Georgia, "Times New Roman", serif;
-      font-style: italic;
-      font-weight: 900;
-      font-size: 1.5rem;
-      letter-spacing: -0.5px;
-      color: #fff;
-      cursor: pointer;
-      white-space: nowrap;
-      user-select: none;
-    }
-
-    /* Centered Stake Balance Pill */
-    .stake-pill {
-      display: flex;
-      align-items: center;
-      background: var(--bg-darkest);
-      border: 1px solid var(--border);
-      border-radius: 99px;
-      padding: 3px 4px 3px 10px;
-      gap: 8px;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
-    }
-
-    .coin-icon {
-      width: 21px;
-      height: 21px;
-      border-radius: 50%;
-      background: #26a17b;
-      color: #fff;
-      font-size: 0.74rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .bal-val {
-      font-weight: 700;
-      font-size: 0.88rem;
-      letter-spacing: 0.2px;
-      white-space: nowrap;
-    }
-
-    .wallet-blue-btn {
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      width: 31px;
-      height: 29px;
-      border-radius: 99px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.92rem;
-      transition: background 0.15s ease;
-    }
-
-    .wallet-blue-btn:hover {
-      background: var(--blue-hover);
-    }
-
-    .hdr-icons {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hdr-icon-btn {
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-size: 1.05rem;
-      padding: 7px 9px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-    }
-
-    .hdr-icon-btn:hover {
-      background: var(--bg-card);
-    }
-
-    /* App Container */
-    .app-shell {
-      display: flex;
-      flex: 1;
-      width: 100%;
-      max-width: 1420px;
-      margin: 0 auto;
-    }
-
-    /* Desktop Left Sidebar */
-    .left-sidebar {
-      width: 230px;
-      background: var(--bg-darkest);
-      border-right: 1px solid rgba(47, 69, 83, 0.55);
-      padding: 14px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      height: calc(100vh - 56px);
-      position: sticky;
-      top: 56px;
-      flex-shrink: 0;
-    }
-
-    .sidebar-label {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      padding: 6px 12px 4px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 11px 13px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-      width: 100%;
-      transition: 0.15s ease;
-    }
-
-    .nav-item:hover {
-      background: var(--bg-card);
-      color: #fff;
-    }
-
-    .nav-item.active {
-      background: var(--bg-card);
-      color: #fff;
-      box-shadow: inset 3px 0 0 var(--blue);
-    }
-
-    .main-area {
-      flex: 1;
-      padding: 14px;
-      min-width: 0;
-      padding-bottom: 92px;
-    }
-
-    .page-section {
-      display: none;
-    }
-
-    .page-section.active {
-      display: block;
-    }
-
-    /* 1. BetX VIP Bonus 2026 Banner */
-    .replay-banner {
-      background: linear-gradient(90deg, #162631 0%, #1d3240 100%);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border: 1px solid rgba(47, 69, 83, 0.7);
-      overflow: hidden;
-    }
-
-    .replay-banner h2 {
-      font-size: 1.08rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .get-yours-btn {
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 7px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .get-yours-btn:hover {
-      background: var(--blue-hover);
-    }
-
-    /* 2. Two-Column CASINO & ORIGINALS Feature Cards */
-    .dual-cards {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .cat-feature-card {
-      border-radius: 12px;
-      overflow: hidden;
-      cursor: pointer;
-      background: var(--bg-darkest);
-      border: 1px solid rgba(47, 69, 83, 0.65);
-      transition: transform 0.16s ease;
-    }
-
-    .cat-feature-card:hover {
-      transform: translateY(-3px);
-    }
-
-    .cat-card-top {
-      background: linear-gradient(180deg, #1a65b8 0%, #3b9eff 100%);
-      padding: 12px 12px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      height: 155px;
-    }
-
-    .cat-card-title {
-      width: 100%;
-      text-align: left;
-      font-weight: 900;
-      font-size: 0.95rem;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      color: #fff;
-    }
-
-    .cat-card-bottom {
-      background: #13232e;
-      padding: 8px 12px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dot-green {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      display: inline-block;
-    }
-
-    /* 3. Search Bar */
-    .stake-search {
-      background: var(--bg-darkest);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .stake-search input {
-      background: transparent;
-      border: none;
-      color: #fff;
-      padding: 9px 2px;
-      font-size: 0.86rem;
-      width: 100%;
-      outline: none;
-    }
-
-    /* 4. Games For You 3:4 Poster Row */
-    .section-row-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .section-row-head h3 {
-      font-size: 0.98rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .games-for-you-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    @media (min-width: 760px) {
-      .games-for-you-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .poster-card {
-      aspect-ratio: 3 / 4;
-      border-radius: 11px;
-      overflow: hidden;
-      position: relative;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 8px 12px;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      transition: transform 0.16s ease;
-    }
-
-    .poster-card:hover {
-      transform: translateY(-4px);
-    }
-
-    .poster-aviator {
-      background: linear-gradient(165deg, #2b1a3d 0%, #991b1b 60%, #f59e0b 120%);
-    }
-
-    .poster-mines {
-      background: linear-gradient(165deg, #4c1d95 0%, #1e40af 65%, #06b6d4 120%);
-    }
-
-    .poster-chicken {
-      background: linear-gradient(165deg, #065f46 0%, #b91c1c 65%, #eab308 120%);
-    }
-
-    .poster-s-badge {
-      align-self: flex-start;
-      background: rgba(15, 33, 46, 0.8);
-      color: #fff;
-      font-family: Georgia, serif;
-      font-style: italic;
-      font-weight: 900;
-      font-size: 0.72rem;
-      width: 22px;
-      height: 22px;
-      border-radius: 5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .poster-title {
-      font-weight: 900;
-      font-size: 0.9rem;
-      line-height: 1.08;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      color: #fff;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-    }
-
-    /* Panels & Tables */
-    .panel-box {
-      background: var(--bg-darkest);
-      border-radius: 12px;
-      padding: 15px;
-      margin-bottom: 16px;
-      border: 1px solid rgba(47, 69, 83, 0.55);
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 8px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-    }
-
-    th, td {
-      padding: 10px 10px;
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    th {
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    tbody tr:nth-child(odd) {
-      background: var(--bg-card);
-    }
-
-    /* Lobby Grid */
-    .cat-bar {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
-    }
-
-    .cat-pill {
-      background: var(--bg-darkest);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 7px 14px;
-      border-radius: 99px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .cat-pill.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #fff;
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .game-tile {
-      background: var(--bg-card);
-      border-radius: 10px;
-      padding: 15px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 8px;
-      cursor: pointer;
-      position: relative;
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .game-tile:hover {
-      transform: translateY(-3px);
-      background: var(--bg-card-hover);
-    }
-
-    .tile-badge {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: var(--blue);
-      color: #fff;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.62rem;
-      font-weight: 800;
-    }
-
-    .tile-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.9rem;
-      background: var(--bg-darkest);
-    }
-
-    /* Forms, Buttons & Wallet */
-    input, select {
-      width: 100%;
-      background: var(--bg-darkest);
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--blue);
-    }
-
-    .btn {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: none;
-      background: var(--bg-card);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-
-    .btn:hover {
-      background: var(--bg-card-hover);
-    }
-
-    .btn-green {
-      background: var(--green);
-      color: #051608;
-      font-weight: 800;
-    }
-
-    .btn-blue {
-      background: var(--blue);
-      color: #fff;
-      font-weight: 700;
-    }
-
-    .btn-blue:hover {
-      background: var(--blue-hover);
-    }
-
-    .btn-danger {
-      background: rgba(237, 65, 99, 0.2);
-      color: var(--danger);
-    }
-
-    .amount-chips {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .chip-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: #fff;
-      padding: 8px;
-      border-radius: 7px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .chip-btn:hover {
-      border-color: var(--blue);
-    }
-
-    .status-pill {
-      padding: 3px 8px;
-      border-radius: 5px;
-      font-weight: 800;
-      font-size: 0.7rem;
-    }
-
-    .st-Pending {
-      background: rgba(245, 158, 11, 0.2);
-      color: var(--gold);
-    }
-
-    .st-Approved {
-      background: rgba(0, 231, 1, 0.18);
-      color: var(--green);
-    }
-
-    .st-Rejected {
-      background: rgba(237, 65, 99, 0.2);
-      color: var(--danger);
-    }
-
-    /* Active Game Stage */
-    #gameStageView {
-      display: none;
-    }
-
-    #gameStageView.active {
-      display: block;
-    }
-
-    .stage-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      gap: 8px;
-      background: var(--bg-darkest);
-      padding: 10px 12px;
-      border-radius: 10px;
-    }
-
-    .stage-container {
-      background: var(--bg-darkest);
-      border-radius: 12px;
-      overflow: hidden;
-      min-height: 540px;
-    }
-
-    .builtin-wrap {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      min-height: 460px;
-    }
-
-    .builtin-controls {
-      background: var(--bg-card);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .builtin-arena {
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 14px;
-    }
-
-    /* Right Chat & Rain Drawer */
-    .chat-sidebar {
-      width: 290px;
-      background: var(--bg-darkest);
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      height: calc(100vh - 56px);
-      position: sticky;
-      top: 56px;
-      flex-shrink: 0;
-    }
-
-    .chat-head {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 0.85rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .chat-msgs {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .chat-bubble {
-      background: var(--bg-card);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      line-height: 1.35;
-    }
-
-    .chat-bubble.rain {
-      border: 1px solid var(--green);
-      background: rgba(0, 231, 1, 0.08);
-    }
-
-    .chat-input-bar {
-      padding: 10px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      gap: 6px;
-    }
-
-    /* Floating Stake Bottom Pill Dock */
-    .floating-bottom-dock {
-      display: none;
-      position: fixed;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      z-index: 48;
-      justify-content: space-between;
-      gap: 10px;
-      pointer-events: none;
-    }
-
-    .dock-pill {
-      pointer-events: auto;
-      background: rgba(15, 33, 46, 0.96);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 99px;
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-    }
-
-    .dock-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      width: 38px;
-      height: 36px;
-      border-radius: 99px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      cursor: pointer;
-    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #0f1923; }
+    ::-webkit-scrollbar-thumb { background: #263947; border-radius: 9999px; }
 
-    .dock-btn.active {
-      background: var(--bg-card);
-      color: #fff;
+    .glass-dock {
+      background: rgba(18, 32, 43, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(54, 78, 96, 0.85);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     }
 
-    /* Modals & Toast */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 16, 23, 0.86);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
+      background: rgba(5, 11, 16, 0.82);
+      backdrop-filter: blur(6px);
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .grad-aviator { background: linear-gradient(155deg, #4b1d36 0%, #8c2328 52%, #c94e16 100%); }
+    .grad-mines { background: linear-gradient(155deg, #4e229e 0%, #2a3fc7 55%, #0e70e8 100%); }
+    .grad-chicken { background: linear-gradient(155deg, #1b4d3e 0%, #6e2f24 55%, #c94a15 100%); }
 
-    .modal {
-      background: var(--bg-main);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      width: 100%;
-      max-width: 420px;
-      padding: 20px;
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateY(-6px); background-color: rgba(37, 99, 235, 0.2); }
+      to { opacity: 1; transform: translateY(0); background-color: transparent; }
     }
+    .wager-new { animation: rowIn 0.35s ease forwards; }
 
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--bg-darkest);
-      padding: 4px;
-      border-radius: 8px;
-      margin-bottom: 14px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 72px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--bg-darkest);
-      border-left: 4px solid var(--green);
-      color: #fff;
-      padding: 11px 16px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      z-index: 100;
-      display: none;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    @media (max-width: 980px) {
-      .left-sidebar {
-        display: none;
-      }
-      .floating-bottom-dock {
-        display: flex;
-      }
-      .chat-sidebar {
-        position: fixed;
-        right: 0;
-        top: 56px;
-        bottom: 66px;
-        height: auto;
-        transform: translateX(100%);
-        transition: transform 0.25s ease;
-        z-index: 50;
-      }
-      .chat-sidebar.open {
-        transform: translateX(0);
-      }
-      .builtin-wrap {
-        grid-template-columns: 1fr;
-      }
+    /* Clean white-card select arrow */
+    select.bx-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394a3b8' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 14px;
+      padding-right: 2.25rem;
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex justify-center bg-[#091219]">
 
-  <!-- 1. TOP STICKY HEADER -->
-  <header>
-    <div class="brand" onclick="switchPage('homepage')">BetX</div>
+  <!-- Mobile Container (max-w-[430px]) -->
+  <div class="w-full max-w-[430px] min-h-screen bg-[#0f1923] relative pb-28 shadow-2xl shadow-black/80 border-x border-white/5">
 
-    <div class="stake-pill" id="walletBar" style="display:none">
-      <span class="coin-icon">₹</span>
-      <span class="bal-val" id="userBalanceEl">₹ 0.00</span>
-      <button class="wallet-blue-btn" title="Open Wallet" onclick="switchPage('gateway')">💼</button>
-    </div>
+    <!-- Top Toast Container -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[150] flex flex-col gap-2 w-[calc(100%-28px)] max-w-[390px] pointer-events-none"></div>
 
-    <div class="hdr-icons">
-      <div id="guestAuthGroup" style="display:flex;gap:6px">
-        <button class="btn" style="padding:7px 11px;font-size:0.78rem" onclick="openAuthModal('login')">Sign In</button>
-        <button class="btn btn-blue" style="padding:7px 12px;font-size:0.78rem" onclick="openAuthModal('register')">Register</button>
+    <!-- 1. Sticky Top Header (#1a2c38) -->
+    <header class="sticky top-0 z-40 bg-[#1a2c38] border-b border-[#263947]">
+      <div class="px-4 h-14 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="switchView('lobby')" class="focus:outline-none">
+            <span class="text-2xl font-black italic tracking-tight text-white font-serif select-none">BetX</span>
+          </button>
+          <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#0f1923] border border-[#263947] text-[9px] font-bold text-bx-muted">
+            <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="sync-status-text">Local Sync</span>
+          </span>
+        </div>
+
+        <!-- Logged-Out Buttons -->
+        <div id="auth-actions" class="flex items-center gap-2">
+          <button type="button" onclick="openAuthModal('signin')" class="px-3.5 py-1.5 rounded-lg bg-[#243746] hover:bg-[#2d4354] text-xs font-semibold text-white transition-colors">
+            Sign In
+          </button>
+          <button type="button" onclick="openAuthModal('register')" class="px-3.5 py-1.5 rounded-lg bg-[#2563eb] hover:bg-[#3b82f6] text-xs font-bold text-white shadow-md shadow-blue-900/40 transition-colors">
+            Register
+          </button>
+        </div>
+
+        <!-- Logged-In Balance Pill -->
+        <div id="user-actions" class="hidden items-center gap-2">
+          <button type="button" onclick="switchView('wallet')" class="flex items-center gap-1.5 bg-[#0f1923] border border-[#00e701] rounded-full px-3 py-1 text-xs font-extrabold tabular-nums text-white shadow-sm shadow-emerald-900/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00e701] animate-pulse"></span>
+            <span id="header-balance">₹0.00</span>
+          </button>
+          <button type="button" onclick="logoutUser()" title="Sign Out" class="w-8 h-8 rounded-full bg-[#243746] hover:bg-[#2d4354] border border-[#2f4553] flex items-center justify-center text-[10px] font-black text-white">
+            <span id="user-avatar">BX</span>
+          </button>
+        </div>
       </div>
-      <button class="hdr-icon-btn" id="notifBellBtn" style="display:none" title="Promotions & Activity" onclick="switchPage('activity')">🔔</button>
-      <button class="hdr-icon-btn" id="userBadgeBtn" style="display:none" title="Account" onclick="openProfileModal()">👤</button>
-    </div>
-  </header>
+    </header>
 
-  <div class="app-shell">
-    <!-- DESKTOP 5-OPTION SIDEBAR -->
-    <aside class="left-sidebar">
-      <div class="sidebar-label">Menu</div>
-      <button class="nav-item active" data-page="homepage" onclick="switchPage('homepage')">🏠 Homepage</button>
-      <button class="nav-item" data-page="lobby" onclick="switchPage('lobby')">🎮 Lobby</button>
-      <button class="nav-item" data-page="activity" onclick="switchPage('activity')">🎁 Activity & Gift</button>
-      <button class="nav-item" data-page="gateway" onclick="switchPage('gateway')">💼 Payment Gateway</button>
-      <button class="nav-item" data-page="history" onclick="switchPage('history')">📜 History</button>
-    </aside>
+    <!-- Main Content -->
+    <main class="px-3.5 pt-4 space-y-4">
 
-    <main class="main-area">
+      <!-- ========================================================= -->
+      <!-- VIEW 1: WALLET & GATEWAY (Default Visible Screen)         -->
+      <!-- ========================================================= -->
+      <section id="view-wallet" class="space-y-4">
+        <div class="rounded-2xl bg-[#16232e] border border-[#263947] p-4 shadow-xl space-y-4">
 
-      <!-- SECTION 1: HOMEPAGE -->
-      <section id="page-homepage" class="page-section active">
-        <!-- BetX VIP Bonus 2026 Banner -->
-        <div class="replay-banner">
-          <div>
-            <h2>BetX VIP Bonus 2026</h2>
-            <button class="get-yours-btn" onclick="switchPage('activity')">Get Yours</button>
+          <!-- Header Row -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">💼</span>
+              <h1 class="text-base font-extrabold text-white tracking-tight">Wallet &amp; Gateway</h1>
+            </div>
+            <div class="text-xs font-semibold text-bx-muted">
+              Balance: <span id="wallet-balance-text" class="text-white font-extrabold tabular-nums">₹0.00</span>
+            </div>
           </div>
-          <svg width="74" height="62" viewBox="0 0 80 68">
-            <polygon points="40,4 72,22 72,50 40,66 8,50 8,22" fill="#0f212e" stroke="#2f4553" stroke-width="3"/>
-            <rect x="24" y="24" width="32" height="20" rx="4" fill="#1475e1"/>
-            <line x1="30" y1="28" x2="30" y2="40" stroke="#0f212e" stroke-width="3"/>
-            <line x1="40" y1="28" x2="40" y2="40" stroke="#0f212e" stroke-width="3"/>
-            <line x1="50" y1="28" x2="50" y2="40" stroke="#0f212e" stroke-width="3"/>
+
+          <!-- Segmented Toggle Pill: Deposit / Withdraw -->
+          <div class="grid grid-cols-2 bg-[#0f1923] p-1 rounded-full border border-[#263947]">
+            <button type="button" id="wtab-deposit" onclick="switchWalletTab('deposit')" class="py-2 rounded-full text-xs font-bold bg-[#2b3f4f] text-white transition-all shadow-sm">
+              Deposit
+            </button>
+            <button type="button" id="wtab-withdraw" onclick="switchWalletTab('withdraw')" class="py-2 rounded-full text-xs font-semibold text-bx-muted hover:text-white transition-all">
+              Withdraw
+            </button>
+          </div>
+
+          <!-- DEPOSIT PANEL -->
+          <div id="panel-deposit" class="space-y-3.5">
+            <!-- Two-Column Grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-bx-muted mb-1.5" for="dep-network">Currency / Network</label>
+                <select id="dep-network" onchange="updateDepositGateway()" class="bx-select w-full px-3 py-2.5 rounded-xl bg-[#0f1923] border border-[#263947] text-xs font-semibold text-white focus:outline-none focus:border-[#2563eb]">
+                  <option value="upi">INR • UPI Instant</option>
+                  <option value="trc20">USDT • TRC20</option>
+                  <option value="bep20">USDT • BEP20</option>
+                  <option value="bank">INR • Bank Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-bx-muted mb-1.5" for="dep-amount">Amount (₹)</label>
+                <input id="dep-amount" type="number" min="1" value="500" oninput="updateDepositHelper()" class="w-full px-3 py-2.5 rounded-xl bg-[#0f1923] border border-[#263947] text-xs font-bold text-white focus:outline-none focus:border-[#2563eb] tabular-nums" />
+              </div>
+            </div>
+
+            <!-- 4-Column Quick Amount Pills -->
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" onclick="setDepAmount(200)" class="py-2 rounded-xl bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] text-xs font-bold text-white tabular-nums transition-colors">₹200</button>
+              <button type="button" onclick="setDepAmount(500)" class="py-2 rounded-xl bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] text-xs font-bold text-white tabular-nums transition-colors">₹500</button>
+              <button type="button" onclick="setDepAmount(1000)" class="py-2 rounded-xl bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] text-xs font-bold text-white tabular-nums transition-colors">₹1,000</button>
+              <button type="button" onclick="setDepAmount(5000)" class="py-2 rounded-xl bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] text-xs font-bold text-white tabular-nums transition-colors">₹5,000</button>
+            </div>
+
+            <!-- Payment QR & ID Box -->
+            <div class="rounded-xl bg-[#111e28] border border-[#263947] p-3 flex items-center gap-3">
+              <!-- High-Contrast Dynamic QR Code Container -->
+              <div class="w-28 h-28 rounded-xl bg-white p-2 shrink-0 flex items-center justify-center shadow-md">
+                <img id="dep-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=upi%3A%2F%2Fpay%3Fpa%3Dbetxpay%40upi%26pn%3DBetX%26am%3D500%26cu%3DINR" alt="Payment QR Code" class="w-full h-full object-contain rounded" style="image-rendering: pixelated;" onerror="this.style.display='none'; document.getElementById('dep-qr-fallback').classList.remove('hidden');" />
+                <div id="dep-qr-fallback" class="hidden w-full h-full items-center justify-center text-[10px] font-bold text-slate-800 text-center leading-tight">
+                  QR Ready<br/>Use ID →
+                </div>
+              </div>
+
+              <!-- Right Info Column -->
+              <div class="flex-1 min-w-0 space-y-2">
+                <div id="dep-id-label" class="text-[11px] font-bold text-bx-muted">Official Merchant UPI ID</div>
+                <div class="flex items-center gap-1.5">
+                  <input id="dep-id-value" type="text" readonly value="betxpay@upi" class="w-full min-w-0 px-2.5 py-2 rounded-lg bg-[#1a2c38] border border-[#2f4553] text-xs font-semibold text-white focus:outline-none truncate" />
+                  <button type="button" onclick="copyDepositId()" title="Copy ID" class="w-9 h-9 rounded-lg bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] flex items-center justify-center shrink-0 transition-colors">
+                    <span class="text-sm">📋</span>
+                  </button>
+                </div>
+                <div id="dep-helper-text" class="text-[11px] font-semibold text-[#00e701] leading-snug">
+                  Pay exact ₹500.00 via GPay, PhonePe, or Paytm
+                </div>
+              </div>
+            </div>
+
+            <!-- UTR / Reference ID Input -->
+            <div>
+              <label class="block text-[11px] font-bold text-white mb-1.5" for="dep-utr">12-Digit UTR / Reference ID *</label>
+              <input id="dep-utr" type="text" placeholder="Enter 12-digit UTR or TxID after payment" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1923] border border-[#263947] text-xs text-white placeholder-bx-muted/70 focus:outline-none focus:border-[#00e701]" />
+            </div>
+
+            <!-- Submit Deposit Button (#00e701) -->
+            <button type="button" onclick="submitDeposit()" class="w-full py-3 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-[#051b05] text-sm font-extrabold shadow-lg shadow-emerald-950/40 transition-colors">
+              Submit Deposit
+            </button>
+          </div>
+
+          <!-- WITHDRAW PANEL -->
+          <div id="panel-withdraw" class="hidden space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-bx-muted mb-1.5" for="wd-network">Currency / Network</label>
+                <select id="wd-network" onchange="updateWithdrawLabels()" class="bx-select w-full px-3 py-2.5 rounded-xl bg-[#0f1923] border border-[#263947] text-xs font-semibold text-white focus:outline-none focus:border-[#2563eb]">
+                  <option value="upi">INR • UPI Instant</option>
+                  <option value="trc20">USDT • TRC20</option>
+                  <option value="bep20">USDT • BEP20</option>
+                  <option value="bank">INR • Bank Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-bx-muted mb-1.5" for="wd-amount">Amount (₹)</label>
+                <input id="wd-amount" type="number" min="1" value="500" class="w-full px-3 py-2.5 rounded-xl bg-[#0f1923] border border-[#263947] text-xs font-bold text-white focus:outline-none focus:border-[#2563eb] tabular-nums" />
+              </div>
+            </div>
+
+            <!-- 4-Column Quick Amount Pills with Max -->
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" onclick="setWdAmount(200)" class="py-2 rounded-xl bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] text-xs font-bold text-white tabular-nums">₹200</button>
+              <button type="button" onclick="setWdAmount(500)" class="py-2 rounded-xl bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] text-xs font-bold text-white tabular-nums">₹500</button>
+              <button type="button" onclick="setWdAmount(1000)" class="py-2 rounded-xl bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] text-xs font-bold text-white tabular-nums">₹1,000</button>
+              <button type="button" onclick="setWdAmount('max')" class="py-2 rounded-xl bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] text-xs font-bold text-[#00e701]">Max</button>
+            </div>
+
+            <!-- Destination Input -->
+            <div>
+              <label id="wd-dest-label" class="block text-[11px] font-bold text-white mb-1.5" for="wd-dest">Your UPI ID *</label>
+              <input id="wd-dest" type="text" placeholder="e.g. yourname@okicici" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1923] border border-[#263947] text-xs text-white placeholder-bx-muted/70 focus:outline-none focus:border-[#2563eb]" />
+            </div>
+
+            <!-- Submit Withdrawal Button -->
+            <button type="button" onclick="submitWithdrawal()" class="w-full py-3 rounded-xl bg-[#2563eb] hover:bg-[#3b82f6] text-white text-sm font-extrabold shadow-lg shadow-blue-950/40 transition-colors">
+              Submit Withdrawal
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: HOME / LOBBY                                      -->
+      <!-- ========================================================= -->
+      <section id="view-lobby" class="hidden space-y-4">
+        <!-- Category Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="filterByCategory('casino')" class="group text-left rounded-xl overflow-hidden border border-[#263947] hover:border-[#2e98ff] transition-all shadow-lg bg-[#1a2c38] flex flex-col">
+            <div class="p-3.5 flex-1 min-h-[120px] flex flex-col justify-between" style="background: linear-gradient(180deg, #1d88f5 0%, #2e98ff 100%);">
+              <div class="text-sm font-black tracking-wide text-white uppercase">CASINO</div>
+              <div class="flex items-center justify-center my-1">
+                <svg viewBox="0 0 120 90" class="w-24 h-16 group-hover:scale-105 transition-transform">
+                  <polygon points="38,14 66,14 78,34 48,76 18,34" fill="#90e0ef" stroke="#caf0f8" stroke-width="2.5"/>
+                  <polygon points="38,14 52,34 48,76 18,34" fill="#48cae4" opacity="0.65"/>
+                  <g transform="translate(72,54)">
+                    <circle cx="0" cy="0" r="24" fill="#d92638" stroke="#ffffff" stroke-width="5" stroke-dasharray="9 7"/>
+                    <circle cx="0" cy="0" r="16" fill="#ffffff"/>
+                    <text x="0" y="7" text-anchor="middle" font-size="20" fill="#111827" font-weight="900">♣</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <div class="bg-[#132531] px-3 py-2 flex items-center gap-1.5 border-t border-white/5">
+              <span class="w-2 h-2 rounded-full bg-[#00e701] animate-pulse"></span>
+              <span class="text-xs font-bold text-white tabular-nums">40,877</span>
+              <span class="text-xs text-bx-muted">playing</span>
+            </div>
+          </button>
+
+          <button type="button" onclick="filterByCategory('originals')" class="group text-left rounded-xl overflow-hidden border border-[#263947] hover:border-[#2e98ff] transition-all shadow-lg bg-[#1a2c38] flex flex-col">
+            <div class="p-3.5 flex-1 min-h-[120px] flex flex-col justify-between" style="background: linear-gradient(180deg, #1d88f5 0%, #2e98ff 100%);">
+              <div class="text-sm font-black tracking-wide text-white uppercase">ORIGINALS</div>
+              <div class="flex items-center justify-center my-1">
+                <svg viewBox="0 0 120 90" class="w-24 h-16 group-hover:scale-105 transition-transform">
+                  <path d="M22,20 h36 v22 c0,12 -9,20 -18,20 c-9,0 -18,-8 -18,-20 z" fill="#cbd5e1" opacity="0.95"/>
+                  <rect x="36" y="60" width="8" height="14" fill="#94a3b8"/>
+                  <rect x="26" y="72" width="28" height="6" rx="2" fill="#e2e8f0"/>
+                  <circle cx="72" cy="48" r="24" fill="#0f212e" stroke="#60a5fa" stroke-width="3.5"/>
+                  <polygon points="72,33 85,43 80,58 64,58 59,43" fill="#38bdf8"/>
+                </svg>
+              </div>
+            </div>
+            <div class="bg-[#132531] px-3 py-2 flex items-center gap-1.5 border-t border-white/5">
+              <span class="w-2 h-2 rounded-full bg-[#00e701] animate-pulse"></span>
+              <span class="text-xs font-bold text-white tabular-nums">21,214</span>
+              <span class="text-xs text-bx-muted">betting</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="flex items-center bg-[#16232e] border border-[#263947] focus-within:border-[#2563eb] rounded-xl px-3 py-2.5">
+          <svg class="w-4 h-4 text-bx-muted mr-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
           </svg>
+          <input id="game-search" type="text" oninput="filterGames()" placeholder="Search BetX Games..." class="w-full bg-transparent text-xs text-white placeholder-bx-muted/70 focus:outline-none" />
+          <button id="search-clear" type="button" onclick="clearSearch()" class="hidden text-[11px] font-semibold text-bx-muted hover:text-white px-1.5">Clear</button>
         </div>
 
-        <!-- Two-Column CASINO & ORIGINALS Feature Cards -->
-        <div class="dual-cards">
-          <div class="cat-feature-card" onclick="switchPage('lobby')">
-            <div class="cat-card-top">
-              <div class="cat-card-title">CASINO</div>
-              <svg width="95" height="90" viewBox="0 0 100 95">
-                <polygon points="35,15 62,15 75,35 35,75 5,35 18,15" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="2"/>
-                <polygon points="35,15 50,35 35,75 20,35" fill="#38bdf8"/>
-                <circle cx="66" cy="58" r="24" fill="#dc2626" stroke="#ffffff" stroke-width="4" stroke-dasharray="8 5"/>
-                <circle cx="66" cy="58" r="15" fill="#f8fafc"/>
-                <text x="59" y="64" font-size="18" fill="#0f172a">♣</text>
-              </svg>
+        <!-- Games For You (3-column grid) -->
+        <div id="games-section" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm">🔥</span>
+              <h2 class="text-sm font-bold text-white">Games For You</h2>
+              <span class="text-bx-muted text-sm font-bold">›</span>
             </div>
-            <div class="cat-card-bottom"><span class="dot-green"></span> 40,877 playing</div>
+            <button type="button" id="cat-reset-btn" onclick="clearSearch()" class="hidden text-[11px] font-semibold text-blue-400 hover:underline">Show All</button>
           </div>
 
-          <div class="cat-feature-card" onclick="openGameBySlug('aviator')">
-            <div class="cat-card-top">
-              <div class="cat-card-title">ORIGINALS</div>
-              <svg width="95" height="90" viewBox="0 0 100 95">
-                <path d="M 22 25 H 52 V 45 C 52 56 22 56 22 45 Z" fill="#cbd5e1"/>
-                <rect x="33" y="55" width="8" height="16" fill="#94a3b8"/>
-                <rect x="24" y="71" width="26" height="6" rx="2" fill="#e2e8f0"/>
-                <circle cx="68" cy="48" r="24" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-                <polygon points="68,34 78,42 74,54 62,54 58,42" fill="#38bdf8"/>
+          <div class="grid grid-cols-3 gap-2.5">
+            <!-- AVIATOR CRASH -->
+            <button type="button" data-title="aviator crash airplane" data-cat="originals" onclick="openGameModal('aviator')" class="game-tile group relative aspect-[3/4.1] rounded-xl overflow-hidden grad-aviator border border-white/10 hover:border-white/40 transition-all shadow-lg p-2.5 flex flex-col justify-between text-center">
+              <span class="self-start w-5 h-5 rounded bg-black/35 text-[10px] font-black italic flex items-center justify-center text-white font-serif">B</span>
+              <svg viewBox="0 0 64 64" class="w-12 h-12 mx-auto group-hover:scale-110 transition-transform">
+                <g transform="rotate(-40 32 32)">
+                  <path d="M8 32 L54 26 L56 32 L54 38 Z" fill="#cbd5e1"/>
+                  <path d="M22 29 L34 10 L40 12 L34 28 Z" fill="#0ea5e9"/>
+                  <path d="M22 35 L34 54 L40 52 L34 36 Z" fill="#0ea5e9"/>
+                  <path d="M12 31 L16 20 L22 22 L19 30 Z" fill="#ef4444"/>
+                  <path d="M12 33 L16 44 L22 42 L19 34 Z" fill="#ef4444"/>
+                </g>
               </svg>
-            </div>
-            <div class="cat-card-bottom"><span class="dot-green"></span> 21,214 betting</div>
-          </div>
-        </div>
+              <div class="font-black text-[11px] leading-tight uppercase text-white">AVIATOR<br/>CRASH</div>
+            </button>
 
-        <!-- Full-Width Search Box -->
-        <div class="stake-search">
-          <span style="color:var(--text-muted)">🔍</span>
-          <input type="text" placeholder="Search BetX Games..." oninput="syncSearch(this.value)" />
-        </div>
+            <!-- MINES DELUXE -->
+            <button type="button" data-title="mines deluxe diamond grid" data-cat="casino" onclick="openGameModal('mines')" class="game-tile group relative aspect-[3/4.1] rounded-xl overflow-hidden grad-mines border border-white/10 hover:border-white/40 transition-all shadow-lg p-2.5 flex flex-col justify-between text-center">
+              <span class="self-start w-5 h-5 rounded bg-black/35 text-[10px] font-black italic flex items-center justify-center text-white font-serif">B</span>
+              <svg viewBox="0 0 64 64" class="w-12 h-12 mx-auto group-hover:scale-110 transition-transform">
+                <polygon points="18,16 46,16 56,28 32,54 8,28" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="2"/>
+                <polygon points="18,16 32,28 32,54 8,28" fill="#38bdf8"/>
+                <polygon points="32,28 56,28 46,16" fill="#ffffff" opacity="0.5"/>
+              </svg>
+              <div class="font-black text-[11px] leading-tight uppercase text-white">MINES<br/>DELUXE</div>
+            </button>
 
-        <!-- Games For You Section -->
-        <div class="section-row-head">
-          <h3 onclick="switchPage('lobby')" style="cursor:pointer">🔥 Games For You <span style="color:var(--text-muted)">›</span></h3>
-        </div>
-
-        <div class="games-for-you-grid">
-          <div class="poster-card poster-aviator" onclick="openGameBySlug('aviator')">
-            <span class="poster-s-badge">B</span>
-            <div style="font-size:2.6rem">✈️</div>
-            <div class="poster-title">AVIATOR<br/>CRASH</div>
-          </div>
-
-          <div class="poster-card poster-mines" onclick="openGameBySlug('mines')">
-            <span class="poster-s-badge">B</span>
-            <div style="font-size:2.6rem">💎</div>
-            <div class="poster-title">MINES<br/>DELUXE</div>
-          </div>
-
-          <div class="poster-card poster-chicken" onclick="openGameBySlug('chicken-road')">
-            <span class="poster-s-badge">B</span>
-            <div style="font-size:2.6rem">🐔</div>
-            <div class="poster-title">CHICKEN<br/>ROAD</div>
+            <!-- CHICKEN ROAD -->
+            <button type="button" data-title="chicken road cross multiplier" data-cat="originals" onclick="openGameModal('chicken')" class="game-tile group relative aspect-[3/4.1] rounded-xl overflow-hidden grad-chicken border border-white/10 hover:border-white/40 transition-all shadow-lg p-2.5 flex flex-col justify-between text-center">
+              <span class="self-start w-5 h-5 rounded bg-black/35 text-[10px] font-black italic flex items-center justify-center text-white font-serif">B</span>
+              <svg viewBox="0 0 64 64" class="w-12 h-12 mx-auto group-hover:scale-110 transition-transform">
+                <path d="M22 18 C22 10 30 10 32 16 C36 8 44 10 42 18 Z" fill="#ef4444"/>
+                <circle cx="34" cy="34" r="16" fill="#f8fafc"/>
+                <polygon points="18,34 8,39 18,43" fill="#facc15"/>
+                <circle cx="26" cy="31" r="2.5" fill="#0f172a"/>
+                <path d="M20 42 Q18 50 24 48 Q28 46 25 42 Z" fill="#ef4444"/>
+              </svg>
+              <div class="font-black text-[11px] leading-tight uppercase text-white">CHICKEN<br/>ROAD</div>
+            </button>
           </div>
         </div>
 
         <!-- Live Casino Wagers Table -->
-        <div class="panel-box">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <h3 style="font-size:0.92rem">Live Casino Wagers</h3>
-            <span style="font-size:0.72rem;color:var(--green);font-weight:700">● Live Sync</span>
+        <div class="rounded-xl bg-[#16232e] border border-[#263947] overflow-hidden shadow-lg">
+          <div class="px-3.5 py-2.5 border-b border-[#263947] flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">Live Casino Wagers</h2>
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-400" id="wagers-sync-indicator">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400" id="wagers-sync-dot"></span>
+              <span id="wagers-sync-text">Local Sync</span>
+            </div>
           </div>
-          <div class="table-wrap">
-            <table>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-[11px]">
               <thead>
-                <tr>
-                  <th>Game</th>
-                  <th>Player</th>
-                  <th>Bet</th>
-                  <th>Mult</th>
-                  <th>Payout</th>
+                <tr class="text-bx-muted border-b border-[#263947] bg-[#111e28]">
+                  <th class="py-2 px-3 font-semibold">Game</th>
+                  <th class="py-2 px-2 font-semibold">Player</th>
+                  <th class="py-2 px-2 font-semibold text-right">Bet</th>
+                  <th class="py-2 px-2 font-semibold text-right">Mult</th>
+                  <th class="py-2 px-3 font-semibold text-right">Payout</th>
                 </tr>
               </thead>
-              <tbody id="lobbyBetsBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 2: LOBBY -->
-      <section id="page-lobby" class="page-section">
-        <div id="lobbyCatalogWrap">
-          <div class="stake-search">
-            <span style="color:var(--text-muted)">🔍</span>
-            <input type="text" id="gameSearchInput" placeholder="Search games..." oninput="renderLobbyGames()" />
-          </div>
-
-          <div class="cat-bar" id="catBar">
-            <button class="cat-pill active" onclick="filterCategory('ALL', this)">All Games</button>
-            <button class="cat-pill" onclick="filterCategory('Originals', this)">Originals</button>
-            <button class="cat-pill" onclick="filterCategory('Crash & Multiplier', this)">Crash & Multiplier</button>
-            <button class="cat-pill" onclick="filterCategory('Instant & Table', this)">Instant & Table</button>
-            <button class="cat-pill" onclick="filterCategory('Slots', this)">Slots</button>
-          </div>
-
-          <div class="games-grid" id="lobbyGamesGrid">
-            <div style="color:var(--text-muted);padding:20px">Loading games from BetX server...</div>
-          </div>
-        </div>
-
-        <!-- Embedded Iframe & Built-in Fallback Game Stage -->
-        <div id="gameStageView">
-          <div class="stage-header">
-            <button class="btn" onclick="closeGameStage()">← Lobby</button>
-            <div style="font-weight:800;font-size:0.95rem" id="activeGameTitle">Game</div>
-            <button class="btn btn-blue" style="padding:6px 11px;font-size:0.76rem" onclick="switchPage('gateway')">+ Deposit</button>
-          </div>
-          <div class="stage-container" id="gameStageContainer"></div>
-        </div>
-      </section>
-
-      <!-- SECTION 3: ACTIVITY & GIFT CODE REDEEM -->
-      <section id="page-activity" class="page-section">
-        <div class="panel-box">
-          <div style="color:var(--green);font-size:0.72rem;font-weight:800;text-transform:uppercase">🎁 Bonus & Promo</div>
-          <h3 style="font-size:1.15rem;margin:4px 0 6px">Redeem Gift Code</h3>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">Enter your BetX drop code to receive instant INR balance.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input type="text" id="giftCodeInput" placeholder="ENTER GIFT CODE" style="flex:1;min-width:180px;text-transform:uppercase;font-weight:800" />
-            <button class="btn btn-green" onclick="redeemGiftCode()">Redeem</button>
-          </div>
-        </div>
-
-        <div class="panel-box">
-          <h3 style="font-size:0.96rem;margin-bottom:6px">📅 Daily Reload Bonus</h3>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">Claim ₹25.00 free daily reload once every 24 hours.</p>
-          <button class="btn btn-blue" onclick="claimDailyBonus()">Claim ₹25.00</button>
-        </div>
-
-        <div class="panel-box">
-          <h3 style="font-size:0.96rem;margin-bottom:6px">Redeemed Codes Log</h3>
-          <div id="redeemedHistoryList" style="font-size:0.8rem;color:var(--text-muted)">No gift codes redeemed yet.</div>
-        </div>
-      </section>
-
-      <!-- SECTION 4: STAKE-STYLE PAYMENT GATEWAY -->
-      <section id="page-gateway" class="page-section">
-        <div class="panel-box" style="max-width:540px;margin:0 auto">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-            <h3 style="font-size:1.05rem;font-weight:800">💼 Wallet & Gateway</h3>
-            <span style="font-size:0.82rem;color:var(--text-muted)">Balance: <strong style="color:#fff" id="gwAvailableBal">₹0.00</strong></span>
-          </div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg-main);padding:4px;border-radius:99px;margin-bottom:16px">
-            <button type="button" id="stakeTabDep" class="btn" style="border-radius:99px;background:var(--bg-card-hover)" onclick="switchStakeGwTab('deposit')">Deposit</button>
-            <button type="button" id="stakeTabWit" class="btn" style="border-radius:99px;background:transparent;color:var(--text-muted)" onclick="switchStakeGwTab('withdraw')">Withdraw</button>
-          </div>
-
-          <!-- DEPOSIT TAB -->
-          <div id="stakePaneDeposit" style="display:flex;flex-direction:column;gap:12px">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-              <div>
-                <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Currency / Network</label>
-                <select id="depMethodSelect" onchange="updateGatewayReceiver()">
-                  <option value="UPI">INR • UPI Instant</option>
-                  <option value="IMPS">INR • Bank IMPS</option>
-                  <option value="USDT (TRC20)">USDT • TRC20</option>
-                  <option value="USDT (BEP20)">USDT • BEP20</option>
-                </select>
-              </div>
-              <div>
-                <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Amount (₹)</label>
-                <input type="number" id="depAmountInput" value="500" min="100" oninput="updateGatewayReceiver()" />
-              </div>
-            </div>
-
-            <div class="amount-chips">
-              <button type="button" class="chip-btn" onclick="setGwAmount(200)">₹200</button>
-              <button type="button" class="chip-btn" onclick="setGwAmount(500)">₹500</button>
-              <button type="button" class="chip-btn" onclick="setGwAmount(1000)">₹1,000</button>
-              <button type="button" class="chip-btn" onclick="setGwAmount(5000)">₹5,000</button>
-            </div>
-
-            <div style="background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-              <img id="gwQrImg" src="" alt="Payment QR" style="width:100px;height:100px;border-radius:8px;background:#fff;padding:5px;flex-shrink:0" />
-              <div style="flex:1;min-width:180px">
-                <div style="font-size:0.72rem;color:var(--text-muted);font-weight:700" id="gwReceiverLabel">Official Merchant UPI ID</div>
-                <div style="display:flex;gap:6px;margin:6px 0">
-                  <input type="text" id="gwReceiverValue" readonly value="betxpay@upi" style="font-size:0.8rem" />
-                  <button type="button" class="btn" style="padding:8px 11px" title="Copy" onclick="copyReceiverValue()">📋</button>
-                </div>
-                <div style="font-size:0.72rem;color:var(--green);font-weight:700" id="gwConversionNote">Pay exact ₹500.00 via UPI</div>
-              </div>
-            </div>
-
-            <div>
-              <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:5px;font-weight:700" id="depRefLabel">12-Digit UTR / Reference ID *</label>
-              <input type="text" id="depUtrInput" placeholder="Enter 12-digit UTR or TxID after payment" />
-            </div>
-
-            <button type="button" class="btn btn-green" style="width:100%;padding:13px" onclick="submitGatewayDeposit()">Submit Deposit</button>
-          </div>
-
-          <!-- WITHDRAW TAB -->
-          <div id="stakePaneWithdraw" style="display:none;flex-direction:column;gap:12px">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-              <div>
-                <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Method</label>
-                <select id="witMethodSelect">
-                  <option value="UPI">INR • UPI Instant</option>
-                  <option value="IMPS">INR • Bank IMPS</option>
-                  <option value="USDT (TRC20)">USDT • TRC20</option>
-                  <option value="USDT (BEP20)">USDT • BEP20</option>
-                </select>
-              </div>
-              <div>
-                <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Amount (Min ₹200)</label>
-                <div style="display:flex;gap:6px">
-                  <input type="number" id="witAmountInput" value="500" min="200" />
-                  <button type="button" class="btn" style="padding:8px 10px" onclick="document.getElementById('witAmountInput').value = Math.floor(player ? player.balance : 0)">Max</button>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Your UPI ID / Bank / Wallet Address *</label>
-              <input type="text" id="witAccountInput" placeholder="e.g. yourname@okicici or TRC20 address" />
-            </div>
-
-            <button type="button" class="btn btn-green" style="width:100%;padding:13px" onclick="submitGatewayWithdraw()">Request Withdrawal</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 5: DEPOSIT & WITHDRAWAL HISTORY -->
-      <section id="page-history" class="page-section">
-        <div class="panel-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-            <h3 style="font-size:1rem">Deposit & Withdrawal History</h3>
-            <div style="display:flex;gap:6px">
-              <button class="cat-pill active" onclick="filterTxHistory('ALL', this)">All</button>
-              <button class="cat-pill" onclick="filterTxHistory('Deposit', this)">Deposits</button>
-              <button class="cat-pill" onclick="filterTxHistory('Withdraw', this)">Withdrawals</button>
-            </div>
-          </div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Type</th>
-                  <th>Method</th>
-                  <th>UTR / Addr</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody id="fullTxHistoryBody">
-                <tr><td colspan="7" style="text-align:center;color:var(--text-muted)">Sign in to view history.</td></tr>
-              </tbody>
+              <tbody id="live-wagers-body" class="divide-y divide-[#263947]/60 tabular-nums"></tbody>
             </table>
           </div>
         </div>
@@ -1170,89 +396,240 @@
 
     </main>
 
-    <!-- 3. RIGHT LIVE CHAT & RAIN DRAWER -->
-    <aside class="chat-sidebar" id="chatSidebar">
-      <div class="chat-head">
-        <span>💬 Live Chat & Rain</span>
-        <button class="hdr-icon-btn" style="padding:4px 8px" onclick="toggleChat()">✕</button>
+    <!-- 2. Split Floating Glassmorphic Bottom Dock -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between gap-4 px-2 w-[calc(100%-24px)] max-w-[406px] pointer-events-none">
+      <!-- Left Pill: Home, Games, Gift -->
+      <div class="glass-dock pointer-events-auto rounded-full px-1.5 py-1.5 flex items-center gap-1">
+        <button type="button" id="dock-home" onclick="dockAction('home')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Home Lobby">
+          <span class="text-base">🏠</span>
+        </button>
+        <button type="button" id="dock-games" onclick="dockAction('games')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Games">
+          <span class="text-base">🎮</span>
+        </button>
+        <button type="button" id="dock-gift" onclick="dockAction('gift')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Gift Code Redeem">
+          <span class="text-base">🎁</span>
+        </button>
       </div>
-      <div class="chat-msgs" id="chatMsgsEl"></div>
-      <div class="chat-input-bar">
-        <input type="text" id="chatTextInput" placeholder="Say something..." onkeydown="if(event.key==='Enter') sendChatMsg()" />
-        <button class="btn btn-green" onclick="sendChatMsg()">Send</button>
+
+      <!-- Right Pill: Wallet (Active by default), Live Chat, Bet History -->
+      <div class="glass-dock pointer-events-auto rounded-full px-1.5 py-1.5 flex items-center gap-1">
+        <button type="button" id="dock-wallet" onclick="dockAction('wallet')" class="dock-btn w-10 h-10 rounded-full bg-[#2a3f4d] text-white flex items-center justify-center shadow-inner transition-colors" title="Wallet & Gateway">
+          <span class="text-base">💼</span>
+        </button>
+        <button type="button" id="dock-chat" onclick="dockAction('chat')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Live Chat">
+          <span class="text-base">💬</span>
+        </button>
+        <button type="button" id="dock-history" onclick="dockAction('history')" class="dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors" title="Bet History & Transactions">
+          <span class="text-base">📜</span>
+        </button>
       </div>
-    </aside>
+    </nav>
   </div>
 
-  <!-- FLOATING STAKE BOTTOM PILL DOCK (MOBILE) -->
-  <div class="floating-bottom-dock">
-    <div class="dock-pill">
-      <button class="dock-btn active" data-page="homepage" title="Homepage" onclick="switchPage('homepage')">🏠</button>
-      <button class="dock-btn" data-page="lobby" title="Lobby" onclick="switchPage('lobby')">🎮</button>
-      <button class="dock-btn" data-page="activity" title="Activity & Gift" onclick="switchPage('activity')">🎁</button>
-    </div>
-    <div class="dock-pill">
-      <button class="dock-btn" data-page="gateway" title="Payment Gateway" onclick="switchPage('gateway')">💼</button>
-      <button class="dock-btn" title="Live Chat" onclick="toggleChat()">💬</button>
-      <button class="dock-btn" data-page="history" title="Deposit & Withdraw History" onclick="switchPage('history')">📜</button>
-    </div>
-  </div>
+  <!-- ==================== MODALS & DRAWERS ==================== -->
 
-  <!-- LOGIN / REGISTER MODAL -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <h3 id="authModalTitle">Sign In</h3>
-        <button class="hdr-icon-btn" onclick="closeModal('authModal')">✕</button>
+  <!-- Sign In / Register Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-[#1a2c38] border border-[#263947] p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="auth-modal-title" class="text-base font-extrabold text-white">Sign In to BetX</h3>
+        <button type="button" onclick="closeModal('auth-modal')" class="text-bx-muted hover:text-white text-2xl leading-none">&times;</button>
       </div>
-
-      <div class="auth-tabs">
-        <button class="btn" id="authTabLogin" style="background:var(--bg-card-hover)" onclick="switchAuthTab('login')">Sign In</button>
-        <button class="btn" id="authTabRegister" style="background:transparent;color:var(--text-muted)" onclick="switchAuthTab('register')">Register</button>
-      </div>
-
-      <form id="authForm" onsubmit="handleAuthSubmit(event)" style="display:flex;flex-direction:column;gap:12px">
+      <div class="space-y-3">
         <div>
-          <label style="display:block;font-size:0.75rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Username *</label>
-          <input type="text" id="authUsername" required minlength="3" maxlength="20" placeholder="Enter username" autocomplete="username" />
+          <label class="block text-[11px] font-semibold text-bx-muted mb-1">Username</label>
+          <input id="auth-username" type="text" placeholder="e.g. RohanVIP" class="w-full px-3 py-2 rounded-xl bg-[#0f1923] border border-[#263947] text-sm text-white focus:outline-none focus:border-[#2563eb]" />
         </div>
         <div>
-          <label style="display:block;font-size:0.75rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Password *</label>
-          <input type="password" id="authPassword" required minlength="4" placeholder="Enter password" autocomplete="current-password" />
+          <label class="block text-[11px] font-semibold text-bx-muted mb-1">Password</label>
+          <input id="auth-password" type="password" value="••••••••" class="w-full px-3 py-2 rounded-xl bg-[#0f1923] border border-[#263947] text-sm text-white focus:outline-none focus:border-[#2563eb]" />
         </div>
-        <div id="authConfirmWrap" style="display:none">
-          <label style="display:block;font-size:0.75rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Confirm Password *</label>
-          <input type="password" id="authConfirmPassword" placeholder="Re-enter password" autocomplete="new-password" />
-        </div>
-        <button type="submit" id="authSubmitBtn" class="btn btn-green" style="width:100%;padding:12px">Sign In</button>
-      </form>
+      </div>
+      <button type="button" onclick="submitAuth(false)" class="w-full py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#3b82f6] text-xs font-extrabold text-white">
+        Continue
+      </button>
+      <button type="button" onclick="submitAuth(true)" class="w-full py-2.5 rounded-xl bg-[#243746] hover:bg-[#2f475a] border border-[#2f4553] text-xs font-bold text-[#00e701]">
+        ⚡ Instant Demo Login (₹10,000)
+      </button>
     </div>
   </div>
 
-  <!-- PROFILE MODAL -->
-  <div class="modal-backdrop" id="profileModal">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <h3>Account</h3>
-        <button class="hdr-icon-btn" onclick="closeModal('profileModal')">✕</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:12px">
-        <div style="background:var(--bg-darkest);border-radius:10px;padding:14px">
-          <div style="font-size:0.74rem;color:var(--text-muted)">Username</div>
-          <div style="font-size:1.05rem;font-weight:800;margin-top:2px" id="profileNameText">—</div>
-          <div style="font-size:0.74rem;color:var(--text-muted);margin-top:6px">UID: <strong id="profileUidText">—</strong></div>
-          <div style="font-size:0.74rem;color:var(--green);margin-top:4px">VIP Tier: <strong id="profileVipText">Bronze</strong></div>
-          <div style="font-size:0.74rem;color:#fff;margin-top:4px">Total Wagered: <strong id="profileWageredText">₹0.00</strong></div>
+  <!-- Gift Code Redeem Modal -->
+  <div id="gift-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-[#1a2c38] border border-[#263947] p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🎁</span>
+          <h3 class="text-base font-extrabold text-white">Redeem Gift Code</h3>
         </div>
-        <button class="btn btn-danger" style="width:100%" onclick="logoutPlayer()">Sign Out</button>
+        <button type="button" onclick="closeModal('gift-modal')" class="text-bx-muted hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-bx-muted mb-1.5">Promo / Gift Code</label>
+        <input id="gift-code-input" type="text" oninput="this.value = this.value.toUpperCase();" onkeydown="if(event.key==='Enter') redeemGiftCode();" placeholder="e.g. BETX500" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0f1923] border border-[#263947] text-sm font-extrabold tracking-widest uppercase text-white placeholder-bx-muted/50 focus:outline-none focus:border-[#00e701]" />
+      </div>
+
+      <button type="button" onclick="redeemGiftCode()" class="w-full py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-[#051b05] text-xs font-extrabold shadow-lg transition-colors">
+        Redeem Code
+      </button>
+
+      <!-- Quick-Fill Demo Codes -->
+      <div class="p-3 rounded-xl bg-[#0f1923] border border-[#263947] space-y-2">
+        <div class="text-[10px] font-bold text-bx-muted uppercase tracking-wider">Quick-Fill Demo Codes</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="fillGiftCode('BETX500')" class="text-left px-2.5 py-1.5 rounded-lg bg-[#16232e] hover:bg-[#243746] border border-[#263947] text-[10px]">
+            <span class="font-extrabold text-white block">BETX500</span>
+            <span class="text-[#00e701] font-semibold">+₹500</span>
+          </button>
+          <button type="button" onclick="fillGiftCode('WELCOME1000')" class="text-left px-2.5 py-1.5 rounded-lg bg-[#16232e] hover:bg-[#243746] border border-[#263947] text-[10px]">
+            <span class="font-extrabold text-white block">WELCOME1000</span>
+            <span class="text-[#00e701] font-semibold">+₹1,000</span>
+          </button>
+          <button type="button" onclick="fillGiftCode('VIP2026')" class="text-left px-2.5 py-1.5 rounded-lg bg-[#16232e] hover:bg-[#243746] border border-[#263947] text-[10px]">
+            <span class="font-extrabold text-white block">VIP2026</span>
+            <span class="text-[#00e701] font-semibold">+₹2,026</span>
+          </button>
+          <button type="button" onclick="fillGiftCode('LUCKY250')" class="text-left px-2.5 py-1.5 rounded-lg bg-[#16232e] hover:bg-[#243746] border border-[#263947] text-[10px]">
+            <span class="font-extrabold text-white block">LUCKY250</span>
+            <span class="text-[#00e701] font-semibold">+₹250</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Redeemed Codes List -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-bold text-white">Redeemed Codes</span>
+          <span id="redeemed-count" class="text-bx-muted">0 used</span>
+        </div>
+        <div id="redeemed-codes-list" class="max-h-28 overflow-y-auto space-y-1 text-[11px]"></div>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toastEl"></div>
+  <!-- Bet History & Transactions Drawer/Modal -->
+  <div id="history-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-[#1a2c38] border border-[#263947] p-4 shadow-2xl space-y-3 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">📜 History &amp; Transactions</h3>
+        <button type="button" onclick="closeModal('history-modal')" class="text-bx-muted hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <div class="grid grid-cols-2 bg-[#0f1923] p-1 rounded-full border border-[#263947]">
+        <button type="button" id="htab-tx" onclick="switchHistoryTab('tx')" class="py-1.5 rounded-full text-[11px] font-bold bg-[#2b3f4f] text-white">Transactions</button>
+        <button type="button" id="htab-bets" onclick="switchHistoryTab('bets')" class="py-1.5 rounded-full text-[11px] font-semibold text-bx-muted">Bet History</button>
+      </div>
+      <div id="history-list-tx" class="overflow-y-auto space-y-2 text-xs flex-1"></div>
+      <div id="history-list-bets" class="hidden overflow-y-auto space-y-2 text-xs flex-1"></div>
+    </div>
+  </div>
 
+  <!-- Live Chat Drawer -->
+  <div id="chat-drawer" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[90] hidden w-[calc(100%-24px)] max-w-[406px] rounded-2xl bg-[#1a2c38] border border-[#263947] shadow-2xl overflow-hidden flex flex-col max-h-80">
+    <div class="px-3.5 py-2.5 bg-[#16232e] border-b border-[#263947] flex items-center justify-between">
+      <div class="flex items-center gap-2 text-xs font-bold text-white">
+        <span class="w-2 h-2 rounded-full bg-[#00e701] animate-pulse"></span>
+        BetX Live Chat
+      </div>
+      <button type="button" onclick="toggleChat()" class="text-bx-muted hover:text-white text-xl leading-none">&times;</button>
+    </div>
+    <div id="chat-messages" class="p-3 space-y-2 overflow-y-auto flex-1 text-xs">
+      <div><span class="font-bold text-blue-400">Aarav_99:</span> UPI instant deposit credited fast!</div>
+      <div><span class="font-bold text-amber-400">Neha_K:</span> Mines Deluxe is fire tonight 💎</div>
+      <div><span class="font-bold text-[#00e701]">Vikram:</span> Use BETX500 in the gift tab 🎁</div>
+    </div>
+    <div class="p-2 border-t border-[#263947] flex gap-2 bg-[#0f1923]">
+      <input id="chat-input" type="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChat()" class="flex-1 bg-[#16232e] border border-[#263947] rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#2563eb]" />
+      <button type="button" onclick="sendChat()" class="px-3 py-1.5 rounded-lg bg-[#2563eb] text-xs font-bold text-white">Send</button>
+    </div>
+  </div>
+
+  <!-- GAME MODAL: AVIATOR CRASH -->
+  <div id="modal-aviator" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-[#1a2c38] border border-[#263947] overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 grad-aviator flex items-center justify-between">
+        <div class="font-black text-sm text-white">✈️ AVIATOR CRASH</div>
+        <button type="button" onclick="closeGameModal('aviator')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <div class="h-40 rounded-xl bg-[#0f1923] border border-[#263947] flex flex-col items-center justify-center">
+          <div id="aviator-plane" class="text-4xl transition-transform duration-150 mb-1">✈️</div>
+          <div id="aviator-mult" class="text-4xl font-black tabular-nums text-white">1.00x</div>
+          <div id="aviator-status" class="text-[11px] text-bx-muted mt-1">Place a bet and launch!</div>
+        </div>
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <label class="block text-[11px] font-semibold text-bx-muted mb-1">Bet Amount (₹)</label>
+            <input id="aviator-bet" type="number" value="100" min="10" class="w-full px-3 py-2 rounded-xl bg-[#0f1923] border border-[#263947] text-sm font-bold text-white tabular-nums" />
+          </div>
+          <button type="button" id="aviator-action-btn" onclick="aviatorAction()" class="px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#3b82f6] text-xs font-extrabold text-white min-w-[120px]">Place Bet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME MODAL: MINES DELUXE -->
+  <div id="modal-mines" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-[#1a2c38] border border-[#263947] overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 grad-mines flex items-center justify-between">
+        <div class="font-black text-sm text-white">💎 MINES DELUXE</div>
+        <button type="button" onclick="closeGameModal('mines')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <div class="flex items-center gap-2">
+            <label class="text-bx-muted" for="mines-count">Mines:</label>
+            <select id="mines-count" class="bg-[#0f1923] border border-[#263947] rounded px-2 py-0.5 text-white text-xs">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="8">8</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+          <span id="mines-mult" class="text-[#00e701] tabular-nums">1.00x</span>
+        </div>
+        <div id="mines-grid" class="grid grid-cols-5 gap-1.5"></div>
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <label class="block text-[11px] font-semibold text-bx-muted mb-1">Bet Amount (₹)</label>
+            <input id="mines-bet" type="number" value="100" min="10" class="w-full px-3 py-2 rounded-xl bg-[#0f1923] border border-[#263947] text-sm font-bold text-white tabular-nums" />
+          </div>
+          <button type="button" id="mines-action-btn" onclick="minesAction()" class="px-5 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#3b82f6] text-xs font-extrabold text-white min-w-[120px]">Start Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME MODAL: CHICKEN ROAD -->
+  <div id="modal-chicken" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="w-full max-w-sm rounded-2xl bg-[#1a2c38] border border-[#263947] overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 grad-chicken flex items-center justify-between">
+        <div class="font-black text-sm text-white">🐔 CHICKEN ROAD</div>
+        <button type="button" onclick="closeGameModal('chicken')" class="text-white/80 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span id="chicken-status" class="text-bx-muted">Cross lanes safely!</span>
+          <span id="chicken-mult" class="text-[#00e701] tabular-nums">1.00x</span>
+        </div>
+        <div id="chicken-lanes" class="grid grid-cols-6 gap-1.5"></div>
+        <div class="flex items-end gap-2">
+          <div class="flex-1">
+            <label class="block text-[11px] font-semibold text-bx-muted mb-1">Bet Amount (₹)</label>
+            <input id="chicken-bet" type="number" value="100" min="10" class="w-full px-3 py-2 rounded-xl bg-[#0f1923] border border-[#263947] text-sm font-bold text-white tabular-nums" />
+          </div>
+          <button type="button" id="chicken-step-btn" onclick="chickenAction()" class="px-4 py-2.5 rounded-xl bg-[#2563eb] hover:bg-[#3b82f6] text-xs font-extrabold text-white min-w-[84px]">Start</button>
+          <button type="button" id="chicken-cash-btn" onclick="chickenCashOut()" disabled class="px-3.5 py-2.5 rounded-xl bg-[#00e701] disabled:opacity-40 text-[#051b05] text-xs font-extrabold">Cash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PLAIN STANDARD JAVASCRIPT ==================== -->
   <script>
-    // 4. Pre-configured Firebase Realtime Database (live-site-sync)
+    // =========================================================================
+    // FIREBASE CONFIGURATION (Replace with your own project keys for Cloud Sync)
+    // =========================================================================
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
   authDomain: "live-site-sync.firebaseapp.com",
@@ -1263,848 +640,908 @@
   appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
     };
 
-    firebase.initializeApp(FIREBASE_CONFIG);
-    const db = firebase.database();
+    var STORAGE_KEY = 'betx_gateway_state_v1';
+    var fbApp = null;
+    var fbAuth = null;
+    var fbDb = null;
+    var fbUser = null;
+    var isCloudSync = false;
+    var seenWagerKeys = {};
+    var lastSyncedWagerKey = null;
+    var wagersInterval = null;
 
-    let currentUid = localStorage.getItem('betx_auth_uid') || null;
-    let player = null;
-    let playerListenerRef = null;
-    let txListenerRef = null;
-    let authMode = 'login';
-    let activeGameConfig = null;
-
-    let gamesList = [];
-    let selectedCategory = 'ALL';
-    let userTransactions = [];
-    let txFilter = 'ALL';
-    let playerTarget = { rtpOffset: 0, maxPayout: 100000, maxMult: 1000, wagerLock: false };
-    let claimedRains = JSON.parse(localStorage.getItem('betx_claimed_rains') || '[]');
-
-    let gatewayConfig = {
-      upiId: 'betxpay@upi',
-      impsDetails: 'A/C: 123456789012 • IFSC: HDFC0001234',
-      trc20Address: 'TYourTRC20WalletAddressHere12345',
-      bep20Address: '0xYourBEP20WalletAddressHere12345678',
-      usdtRate: 90
+    var GATEWAY_DATA = {
+      upi: {
+        name: 'INR • UPI Instant',
+        label: 'Official Merchant UPI ID',
+        value: 'betxpay@upi',
+        helper: function (amt) { return 'Pay exact ₹' + Number(amt || 0).toFixed(2) + ' via GPay, PhonePe, or Paytm'; },
+        wdLabel: 'Your UPI ID *',
+        wdPlaceholder: 'e.g. yourname@okicici'
+      },
+      trc20: {
+        name: 'USDT • TRC20',
+        label: 'Wallet Address (TRC20)',
+        value: 'TBetX9kP2mR7nQ4wL8vC1zX5yH3jD6fA2',
+        helper: function () { return 'Send exact USDT equivalent on TRC20 network'; },
+        wdLabel: 'Your TRC20 Wallet Address *',
+        wdPlaceholder: 'e.g. T... TRC20 address'
+      },
+      bep20: {
+        name: 'USDT • BEP20',
+        label: 'Wallet Address (BEP20)',
+        value: '0x71C9BetX0042A8E91b3F2d10c5A8E91',
+        helper: function () { return 'Send exact USDT equivalent on BEP20 network'; },
+        wdLabel: 'Your BEP20 Wallet Address *',
+        wdPlaceholder: 'e.g. 0x71C9... BEP20 address'
+      },
+      bank: {
+        name: 'INR • Bank Transfer',
+        label: 'Bank Details',
+        value: 'BetX Gaming Pvt Ltd | A/C 502000841299 | IFSC HDFC0001234',
+        helper: function (amt) { return 'Transfer exact ₹' + Number(amt || 0).toFixed(2) + ' via IMPS / NEFT'; },
+        wdLabel: 'Your Bank Account & IFSC *',
+        wdPlaceholder: 'e.g. 1234567890 • HDFC0001234'
+      }
     };
 
-    function formatINR(v) {
-      return Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var GIFT_CODES = {
+      BETX500: 500,
+      WELCOME1000: 1000,
+      VIP2026: 2026,
+      LUCKY250: 250
+    };
+
+    // State
+    var balance = 0;
+    var isLoggedIn = false;
+    var currentUsername = 'DemoVIP';
+    var transactions = [];
+    var betHistory = [];
+    var redeemedCodes = [];
+
+    function fmtINR(val) {
+      var num = Number(val || 0);
+      return '₹' + num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toastEl');
-      el.textContent = msg;
-      el.style.display = 'block';
-      clearTimeout(window._t);
-      window._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function toggleChat() { document.getElementById('chatSidebar').classList.toggle('open'); }
-
-    function syncSearch(val) {
-      document.getElementById('gameSearchInput').value = val;
-      if (!document.getElementById('page-lobby').classList.contains('active')) switchPage('lobby');
-      renderLobbyGames();
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        if (typeof parsed.balance === 'number' && !isNaN(parsed.balance)) balance = parsed.balance;
+        if (typeof parsed.isLoggedIn === 'boolean') isLoggedIn = parsed.isLoggedIn;
+        if (typeof parsed.currentUsername === 'string' && parsed.currentUsername) currentUsername = parsed.currentUsername;
+        if (Array.isArray(parsed.transactions)) transactions = parsed.transactions;
+        if (Array.isArray(parsed.betHistory)) betHistory = parsed.betHistory;
+        if (Array.isArray(parsed.redeemedCodes)) redeemedCodes = parsed.redeemedCodes;
+      } catch (e) {}
     }
 
-    // Responsive 5-Section Navigation
-    function switchPage(pageName) {
-      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
-      const target = document.getElementById('page-' + pageName);
-      if (target) target.classList.add('active');
+    function updateUI() {
+      var balStr = fmtINR(balance);
+      var hBal = document.getElementById('header-balance');
+      var wBal = document.getElementById('wallet-balance-text');
+      var authEl = document.getElementById('auth-actions');
+      var userEl = document.getElementById('user-actions');
+      var avatarEl = document.getElementById('user-avatar');
 
-      document.querySelectorAll('.nav-item, .dock-btn[data-page]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.page === pageName);
+      if (hBal) hBal.textContent = balStr;
+      if (wBal) wBal.textContent = balStr;
+      if (avatarEl) avatarEl.textContent = (currentUsername || 'BX').slice(0, 2).toUpperCase();
+
+      if (authEl && userEl) {
+        if (isLoggedIn) {
+          authEl.classList.add('hidden');
+          userEl.classList.remove('hidden');
+          userEl.classList.add('flex');
+        } else {
+          authEl.classList.remove('hidden');
+          userEl.classList.add('hidden');
+          userEl.classList.remove('flex');
+        }
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          balance: balance,
+          isLoggedIn: isLoggedIn,
+          currentUsername: currentUsername,
+          transactions: transactions.slice(0, 40),
+          betHistory: betHistory.slice(0, 40),
+          redeemedCodes: redeemedCodes.slice(0, 30)
+        }));
+      } catch (e) {}
+
+      if (isCloudSync && fbDb && fbUser) {
+        try {
+          fbDb.collection('users').doc(fbUser.uid).set({
+            balance: balance,
+            username: currentUsername,
+            isLoggedIn: isLoggedIn,
+            updatedAt: Date.now()
+          }, { merge: true }).catch(function () {});
+        } catch (e) {}
+      }
+    }
+
+    function setSyncStatus(mode, label) {
+      var dot = document.getElementById('sync-status-dot');
+      var txt = document.getElementById('sync-status-text');
+      var wWrap = document.getElementById('wagers-sync-indicator');
+      var wDot = document.getElementById('wagers-sync-dot');
+      var wTxt = document.getElementById('wagers-sync-text');
+
+      var dotCls = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      var wWrapCls = 'flex items-center gap-1.5 text-[11px] font-bold text-amber-400';
+      if (mode === 'live') {
+        dotCls = 'w-1.5 h-1.5 rounded-full bg-[#00e701] animate-pulse';
+        wWrapCls = 'flex items-center gap-1.5 text-[11px] font-bold text-[#00e701]';
+      } else if (mode === 'connecting') {
+        dotCls = 'w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse';
+        wWrapCls = 'flex items-center gap-1.5 text-[11px] font-bold text-blue-400';
+      }
+
+      if (dot) dot.className = dotCls;
+      if (txt) txt.textContent = label;
+      if (wWrap) wWrap.className = wWrapCls;
+      if (wDot) wDot.className = dotCls;
+      if (wTxt) wTxt.textContent = label;
+    }
+
+    function loadScriptSafe(src, onload, onerror) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.defer = true;
+      s.onload = onload;
+      s.onerror = onerror;
+      document.head.appendChild(s);
+    }
+
+    function isFirebaseConfigured() {
+      return (
+        FIREBASE_CONFIG &&
+        typeof FIREBASE_CONFIG.apiKey === 'string' &&
+        FIREBASE_CONFIG.apiKey.trim() !== '' &&
+        FIREBASE_CONFIG.apiKey.indexOf('YOUR_') !== 0 &&
+        typeof FIREBASE_CONFIG.projectId === 'string' &&
+        FIREBASE_CONFIG.projectId.indexOf('YOUR_') !== 0
+      );
+    }
+
+    function initFirebaseSync() {
+      if (!isFirebaseConfigured()) {
+        setSyncStatus('local', 'Local Sync');
+        return;
+      }
+
+      setSyncStatus('connecting', 'Connecting...');
+      var base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+      loadScriptSafe(base + 'firebase-app-compat.js', function () {
+        loadScriptSafe(base + 'firebase-auth-compat.js', function () {
+          loadScriptSafe(base + 'firebase-firestore-compat.js', function () {
+            try {
+              fbApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+              fbAuth = firebase.auth();
+              fbDb = firebase.firestore();
+
+              fbAuth.signInAnonymously().then(function (cred) {
+                fbUser = cred.user;
+                isCloudSync = true;
+                setSyncStatus('live', 'Live Sync');
+                if (wagersInterval) {
+                  clearInterval(wagersInterval);
+                  wagersInterval = null;
+                }
+                attachFirestoreListeners();
+              }).catch(function () {
+                isCloudSync = false;
+                setSyncStatus('local', 'Local Sync');
+              });
+            } catch (e) {
+              isCloudSync = false;
+              setSyncStatus('local', 'Local Sync');
+            }
+          }, function () { setSyncStatus('local', 'Local Sync'); });
+        }, function () { setSyncStatus('local', 'Local Sync'); });
+      }, function () { setSyncStatus('local', 'Local Sync'); });
+    }
+
+    function attachFirestoreListeners() {
+      if (!isCloudSync || !fbDb || !fbUser) return;
+      var userDoc = fbDb.collection('users').doc(fbUser.uid);
+
+      // 1. Real-time balance & profile sync
+      userDoc.onSnapshot(function (snap) {
+        if (snap.exists) {
+          var d = snap.data() || {};
+          if (typeof d.balance === 'number' && !isNaN(d.balance)) balance = d.balance;
+          if (typeof d.username === 'string' && d.username) currentUsername = d.username;
+          if (typeof d.isLoggedIn === 'boolean') isLoggedIn = d.isLoggedIn;
+          updateUI();
+        } else {
+          saveState();
+        }
+      }, function () {
+        setSyncStatus('local', 'Local Sync');
       });
 
-      if (pageName !== 'lobby') closeGameStage();
-      if ((pageName === 'history' || pageName === 'gateway' || pageName === 'activity') && currentUid) {
-        loadUserTxHistory();
+      // 2. Real-time transactions sync
+      userDoc.collection('transactions').onSnapshot(function (snap) {
+        var rows = [];
+        snap.forEach(function (doc) { rows.push(doc.data()); });
+        rows.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        if (rows.length > 0) {
+          transactions = rows.slice(0, 40);
+          renderHistoryLists();
+        }
+      }, function () {});
+
+      // 3. Real-time redeemed gift codes sync
+      userDoc.collection('redeemedCodes').onSnapshot(function (snap) {
+        var rows = [];
+        snap.forEach(function (doc) { rows.push(doc.data()); });
+        rows.sort(function (a, b) { return (b.redeemedAt || 0) - (a.redeemedAt || 0); });
+        if (rows.length > 0) {
+          redeemedCodes = rows.slice(0, 30);
+          renderRedeemedCodes();
+        }
+      }, function () {});
+
+      // 4. Real-time bet history sync
+      userDoc.collection('bets').onSnapshot(function (snap) {
+        var rows = [];
+        snap.forEach(function (doc) { rows.push(doc.data()); });
+        rows.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        if (rows.length > 0) {
+          betHistory = rows.slice(0, 40);
+          renderHistoryLists();
+        }
+      }, function () {});
+
+      // 5. Real-time global liveWagers sync (deduplicated)
+      fbDb.collection('liveWagers').onSnapshot(function (snap) {
+        var rows = [];
+        snap.forEach(function (doc) {
+          var item = doc.data() || {};
+          item._id = doc.id;
+          rows.push(item);
+        });
+        rows.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        rows.slice(0, 8).reverse().forEach(function (w) {
+          var key = w._id || ((w.game || '') + '|' + (w.player || '') + '|' + (w.bet || 0) + '|' + (w.createdAt || 0));
+          if (key === lastSyncedWagerKey || seenWagerKeys[key]) return;
+          seenWagerKeys[key] = true;
+          lastSyncedWagerKey = key;
+          prependWagerRow(w.game || 'Game', w.player || 'Player', Number(w.bet) || 0, Number(w.mult) || 0, Number(w.payout) || 0);
+        });
+      }, function () {});
+    }
+
+    function pushCloudTx(tx) {
+      if (isCloudSync && fbDb && fbUser) {
+        fbDb.collection('users').doc(fbUser.uid).collection('transactions').add(tx).catch(function () {});
+      }
+    }
+
+    function pushCloudRedeemedCode(entry) {
+      if (isCloudSync && fbDb && fbUser) {
+        fbDb.collection('users').doc(fbUser.uid).collection('redeemedCodes').doc(entry.code).set(entry).catch(function () {});
+      }
+    }
+
+    function pushCloudBet(betObj) {
+      if (isCloudSync && fbDb && fbUser) {
+        fbDb.collection('users').doc(fbUser.uid).collection('bets').add(betObj).catch(function () {});
+        fbDb.collection('liveWagers').add({
+          game: betObj.game,
+          player: isLoggedIn ? currentUsername : 'Guest',
+          bet: betObj.bet,
+          mult: betObj.mult,
+          payout: betObj.payout,
+          createdAt: betObj.createdAt
+        }).catch(function () {});
+      }
+    }
+
+    function showToast(msg, type) {
+      var box = document.getElementById('toast-container');
+      if (!box) return;
+      var el = document.createElement('div');
+      var cls = 'border-[#2563eb] text-white bg-[#1a2c38]';
+      if (type === 'success') cls = 'border-[#00e701] text-[#00e701] bg-[#102418]';
+      if (type === 'error') cls = 'border-red-500 text-red-400 bg-[#2a151b]';
+      el.className = 'pointer-events-auto border ' + cls + ' rounded-xl px-4 py-2.5 text-xs font-bold shadow-2xl text-center';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2800);
+    }
+
+    function openModal(id) {
+      var m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      var m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // View Switching & Dock
+    function switchView(view) {
+      var vWallet = document.getElementById('view-wallet');
+      var vLobby = document.getElementById('view-lobby');
+      if (view === 'wallet') {
+        vWallet.classList.remove('hidden');
+        vLobby.classList.add('hidden');
+        setActiveDock('dock-wallet');
+      } else {
+        vWallet.classList.add('hidden');
+        vLobby.classList.remove('hidden');
+        setActiveDock('dock-home');
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Sign In / Register Auth
-    function openAuthModal(mode = 'login') {
-      switchAuthTab(mode);
-      openModal('authModal');
-    }
-
-    function switchAuthTab(mode) {
-      authMode = mode;
-      const isReg = mode === 'register';
-      document.getElementById('authModalTitle').textContent = isReg ? 'Register' : 'Sign In';
-      const lBtn = document.getElementById('authTabLogin');
-      const rBtn = document.getElementById('authTabRegister');
-      lBtn.style.background = isReg ? 'transparent' : 'var(--bg-card-hover)';
-      lBtn.style.color = isReg ? 'var(--text-muted)' : '#fff';
-      rBtn.style.background = isReg ? 'var(--bg-card-hover)' : 'transparent';
-      rBtn.style.color = isReg ? '#fff' : 'var(--text-muted)';
-
-      document.getElementById('authConfirmWrap').style.display = isReg ? 'block' : 'none';
-      document.getElementById('authConfirmPassword').required = isReg;
-      document.getElementById('authSubmitBtn').textContent = isReg ? 'Play Now' : 'Sign In';
-    }
-
-    async function hashPassword(str) {
-      if (window.crypto && window.crypto.subtle) {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-      return btoa(str);
-    }
-
-    async function handleAuthSubmit(e) {
-      e.preventDefault();
-      const rawUser = document.getElementById('authUsername').value.trim();
-      const cleanKey = rawUser.toLowerCase().replace(/[^a-z0-9_]/g, '');
-      const pass = document.getElementById('authPassword').value;
-
-      if (cleanKey.length < 3) { showToast('Username must be at least 3 letters/numbers.'); return; }
-      const passHash = await hashPassword(pass);
-
-      if (authMode === 'register') {
-        const confirmPass = document.getElementById('authConfirmPassword').value;
-        if (pass !== confirmPass) { showToast('Passwords do not match.'); return; }
-
-        const unameSnap = await db.ref('betx/usernames/' + cleanKey).once('value');
-        if (unameSnap.exists()) { showToast('Username already taken.'); return; }
-
-        const newUid = 'usr_' + Date.now().toString(36) + Math.floor(100 + Math.random() * 900);
-        const newPlayer = {
-          uid: newUid,
-          name: rawUser,
-          usernameKey: cleanKey,
-          passwordHash: passHash,
-          vip: 'Bronze',
-          balance: 0,
-          wagered: 0,
-          banned: false,
-          createdAt: Date.now()
-        };
-
-        await db.ref('betx/usernames/' + cleanKey).set(newUid);
-        await db.ref('betx/players/' + newUid).set(newPlayer);
-
-        completeLoginSession(newUid);
-        closeModal('authModal');
-        showToast(`Welcome to BetX, ${rawUser}!`);
-      } else {
-        const unameSnap = await db.ref('betx/usernames/' + cleanKey).once('value');
-        if (!unameSnap.exists()) { showToast('Account not found. Please Register.'); return; }
-
-        const foundUid = unameSnap.val();
-        const playerSnap = await db.ref('betx/players/' + foundUid).once('value');
-        const pData = playerSnap.val();
-
-        if (!pData || pData.passwordHash !== passHash) { showToast('Incorrect password.'); return; }
-        if (pData.banned) { showToast('This account has been suspended.'); return; }
-
-        completeLoginSession(foundUid);
-        closeModal('authModal');
-        showToast(`Welcome back, ${pData.name}!`);
+    function setActiveDock(id) {
+      var all = document.querySelectorAll('.dock-btn');
+      for (var i = 0; i < all.length; i++) {
+        all[i].className = (all[i].id === id)
+          ? 'dock-btn w-10 h-10 rounded-full bg-[#2a3f4d] text-white flex items-center justify-center shadow-inner transition-colors'
+          : 'dock-btn w-10 h-10 rounded-full text-bx-muted hover:text-white hover:bg-[#243746] flex items-center justify-center transition-colors';
       }
     }
 
-    function completeLoginSession(uid) {
-      currentUid = uid;
-      localStorage.setItem('betx_auth_uid', uid);
-      updateAuthHeaderUI(true);
-      attachPlayerSync(uid);
-      loadUserTxHistory();
-    }
-
-    function logoutPlayer() {
-      if (playerListenerRef) { playerListenerRef.off(); playerListenerRef = null; }
-      if (txListenerRef) { txListenerRef.off(); txListenerRef = null; }
-      currentUid = null;
-      player = null;
-      userTransactions = [];
-      localStorage.removeItem('betx_auth_uid');
-      closeModal('profileModal');
-      closeGameStage();
-      updateAuthHeaderUI(false);
-      renderTxHistoryTable();
-      showToast('Signed out.');
-    }
-
-    function updateAuthHeaderUI(isLoggedIn) {
-      document.getElementById('walletBar').style.display = isLoggedIn ? 'flex' : 'none';
-      document.getElementById('notifBellBtn').style.display = isLoggedIn ? 'inline-block' : 'none';
-      document.getElementById('userBadgeBtn').style.display = isLoggedIn ? 'inline-block' : 'none';
-      document.getElementById('guestAuthGroup').style.display = isLoggedIn ? 'none' : 'flex';
-    }
-
-    function pushWalletStateToIframe(type = 'BETX_BALANCE_SYNC') {
-      const activeIframe = document.getElementById('activeGameIframe');
-      if (!activeIframe || !activeIframe.contentWindow || !player) return;
-      const g = activeGameConfig || {};
-      const effectiveRtp = Math.max(50, Math.min(99.5, Number(g.rtp || 98) + Number(playerTarget.rtpOffset || 0)));
-      activeIframe.contentWindow.postMessage({
-        type,
-        balance: Number(player.balance || 0),
-        user: player.name,
-        uid: currentUid,
-        rtp: effectiveRtp,
-        minBet: Number(g.minBet || 10),
-        maxBet: Number(g.maxBet || 100000)
-      }, '*');
-    }
-
-    function attachPlayerSync(uid) {
-      if (playerListenerRef) playerListenerRef.off();
-      playerListenerRef = db.ref('betx/players/' + uid);
-      playerListenerRef.on('value', snap => {
-        const val = snap.val();
-        if (!val) { logoutPlayer(); return; }
-        player = { uid, ...val };
-        const formatted = formatINR(player.balance);
-        document.getElementById('userBalanceEl').textContent = '₹ ' + formatted;
-        document.getElementById('gwAvailableBal').textContent = '₹' + formatted;
-
-        pushWalletStateToIframe('BETX_BALANCE_SYNC');
-
-        if (player.banned) {
-          logoutPlayer();
-          showToast('Your account has been suspended by an administrator.');
-        }
-      });
-
-      db.ref('betx/player_targets/' + uid).on('value', snap => {
-        if (snap.exists()) playerTarget = { ...playerTarget, ...snap.val() };
-      });
-    }
-
-    function requireAuth() {
-      if (!currentUid || !player) {
-        openAuthModal('login');
-        showToast('Please Sign In or Register to continue.');
-        return false;
-      }
-      return true;
-    }
-
-    // Load Games & Gateway Settings from Firebase
-    function initGamesSync() {
-      db.ref('betx/games').on('value', snap => {
-        const val = snap.val();
-        if (val && typeof val === 'object') {
-          gamesList = Object.values(val)
-            .filter(g => g && g.enabled !== false)
-            .sort((a, b) => (a.rank || 99) - (b.rank || 99));
-        } else {
-          gamesList = [];
-        }
-        renderLobbyGames();
-        if (gamesList.length > 0 && liveFeedRows.length < 5) {
-          for (let i = 0; i < 8; i++) generateRandomLiveWager();
-        }
-      });
-
-      db.ref('betx/settings').on('value', snap => {
-        const s = snap.val();
-        if (s) {
-          if (s.upiId) gatewayConfig.upiId = s.upiId;
-          if (s.impsDetails) gatewayConfig.impsDetails = s.impsDetails;
-          if (s.usdtAddress) gatewayConfig.trc20Address = s.usdtAddress;
-          if (s.bep20Address) gatewayConfig.bep20Address = s.bep20Address;
-          if (s.usdtRate) gatewayConfig.usdtRate = Number(s.usdtRate);
-          updateGatewayReceiver();
-        }
-      });
-    }
-
-    function filterCategory(cat, btn) {
-      selectedCategory = cat;
-      document.querySelectorAll('#catBar .cat-pill').forEach(p => p.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderLobbyGames();
-    }
-
-    function renderLobbyGames() {
-      const grid = document.getElementById('lobbyGamesGrid');
-      const query = (document.getElementById('gameSearchInput').value || '').trim().toLowerCase();
-      const filtered = gamesList.filter(g => {
-        const catOk = selectedCategory === 'ALL' || g.category === selectedCategory;
-        const qOk = !query || (g.title || '').toLowerCase().includes(query);
-        return catOk && qOk;
-      });
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div style="color:var(--text-muted);padding:20px;grid-column:1/-1">No active games found.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(g => `
-        <div class="game-tile" onclick="launchGame('${g.id}')">
-          ${g.badge && g.badge !== 'NONE' ? `<span class="tile-badge">${g.badge}</span>` : ''}
-          <div class="tile-icon">${g.glyph || '🎮'}</div>
-          <div style="font-weight:800;font-size:0.9rem">${g.title}</div>
-          <div style="font-size:0.72rem;color:var(--text-muted)">RTP ${Number(g.rtp || 98).toFixed(1)}%</div>
-        </div>
-      `).join('');
-    }
-
-    function openGameBySlug(slug) {
-      const found = gamesList.find(g => g.id === slug || (g.title || '').toLowerCase().includes(slug.replace('-', ' ')));
-      if (found) launchGame(found.id);
-      else switchPage('lobby');
-    }
-
-    function launchGame(gameId) {
-      if (!requireAuth()) return;
-      const g = gamesList.find(x => x.id === gameId);
-      if (!g) return;
-
-      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
-      document.getElementById('page-lobby').classList.add('active');
-      document.querySelectorAll('.nav-item, .dock-btn[data-page]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.page === 'lobby');
-      });
-
-      activeGameConfig = g;
-      document.getElementById('lobbyCatalogWrap').style.display = 'none';
-      document.getElementById('gameStageView').classList.add('active');
-      document.getElementById('activeGameTitle').textContent = `${g.glyph || '🎮'} ${g.title}`;
-
-      const container = document.getElementById('gameStageContainer');
-
-      if ((g.sourceType === 'upload' || g.sourceType === 'paste') && g.customHtml) {
-        const iframe = document.createElement('iframe');
-        iframe.id = 'activeGameIframe';
-        iframe.style.width = '100%';
-        iframe.style.height = '620px';
-        iframe.style.border = 'none';
-        iframe.srcdoc = g.customHtml;
-        iframe.onload = () => {
-          pushWalletStateToIframe('BETX_INIT');
-          setTimeout(() => pushWalletStateToIframe('BETX_INIT'), 350);
-        };
-        container.innerHTML = '';
-        container.appendChild(iframe);
-      } else if (g.sourceType === 'url' && g.launchUrl) {
-        const iframe = document.createElement('iframe');
-        iframe.id = 'activeGameIframe';
-        iframe.src = g.launchUrl;
-        iframe.style.width = '100%';
-        iframe.style.height = '620px';
-        iframe.style.border = 'none';
-        iframe.onload = () => {
-          pushWalletStateToIframe('BETX_INIT');
-          setTimeout(() => pushWalletStateToIframe('BETX_INIT'), 350);
-        };
-        container.innerHTML = '';
-        container.appendChild(iframe);
-      } else {
-        renderBuiltInEngine(g, container);
+    function dockAction(action) {
+      if (action === 'home') switchView('lobby');
+      else if (action === 'games') {
+        switchView('lobby');
+        setActiveDock('dock-games');
+        setTimeout(function () {
+          var gs = document.getElementById('games-section');
+          if (gs) gs.scrollIntoView({ behavior: 'smooth' });
+        }, 60);
+      } else if (action === 'gift') {
+        renderRedeemedCodes();
+        openModal('gift-modal');
+      } else if (action === 'wallet') {
+        switchView('wallet');
+      } else if (action === 'chat') {
+        toggleChat();
+      } else if (action === 'history') {
+        renderHistoryLists();
+        openModal('history-modal');
       }
     }
 
-    function closeGameStage() {
-      document.getElementById('gameStageContainer').innerHTML = '';
-      document.getElementById('gameStageView').classList.remove('active');
-      document.getElementById('lobbyCatalogWrap').style.display = 'block';
-      activeGameConfig = null;
+    // Auth
+    function openAuthModal(mode) {
+      document.getElementById('auth-modal-title').textContent = mode === 'register' ? 'Create BetX Account' : 'Sign In to BetX';
+      openModal('auth-modal');
     }
 
-    // Two-way postMessage Wallet Sync Bridge
-    window.addEventListener('message', (event) => {
-      const msg = event.data;
-      if (!msg || !currentUid || !player) return;
-
-      if (msg.type === 'BETX_READY') pushWalletStateToIframe('BETX_INIT');
-
-      if (msg.type === 'BETX_BALANCE_UPDATE') {
-        const newBal = Math.max(0, +Number(msg.balance || 0).toFixed(2));
-        const wagerDelta = Math.max(0, Number(msg.wager || 0));
-        db.ref('betx/players/' + currentUid).update({
-          balance: newBal,
-          wagered: +(Number(player.wagered || 0) + wagerDelta).toFixed(2)
-        });
-      }
-
-      if (msg.type === 'BETX_BET_RESULT') {
-        db.ref('betx/bets').push({
-          id: 'B-' + Math.floor(100000 + Math.random() * 900000),
-          uid: currentUid,
-          user: player.name,
-          game: (activeGameConfig && activeGameConfig.title) ? activeGameConfig.title : 'Originals',
-          wager: Number(msg.wager || 0),
-          mult: Number(msg.mult || 0),
-          payout: Number(msg.payout || 0),
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-        });
-      }
-    });
-
-    // Built-In Fallback Multiplier Engine
-    function renderBuiltInEngine(g, container) {
-      container.innerHTML = `
-        <div class="builtin-wrap">
-          <div class="builtin-controls">
-            <div>
-              <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Bet Amount (₹${g.minBet} – ₹${g.maxBet})</label>
-              <input type="number" id="biBetInput" value="${Math.max(g.minBet, 50)}" min="${g.minBet}" max="${g.maxBet}" />
-            </div>
-            <div>
-              <label style="display:block;font-size:0.74rem;color:var(--text-muted);margin-bottom:5px;font-weight:700">Target Multiplier (x)</label>
-              <input type="number" id="biTargetMult" value="2.00" min="1.10" max="${g.maxMult}" step="0.10" />
-            </div>
-            <button class="btn btn-green" style="padding:14px;font-size:0.95rem" onclick="playBuiltInRound('${g.id}')">Bet</button>
-          </div>
-          <div class="builtin-arena">
-            <div style="font-size:4rem">${g.glyph || '🎲'}</div>
-            <div style="font-size:2.4rem;font-weight:900;color:var(--green)" id="biResultMult">1.00×</div>
-            <div style="font-size:0.92rem;color:var(--text-muted)" id="biResultMsg">Set bet & multiplier to play ${g.title}</div>
-          </div>
-        </div>
-      `;
+    function submitAuth(isDemo) {
+      var inp = document.getElementById('auth-username');
+      currentUsername = isDemo ? 'DemoVIP' : ((inp && inp.value.trim()) ? inp.value.trim() : 'VIPPlayer');
+      isLoggedIn = true;
+      if (isDemo && balance < 100) balance = 10000;
+      saveState();
+      updateUI();
+      closeModal('auth-modal');
+      showToast('Welcome, ' + currentUsername + '!', 'success');
     }
 
-    function playBuiltInRound(gameId) {
-      if (!requireAuth()) return;
-      const g = gamesList.find(x => x.id === gameId);
-      if (!g) return;
-      const wager = parseFloat(document.getElementById('biBetInput').value);
-      const targetMult = parseFloat(document.getElementById('biTargetMult').value);
-
-      if (isNaN(wager) || wager < g.minBet || wager > g.maxBet) { showToast(`Bet must be ₹${g.minBet}–₹${g.maxBet}`); return; }
-      if (wager > player.balance) { showToast('Insufficient balance.'); return; }
-      if (isNaN(targetMult) || targetMult < 1.05) { showToast('Min multiplier 1.05×'); return; }
-
-      const effectiveRtp = Math.max(50, Math.min(99.5, (g.rtp || 98) + (playerTarget.rtpOffset || 0)));
-      const winChance = (effectiveRtp / 100) / targetMult;
-      const isWin = Math.random() < winChance;
-
-      let appliedMult = isWin ? Math.min(targetMult, playerTarget.maxMult || 1000) : 0;
-      let payout = isWin ? Math.min(wager * appliedMult, playerTarget.maxPayout || 100000) : 0;
-
-      const newBalance = +(player.balance - wager + payout).toFixed(2);
-      const newWagered = +(Number(player.wagered || 0) + wager).toFixed(2);
-
-      db.ref('betx/players/' + currentUid).update({ balance: newBalance, wagered: newWagered });
-
-      db.ref('betx/bets').push({
-        id: 'B-' + Math.floor(100000 + Math.random() * 900000),
-        uid: currentUid, user: player.name, game: g.title, wager, mult: appliedMult, payout,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      });
-
-      const multEl = document.getElementById('biResultMult');
-      const msgEl = document.getElementById('biResultMsg');
-      if (isWin) {
-        multEl.style.color = 'var(--green)';
-        multEl.textContent = `${appliedMult.toFixed(2)}×`;
-        msgEl.textContent = `You won +₹${formatINR(payout)}!`;
-      } else {
-        multEl.style.color = 'var(--danger)';
-        multEl.textContent = '0.00×';
-        msgEl.textContent = `Lost ₹${formatINR(wager)}.`;
-      }
+    function logoutUser() {
+      isLoggedIn = false;
+      saveState();
+      updateUI();
+      showToast('Signed out.', 'info');
     }
 
-    // Activity & Gift Code Redemption
-    async function redeemGiftCode() {
-      if (!requireAuth()) return;
-      const rawCode = (document.getElementById('giftCodeInput').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-      if (!rawCode) { showToast('Enter a valid gift code.'); return; }
-
-      const codeRef = db.ref('betx/gift_codes/' + rawCode);
-      const snap = await codeRef.once('value');
-      if (!snap.exists()) { showToast('Invalid or expired gift code.'); return; }
-
-      const data = snap.val();
-      if (data.active === false || (data.usesLeft !== undefined && Number(data.usesLeft) <= 0)) {
-        showToast('Gift code max claims reached.');
-        return;
-      }
-
-      const claimedRef = db.ref(`betx/gift_claims/${rawCode}/${currentUid}`);
-      const alreadySnap = await claimedRef.once('value');
-      if (alreadySnap.exists()) { showToast('Already redeemed.'); return; }
-
-      const reward = Number(data.amount || 50);
-      await claimedRef.set({ uid: currentUid, user: player.name, amount: reward, timestamp: Date.now() });
-      if (data.usesLeft !== undefined) await codeRef.child('usesLeft').set(Math.max(0, Number(data.usesLeft) - 1));
-
-      const newBal = +(Number(player.balance || 0) + reward).toFixed(2);
-      await db.ref('betx/players/' + currentUid + '/balance').set(newBal);
-
-      document.getElementById('giftCodeInput').value = '';
-      document.getElementById('redeemedHistoryList').innerHTML =
-        `<div style="color:var(--green);font-weight:700;margin-top:4px">✓ Redeemed ${rawCode} (+₹${formatINR(reward)})</div>` +
-        document.getElementById('redeemedHistoryList').innerHTML.replace('No gift codes redeemed yet.', '');
-      showToast(`🎁 +₹${formatINR(reward)} credited!`);
+    // Wallet & Gateway Tabs
+    function switchWalletTab(tab) {
+      var isDep = tab === 'deposit';
+      document.getElementById('panel-deposit').classList.toggle('hidden', !isDep);
+      document.getElementById('panel-withdraw').classList.toggle('hidden', isDep);
+      document.getElementById('wtab-deposit').className = isDep
+        ? 'py-2 rounded-full text-xs font-bold bg-[#2b3f4f] text-white transition-all shadow-sm'
+        : 'py-2 rounded-full text-xs font-semibold text-bx-muted hover:text-white transition-all';
+      document.getElementById('wtab-withdraw').className = !isDep
+        ? 'py-2 rounded-full text-xs font-bold bg-[#2b3f4f] text-white transition-all shadow-sm'
+        : 'py-2 rounded-full text-xs font-semibold text-bx-muted hover:text-white transition-all';
     }
 
-    async function claimDailyBonus() {
-      if (!requireAuth()) return;
-      const lastClaim = Number(player.lastDailyClaim || 0);
-      const now = Date.now();
-      const dayMs = 24 * 60 * 60 * 1000;
-      if (now - lastClaim < dayMs) {
-        const hrsLeft = Math.ceil((dayMs - (now - lastClaim)) / (1000 * 60 * 60));
-        showToast(`Reload already claimed. Next in ~${hrsLeft}h.`);
-        return;
-      }
-
-      const newBal = +(Number(player.balance || 0) + 25).toFixed(2);
-      await db.ref('betx/players/' + currentUid).update({ balance: newBal, lastDailyClaim: now });
-      showToast('📅 Claimed ₹25.00 Daily Reload!');
+    function updateDepositGateway() {
+      var key = document.getElementById('dep-network').value;
+      var info = GATEWAY_DATA[key] || GATEWAY_DATA.upi;
+      document.getElementById('dep-id-label').textContent = info.label;
+      document.getElementById('dep-id-value').value = info.value;
+      updateDepositHelper();
     }
 
-    // Stake-Style Wallet & Payment Gateway
-    function switchStakeGwTab(tab) {
-      const isDep = tab === 'deposit';
-      document.getElementById('stakePaneDeposit').style.display = isDep ? 'flex' : 'none';
-      document.getElementById('stakePaneWithdraw').style.display = isDep ? 'none' : 'flex';
-
-      const depBtn = document.getElementById('stakeTabDep');
-      const witBtn = document.getElementById('stakeTabWit');
-      depBtn.style.background = isDep ? 'var(--bg-card-hover)' : 'transparent';
-      depBtn.style.color = isDep ? '#fff' : 'var(--text-muted)';
-
-      witBtn.style.background = !isDep ? 'var(--bg-card-hover)' : 'transparent';
-      witBtn.style.color = !isDep ? '#fff' : 'var(--text-muted)';
+    function updateDepositHelper() {
+      var key = document.getElementById('dep-network').value;
+      var amt = document.getElementById('dep-amount').value || 0;
+      var info = GATEWAY_DATA[key] || GATEWAY_DATA.upi;
+      document.getElementById('dep-helper-text').textContent = info.helper(amt);
+      updateDepositQR(key, amt, info.value);
     }
 
-    function setGwAmount(amt) {
-      document.getElementById('depAmountInput').value = amt;
-      updateGatewayReceiver();
+    function updateDepositQR(key, amt, value) {
+      var img = document.getElementById('dep-qr-img');
+      var fb = document.getElementById('dep-qr-fallback');
+      if (!img) return;
+      var payload = (key === 'upi')
+        ? ('upi://pay?pa=' + value + '&pn=BetX&am=' + Number(amt || 0).toFixed(2) + '&cu=INR')
+        : value;
+      img.style.display = 'block';
+      if (fb) fb.classList.add('hidden');
+      img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=' + encodeURIComponent(payload);
     }
 
-    function updateGatewayReceiver() {
-      const method = document.getElementById('depMethodSelect').value;
-      const amt = Math.max(100, parseFloat(document.getElementById('depAmountInput').value) || 500);
-      const labelEl = document.getElementById('gwReceiverLabel');
-      const valEl = document.getElementById('gwReceiverValue');
-      const noteEl = document.getElementById('gwConversionNote');
-      const refLabelEl = document.getElementById('depRefLabel');
-      const qrImg = document.getElementById('gwQrImg');
-
-      let qrPayload = '';
-      if (method === 'UPI') {
-        labelEl.textContent = 'Official Merchant UPI ID';
-        valEl.value = gatewayConfig.upiId;
-        noteEl.textContent = `Pay exact ₹${formatINR(amt)} via GPay, PhonePe, or Paytm`;
-        refLabelEl.textContent = '12-Digit UTR / Reference ID *';
-        qrPayload = `upi://pay?pa=${encodeURIComponent(gatewayConfig.upiId)}&pn=BetX&am=${amt}&cu=INR`;
-      } else if (method === 'IMPS') {
-        labelEl.textContent = 'Official Bank IMPS Details';
-        valEl.value = gatewayConfig.impsDetails;
-        noteEl.textContent = `Transfer exact ₹${formatINR(amt)} via IMPS / NEFT`;
-        refLabelEl.textContent = 'Bank IMPS Reference / UTR Number *';
-        qrPayload = gatewayConfig.impsDetails;
-      } else if (method === 'USDT (TRC20)') {
-        const usdtAmt = (amt / gatewayConfig.usdtRate).toFixed(2);
-        labelEl.textContent = 'USDT Deposit Address (TRC20)';
-        valEl.value = gatewayConfig.trc20Address;
-        noteEl.textContent = `Send ≈ ${usdtAmt} USDT (1 USDT = ₹${gatewayConfig.usdtRate})`;
-        refLabelEl.textContent = 'TRON Transaction Hash (TxID) *';
-        qrPayload = gatewayConfig.trc20Address;
-      } else {
-        const usdtAmt = (amt / gatewayConfig.usdtRate).toFixed(2);
-        labelEl.textContent = 'USDT Deposit Address (BEP20)';
-        valEl.value = gatewayConfig.bep20Address;
-        noteEl.textContent = `Send ≈ ${usdtAmt} USDT (1 USDT = ₹${gatewayConfig.usdtRate})`;
-        refLabelEl.textContent = 'BSC Transaction Hash (TxID) *';
-        qrPayload = gatewayConfig.bep20Address;
-      }
-
-      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(qrPayload)}`;
+    function setDepAmount(val) {
+      document.getElementById('dep-amount').value = val;
+      updateDepositHelper();
     }
 
-    function copyReceiverValue() {
-      const inp = document.getElementById('gwReceiverValue');
+    function copyDepositId() {
+      var inp = document.getElementById('dep-id-value');
+      if (!inp) return;
       inp.select();
       inp.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
+        showToast('Copied!', 'success');
       } catch (e) {
-        if (navigator.clipboard) navigator.clipboard.writeText(inp.value);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inp.value).then(function () {
+            showToast('Copied!', 'success');
+          });
+        } else {
+          showToast('Copy failed — please copy manually.', 'error');
+        }
       }
-      showToast('Copied: ' + inp.value);
     }
 
-    function submitGatewayDeposit() {
-      if (!requireAuth()) return;
-      const amount = parseFloat(document.getElementById('depAmountInput').value);
-      const method = document.getElementById('depMethodSelect').value;
-      const utr = (document.getElementById('depUtrInput').value || '').trim();
+    function submitDeposit() {
+      var amt = Number(document.getElementById('dep-amount').value);
+      var utr = document.getElementById('dep-utr').value.trim();
+      var key = document.getElementById('dep-network').value;
+      var info = GATEWAY_DATA[key] || GATEWAY_DATA.upi;
 
-      if (isNaN(amount) || amount < 100) { showToast('Minimum deposit is ₹100.'); return; }
-      if (utr.length < 6) { showToast('Enter a valid UTR / Reference ID.'); return; }
-
-      const txId = 'DEP-' + Math.floor(10000 + Math.random() * 90000);
-      db.ref('betx/transactions/' + txId).set({
-        id: txId, uid: currentUid, user: player.name, type: 'Deposit', method, reference: utr, amount, status: 'Pending', timestamp: Date.now()
-      });
-
-      document.getElementById('depUtrInput').value = '';
-      showToast(`Deposit of ₹${formatINR(amount)} submitted!`);
-      switchPage('history');
-    }
-
-    function submitGatewayWithdraw() {
-      if (!requireAuth()) return;
-      const amount = parseFloat(document.getElementById('witAmountInput').value);
-      const method = document.getElementById('witMethodSelect').value;
-      const account = (document.getElementById('witAccountInput').value || '').trim();
-
-      if (playerTarget.wagerLock) { showToast('Withdrawal locked until wagering rollover is completed.'); return; }
-      if (isNaN(amount) || amount < 200) { showToast('Minimum withdrawal is ₹200.'); return; }
-      if (amount > player.balance) { showToast('Insufficient wallet balance.'); return; }
-      if (account.length < 4) { showToast('Enter your UPI ID, bank, or USDT address.'); return; }
-
-      db.ref('betx/players/' + currentUid + '/balance').set(+(player.balance - amount).toFixed(2));
-
-      const txId = 'WIT-' + Math.floor(10000 + Math.random() * 90000);
-      db.ref('betx/transactions/' + txId).set({
-        id: txId, uid: currentUid, user: player.name, type: 'Withdraw', method, reference: account, amount, status: 'Pending', timestamp: Date.now()
-      });
-
-      document.getElementById('witAccountInput').value = '';
-      showToast(`Withdrawal of ₹${formatINR(amount)} submitted!`);
-      switchPage('history');
-    }
-
-    // Deposit & Withdrawal History Sync
-    function loadUserTxHistory() {
-      if (!currentUid) return;
-      if (txListenerRef) txListenerRef.off();
-      txListenerRef = db.ref('betx/transactions').orderByChild('uid').equalTo(currentUid);
-      txListenerRef.on('value', snap => {
-        const val = snap.val();
-        userTransactions = val
-          ? Object.entries(val).map(([key, item]) => ({ id: key, ...item })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
-          : [];
-        renderTxHistoryTable();
-      });
-    }
-
-    function filterTxHistory(type, btn) {
-      txFilter = type;
-      document.querySelectorAll('#page-history .cat-pill').forEach(p => p.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      renderTxHistoryTable();
-    }
-
-    function renderTxHistoryTable() {
-      const tbody = document.getElementById('fullTxHistoryBody');
-      if (!currentUid) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">Sign in to view history.</td></tr>`;
+      if (!amt || amt <= 0) {
+        showToast('Please enter a valid deposit amount.', 'error');
+        return;
+      }
+      if (!utr) {
+        showToast('Please enter the 12-Digit UTR / Reference ID.', 'error');
         return;
       }
 
-      const list = userTransactions.filter(t => txFilter === 'ALL' || t.type === txFilter);
-      if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No transactions found.</td></tr>`;
+      balance += amt;
+      var tx = {
+        type: 'Deposit',
+        amount: amt,
+        method: info.name,
+        status: 'Completed',
+        ref: utr,
+        createdAt: Date.now()
+      };
+      transactions.unshift(tx);
+      pushCloudTx(tx);
+      document.getElementById('dep-utr').value = '';
+      saveState();
+      updateUI();
+      showToast('Deposit of ' + fmtINR(amt) + ' credited!', 'success');
+    }
+
+    function updateWithdrawLabels() {
+      var key = document.getElementById('wd-network').value;
+      var info = GATEWAY_DATA[key] || GATEWAY_DATA.upi;
+      document.getElementById('wd-dest-label').textContent = info.wdLabel;
+      document.getElementById('wd-dest').placeholder = info.wdPlaceholder;
+    }
+
+    function setWdAmount(val) {
+      document.getElementById('wd-amount').value = (val === 'max') ? Math.max(0, Math.floor(balance)) : val;
+    }
+
+    function submitWithdrawal() {
+      var amt = Number(document.getElementById('wd-amount').value);
+      var dest = document.getElementById('wd-dest').value.trim();
+      var key = document.getElementById('wd-network').value;
+      var info = GATEWAY_DATA[key] || GATEWAY_DATA.upi;
+
+      if (!amt || amt <= 0) {
+        showToast('Please enter a valid withdrawal amount.', 'error');
+        return;
+      }
+      if (amt > balance) {
+        showToast('Insufficient balance for this withdrawal.', 'error');
+        return;
+      }
+      if (!dest) {
+        showToast('Please enter your destination details.', 'error');
         return;
       }
 
-      tbody.innerHTML = list.map(t => {
-        const dt = t.timestamp ? new Date(t.timestamp).toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
-        return `
-          <tr>
-            <td><strong>${t.id}</strong></td>
-            <td style="color:${t.type === 'Deposit' ? 'var(--green)' : '#60a5fa'};font-weight:700">${t.type}</td>
-            <td>${t.method || 'UPI'}</td>
-            <td style="color:var(--text-muted)">${t.reference || '—'}</td>
-            <td><strong>₹${formatINR(t.amount)}</strong></td>
-            <td><span class="status-pill st-${t.status || 'Pending'}">${t.status || 'Pending'}</span></td>
-            <td style="color:var(--text-muted)">${dt}</td>
-          </tr>
-        `;
-      }).join('');
+      balance -= amt;
+      var tx = {
+        type: 'Withdrawal',
+        amount: amt,
+        method: info.name,
+        status: 'Pending',
+        ref: dest,
+        createdAt: Date.now()
+      };
+      transactions.unshift(tx);
+      pushCloudTx(tx);
+      document.getElementById('wd-dest').value = '';
+      saveState();
+      updateUI();
+      showToast('Withdrawal of ' + fmtINR(amt) + ' submitted (Pending).', 'info');
     }
 
-    // Live Casino Wagers Feed (Real Firebase Bets + Continuous Lifetime Random Wagers)
-    const SIM_PLAYERS = [
-      'Aarav_99', 'ShadowVIP', 'Rohan_K', 'Vikram07', 'Karan_X',
-      'Neha_Play', 'Dev_Pro', 'Arjun_IND', 'Zoya_Win', 'Kabir_88',
-      'Siddharth', 'Ananya_S', 'Rahul_Bet', 'Ishan_VIP', 'Meera_77'
-    ];
-    const SIM_GAMES = ['Aviator', 'Mines', 'Chicken Road', 'Dice', 'Plinko', 'Crash'];
-    let liveFeedRows = [];
+    // Gift Code Redeem
+    function fillGiftCode(code) {
+      document.getElementById('gift-code-input').value = code;
+    }
 
-    function renderBetsTable() {
-      const tbody = document.getElementById('lobbyBetsBody');
-      if (!tbody) return;
-      if (!liveFeedRows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">Waiting for live bets...</td></tr>`;
+    function renderRedeemedCodes() {
+      var list = document.getElementById('redeemed-codes-list');
+      document.getElementById('redeemed-count').textContent = redeemedCodes.length + ' used';
+      if (redeemedCodes.length === 0) {
+        list.innerHTML = '<div class="text-center text-bx-muted py-2 bg-[#0f1923] rounded-lg border border-[#263947]">No codes redeemed yet.</div>';
         return;
       }
-      tbody.innerHTML = liveFeedRows.slice(0, 15).map(b => `
-        <tr>
-          <td><strong>${b.game}</strong></td>
-          <td style="color:var(--text-muted)">${b.user}</td>
-          <td>₹${formatINR(b.wager)}</td>
-          <td style="color:${b.mult > 0 ? 'var(--green)' : 'var(--text-muted)'};font-weight:700">${Number(b.mult).toFixed(2)}×</td>
-          <td style="color:${b.payout > 0 ? 'var(--green)' : 'var(--text-muted)'};font-weight:700">₹${formatINR(b.payout)}</td>
-        </tr>
-      `).join('');
+      var html = '';
+      for (var i = 0; i < redeemedCodes.length; i++) {
+        var c = redeemedCodes[i];
+        html += '<div class="flex items-center justify-between bg-[#0f1923] border border-[#263947] rounded-lg px-2.5 py-1.5">' +
+          '<span class="font-extrabold text-white tracking-wider">' + escHtml(c.code) + '</span>' +
+          '<span class="font-bold text-[#00e701] tabular-nums">+' + fmtINR(c.amount) + '</span>' +
+        '</div>';
+      }
+      list.innerHTML = html;
     }
 
-    function generateRandomLiveWager() {
-      const user = SIM_PLAYERS[Math.floor(Math.random() * SIM_PLAYERS.length)];
-      const game = (gamesList.length > 0 && Math.random() < 0.7)
-        ? gamesList[Math.floor(Math.random() * gamesList.length)].title
-        : SIM_GAMES[Math.floor(Math.random() * SIM_GAMES.length)];
-      const betPresets = [20, 50, 100, 150, 200, 500, 1000, 2500];
-      const wager = betPresets[Math.floor(Math.random() * betPresets.length)];
-      const isWin = Math.random() < 0.48;
-      const mult = isWin ? +(1.2 + Math.pow(Math.random(), 2.2) * 14).toFixed(2) : 0;
-      const payout = isWin ? +(wager * mult).toFixed(2) : 0;
-
-      liveFeedRows.unshift({ game, user, wager, mult, payout });
-      if (liveFeedRows.length > 20) liveFeedRows.pop();
-      renderBetsTable();
-    }
-
-    function scheduleLifetimeWagers() {
-      // Seed initial 8 live rows immediately
-      for (let i = 0; i < 8; i++) generateRandomLiveWager();
-      renderBetsTable();
-
-      // Continuously push a new random wager every 1.8 - 4.2 seconds forever
-      (function tick() {
-        const delay = 1800 + Math.floor(Math.random() * 2400);
-        setTimeout(() => {
-          generateRandomLiveWager();
-          tick();
-        }, delay);
-      })();
-    }
-
-    function initBetsFeed() {
-      scheduleLifetimeWagers();
-      db.ref('betx/bets').limitToLast(10).on('value', snap => {
-        const val = snap.val();
-        if (!val) return;
-        const realRows = Object.values(val).reverse();
-        liveFeedRows = [...realRows, ...liveFeedRows].slice(0, 20);
-        renderBetsTable();
-      });
-    }
-
-    // Right Live Chat & Rain Drawer (with Lifetime Community Bot)
-    const BOT_CHAT_LINES = [
-      'Just cashed out 14.2x on Aviator! 🚀',
-      'Anyone hitting 5 mines today? 💎',
-      'Chicken Road medium difficulty is paying nice!',
-      'Instant UPI deposit credited in 2 mins ⚡',
-      'GL everyone on the next flight! ✈️',
-      'Waiting for the next Rain drop 🌧️🔥',
-      'Cashed ₹2,500 on Mines just now 💰',
-      'Let’s go 10x multiplier!!'
-    ];
-    let simChatRows = [];
-    let firebaseChatHtml = '';
-
-    function renderCombinedChat() {
-      const box = document.getElementById('chatMsgsEl');
-      if (!box) return;
-      const botHtml = simChatRows.map(m => `
-        <div class="chat-bubble">
-          <strong style="color:#60a5fa">${m.sender}:</strong> ${m.text}
-        </div>
-      `).join('');
-      box.innerHTML = botHtml + firebaseChatHtml;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function pushBotChatMessage() {
-      const sender = SIM_PLAYERS[Math.floor(Math.random() * SIM_PLAYERS.length)];
-      const text = BOT_CHAT_LINES[Math.floor(Math.random() * BOT_CHAT_LINES.length)];
-      simChatRows.push({ sender, text });
-      if (simChatRows.length > 15) simChatRows.shift();
-      renderCombinedChat();
-    }
-
-    function initChatSync() {
-      for (let i = 0; i < 5; i++) pushBotChatMessage();
-      (function chatTick() {
-        const delay = 4000 + Math.floor(Math.random() * 5000);
-        setTimeout(() => {
-          pushBotChatMessage();
-          chatTick();
-        }, delay);
-      })();
-
-      db.ref('betx/chat').limitToLast(30).on('value', snap => {
-        const val = snap.val();
-        if (!val) {
-          firebaseChatHtml = '';
-          renderCombinedChat();
+    function redeemGiftCode() {
+      var inp = document.getElementById('gift-code-input');
+      var code = inp.value.trim().toUpperCase();
+      if (!code) { showToast('Please enter a gift code.', 'error'); return; }
+      var reward = GIFT_CODES[code];
+      if (!reward) { showToast('Invalid or expired gift code.', 'error'); return; }
+      for (var i = 0; i < redeemedCodes.length; i++) {
+        if (redeemedCodes[i].code === code) {
+          showToast('Code "' + code + '" already redeemed!', 'error');
           return;
         }
-        firebaseChatHtml = Object.entries(val).map(([key, m]) => {
-          if (m.type === 'rain') {
-            const perUser = Math.max(10, Math.floor((m.amount || 500) / (m.claimsLeft || 10)));
-            const alreadyClaimed = claimedRains.includes(key);
-            return `
-              <div class="chat-bubble rain">
-                <div style="font-weight:800;color:var(--green)">🌧️ RAIN • ₹${formatINR(m.amount)}</div>
-                <div style="font-size:0.74rem;color:var(--text-muted);margin:4px 0">Claim ₹${perUser} free bonus!</div>
-                <button class="btn btn-green" style="padding:5px 10px;font-size:0.74rem;width:100%" ${alreadyClaimed ? 'disabled' : ''} onclick="claimRain('${key}', ${perUser})">
-                  ${alreadyClaimed ? 'Claimed ✓' : `Claim ₹${perUser}`}
-                </button>
-              </div>
-            `;
-          }
-          return `
-            <div class="chat-bubble">
-              <strong style="color:#60a5fa">${m.sender || 'Player'}:</strong> ${m.text || ''}
-            </div>
-          `;
-        }).join('');
-        renderCombinedChat();
-      });
+      }
+      balance += reward;
+      var codeEntry = { code: code, amount: reward, redeemedAt: Date.now() };
+      var tx = { type: 'Gift Code', amount: reward, method: 'Promo Code', status: 'Completed', ref: code, createdAt: Date.now() };
+      redeemedCodes.unshift(codeEntry);
+      transactions.unshift(tx);
+      pushCloudRedeemedCode(codeEntry);
+      pushCloudTx(tx);
+      inp.value = '';
+      saveState();
+      updateUI();
+      renderRedeemedCodes();
+      showToast('Redeemed ' + code + ' (+' + fmtINR(reward) + ')!', 'success');
     }
 
-    function sendChatMsg() {
-      if (!requireAuth()) return;
-      const inp = document.getElementById('chatTextInput');
-      const text = inp.value.trim();
-      if (!text) return;
-      db.ref('betx/chat').push({ type: 'msg', sender: player.name, text, timestamp: Date.now() });
+    // History Drawer
+    function switchHistoryTab(tab) {
+      var isTx = tab === 'tx';
+      document.getElementById('history-list-tx').classList.toggle('hidden', !isTx);
+      document.getElementById('history-list-bets').classList.toggle('hidden', isTx);
+      document.getElementById('htab-tx').className = isTx ? 'py-1.5 rounded-full text-[11px] font-bold bg-[#2b3f4f] text-white' : 'py-1.5 rounded-full text-[11px] font-semibold text-bx-muted';
+      document.getElementById('htab-bets').className = !isTx ? 'py-1.5 rounded-full text-[11px] font-bold bg-[#2b3f4f] text-white' : 'py-1.5 rounded-full text-[11px] font-semibold text-bx-muted';
+    }
+
+    function renderHistoryLists() {
+      var txEl = document.getElementById('history-list-tx');
+      if (transactions.length === 0) {
+        txEl.innerHTML = '<div class="text-center text-bx-muted py-6">No transactions yet.</div>';
+      } else {
+        var html = '';
+        for (var i = 0; i < transactions.length; i++) {
+          var tx = transactions[i];
+          var isCredit = (tx.type === 'Deposit' || tx.type === 'Gift Code');
+          var badge = tx.status === 'Completed' ? 'text-[#00e701] bg-emerald-500/10 border-emerald-500/30' : 'text-amber-400 bg-amber-500/10 border-amber-500/30';
+          html += '<div class="flex items-center justify-between bg-[#0f1923] border border-[#263947] rounded-xl px-3 py-2">' +
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-1.5"><span class="font-bold text-white">' + escHtml(tx.type) + '</span><span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ' + badge + '">' + escHtml(tx.status) + '</span></div>' +
+              '<div class="text-[10px] text-bx-muted truncate">' + escHtml(tx.method) + (tx.ref ? ' • ' + escHtml(tx.ref) : '') + '</div>' +
+            '</div>' +
+            '<div class="font-extrabold tabular-nums ml-2 ' + (isCredit ? 'text-[#00e701]' : 'text-amber-300') + '">' + (isCredit ? '+' : '-') + fmtINR(tx.amount) + '</div>' +
+          '</div>';
+        }
+        txEl.innerHTML = html;
+      }
+
+      var betEl = document.getElementById('history-list-bets');
+      if (betHistory.length === 0) {
+        betEl.innerHTML = '<div class="text-center text-bx-muted py-6">No bets placed yet.</div>';
+      } else {
+        var bhtml = '';
+        for (var j = 0; j < betHistory.length; j++) {
+          var b = betHistory[j];
+          bhtml += '<div class="flex items-center justify-between bg-[#0f1923] border border-[#263947] rounded-xl px-3 py-2">' +
+            '<div><div class="font-bold text-white">' + escHtml(b.game) + '</div><div class="text-[10px] text-bx-muted">Bet: ' + fmtINR(b.bet) + ' • ' + Number(b.mult).toFixed(2) + 'x</div></div>' +
+            '<div class="font-extrabold tabular-nums ' + (b.payout > 0 ? 'text-[#00e701]' : 'text-red-400') + '">' + (b.payout > 0 ? '+' + fmtINR(b.payout) : '₹0.00') + '</div>' +
+          '</div>';
+        }
+        betEl.innerHTML = bhtml;
+      }
+    }
+
+    // Chat
+    function toggleChat() {
+      document.getElementById('chat-drawer').classList.toggle('hidden');
+    }
+
+    function sendChat() {
+      var inp = document.getElementById('chat-input');
+      var txt = inp.value.trim();
+      if (!txt) return;
+      var box = document.getElementById('chat-messages');
+      var div = document.createElement('div');
+      div.innerHTML = '<span class="font-bold text-white">' + escHtml(isLoggedIn ? currentUsername : 'Guest') + ':</span> ' + escHtml(txt);
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
       inp.value = '';
     }
 
-    function claimRain(rainKey, reward) {
-      if (!requireAuth()) return;
-      if (claimedRains.includes(rainKey)) return;
-      claimedRains.push(rainKey);
-      localStorage.setItem('betx_claimed_rains', JSON.stringify(claimedRains));
-      db.ref('betx/players/' + currentUid + '/balance').set(+(player.balance + reward).toFixed(2));
-      showToast(`🌧️ Claimed ₹${reward} Rain Bonus!`);
+    // Lobby Search & Filter
+    function filterGames() {
+      var q = document.getElementById('game-search').value.toLowerCase().trim();
+      document.getElementById('search-clear').classList.toggle('hidden', !q);
+      document.getElementById('cat-reset-btn').classList.toggle('hidden', !q);
+      var tiles = document.querySelectorAll('.game-tile');
+      for (var i = 0; i < tiles.length; i++) {
+        var hay = (tiles[i].getAttribute('data-title') || '') + ' ' + (tiles[i].getAttribute('data-cat') || '');
+        tiles[i].style.display = (!q || hay.indexOf(q) !== -1) ? 'flex' : 'none';
+      }
     }
 
-    function openProfileModal() {
-      if (!requireAuth()) return;
-      document.getElementById('profileNameText').textContent = player.name;
-      document.getElementById('profileUidText').textContent = currentUid;
-      document.getElementById('profileVipText').textContent = player.vip || 'Bronze';
-      document.getElementById('profileWageredText').textContent = '₹' + formatINR(player.wagered || 0);
-      openModal('profileModal');
+    function filterByCategory(cat) {
+      var tiles = document.querySelectorAll('.game-tile');
+      for (var i = 0; i < tiles.length; i++) {
+        tiles[i].style.display = (tiles[i].getAttribute('data-cat') === cat) ? 'flex' : 'none';
+      }
+      document.getElementById('cat-reset-btn').classList.remove('hidden');
     }
 
-    // Boot Application
-    if (currentUid) {
-      updateAuthHeaderUI(true);
-      attachPlayerSync(currentUid);
-      loadUserTxHistory();
-    } else {
-      updateAuthHeaderUI(false);
+    function clearSearch() {
+      document.getElementById('game-search').value = '';
+      document.getElementById('search-clear').classList.add('hidden');
+      document.getElementById('cat-reset-btn').classList.add('hidden');
+      var tiles = document.querySelectorAll('.game-tile');
+      for (var i = 0; i < tiles.length; i++) tiles[i].style.display = 'flex';
     }
 
-    updateGatewayReceiver();
-    initGamesSync();
-    initBetsFeed();
-    initChatSync();
+    // Record Bet
+    function recordBet(game, bet, mult, payout) {
+      var betObj = { game: game, bet: bet, mult: mult, payout: payout, createdAt: Date.now() };
+      betHistory.unshift(betObj);
+      saveState();
+      pushCloudBet(betObj);
+      prependWagerRow(game, isLoggedIn ? currentUsername : 'You', bet, mult, payout);
+    }
+
+    // Games
+    function openGameModal(game) {
+      openModal('modal-' + game);
+      if (game === 'mines' && !minesActive) renderMinesGrid();
+      if (game === 'chicken' && !chickenActive) renderChickenLanes();
+    }
+
+    function closeGameModal(game) {
+      if (game === 'aviator' && aviatorRunning) {
+        clearInterval(aviatorTimer);
+        aviatorRunning = false;
+        document.getElementById('aviator-action-btn').textContent = 'Place Bet';
+      }
+      closeModal('modal-' + game);
+    }
+
+    var aviatorRunning = false, aviatorTimer = null, aviatorMult = 1, aviatorCrash = 2, aviatorBet = 100;
+    function aviatorAction() {
+      var btn = document.getElementById('aviator-action-btn');
+      var multEl = document.getElementById('aviator-mult');
+      var statusEl = document.getElementById('aviator-status');
+      if (!aviatorRunning) {
+        var b = Number(document.getElementById('aviator-bet').value);
+        if (!b || b < 10 || b > balance) { showToast('Invalid bet or insufficient balance.', 'error'); return; }
+        aviatorBet = b; balance -= b; updateUI();
+        aviatorMult = 1; aviatorCrash = Number((1.15 + Math.pow(Math.random(), 1.8) * 6).toFixed(2));
+        aviatorRunning = true; btn.textContent = 'Cash Out';
+        btn.className = 'px-5 py-2.5 rounded-xl bg-[#00e701] text-[#051b05] text-xs font-extrabold min-w-[120px]';
+        multEl.className = 'text-4xl font-black tabular-nums text-[#00e701]';
+        statusEl.textContent = 'Flying...';
+        aviatorTimer = setInterval(function () {
+          aviatorMult = Number((aviatorMult + 0.04 * (1 + aviatorMult * 0.12)).toFixed(2));
+          multEl.textContent = aviatorMult.toFixed(2) + 'x';
+          if (aviatorMult >= aviatorCrash) {
+            clearInterval(aviatorTimer); aviatorRunning = false;
+            multEl.className = 'text-4xl font-black tabular-nums text-red-500';
+            statusEl.textContent = 'Crashed at ' + aviatorCrash.toFixed(2) + 'x!';
+            btn.textContent = 'Place Bet';
+            btn.className = 'px-5 py-2.5 rounded-xl bg-[#2563eb] text-white text-xs font-extrabold min-w-[120px]';
+            recordBet('Aviator Crash', aviatorBet, 0, 0);
+          }
+        }, 75);
+      } else {
+        clearInterval(aviatorTimer); aviatorRunning = false;
+        var pay = Number((aviatorBet * aviatorMult).toFixed(2));
+        balance += pay; updateUI();
+        statusEl.textContent = 'Won ' + fmtINR(pay) + '!';
+        btn.textContent = 'Place Bet';
+        btn.className = 'px-5 py-2.5 rounded-xl bg-[#2563eb] text-white text-xs font-extrabold min-w-[120px]';
+        showToast('Won ' + fmtINR(pay) + '!', 'success');
+        recordBet('Aviator Crash', aviatorBet, aviatorMult, pay);
+      }
+    }
+
+    var minesActive = false, minesBet = 100, minesCount = 5, minePos = {}, revealed = 0;
+    function renderMinesGrid() {
+      var grid = document.getElementById('mines-grid');
+      grid.innerHTML = '';
+      for (var i = 0; i < 25; i++) {
+        (function (idx) {
+          var t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'h-11 rounded-lg bg-[#0f1923] border border-[#263947] hover:border-[#2563eb] text-lg flex items-center justify-center';
+          t.onclick = function () {
+            if (!minesActive || t.getAttribute('data-open')) return;
+            t.setAttribute('data-open', '1');
+            if (minePos[idx]) {
+              t.textContent = '💣';
+              t.className = 'h-11 rounded-lg bg-red-900/60 border border-red-500 text-lg flex items-center justify-center';
+              minesActive = false;
+              document.getElementById('mines-action-btn').textContent = 'Start Game';
+              showToast('Boom! Hit a mine.', 'error');
+              recordBet('Mines Deluxe', minesBet, 0, 0);
+            } else {
+              t.textContent = '💎';
+              t.className = 'h-11 rounded-lg bg-emerald-900/50 border border-[#00e701] text-lg flex items-center justify-center';
+              revealed++;
+              var m = Number((1 + revealed * (0.14 + (minesCount / 25) * 0.6)).toFixed(2));
+              document.getElementById('mines-mult').textContent = m.toFixed(2) + 'x';
+            }
+          };
+          grid.appendChild(t);
+        })(i);
+      }
+    }
+
+    function minesAction() {
+      var btn = document.getElementById('mines-action-btn');
+      if (!minesActive) {
+        var b = Number(document.getElementById('mines-bet').value);
+        if (!b || b < 10 || b > balance) { showToast('Invalid bet or insufficient balance.', 'error'); return; }
+        minesCount = Number(document.getElementById('mines-count').value) || 5;
+        minesBet = b; balance -= b; updateUI();
+        minePos = {}; var p = 0;
+        while (p < minesCount) { var r = Math.floor(Math.random() * 25); if (!minePos[r]) { minePos[r] = true; p++; } }
+        revealed = 0; minesActive = true;
+        document.getElementById('mines-mult').textContent = '1.00x';
+        btn.textContent = 'Cash Out';
+        renderMinesGrid();
+      } else {
+        var m = Number((1 + revealed * (0.14 + (minesCount / 25) * 0.6)).toFixed(2));
+        var pay = Number((minesBet * m).toFixed(2));
+        balance += pay; updateUI(); minesActive = false; btn.textContent = 'Start Game';
+        showToast('Cashed out ' + fmtINR(pay) + '!', 'success');
+        recordBet('Mines Deluxe', minesBet, m, pay);
+      }
+    }
+
+    var chickenMults = [1.2, 1.5, 2.0, 2.8, 4.0, 6.0], chickenActive = false, chickenStep = -1, chickenBet = 100;
+    function renderChickenLanes() {
+      var html = '';
+      for (var i = 0; i < chickenMults.length; i++) {
+        var ok = i <= chickenStep;
+        html += '<div class="h-20 rounded-xl border ' + (ok ? 'bg-emerald-900/40 border-[#00e701]' : 'bg-[#0f1923] border-[#263947]') + ' flex flex-col items-center justify-center gap-1">' +
+          '<span class="text-xl">' + (i === chickenStep ? '🐔' : (ok ? '✓' : '🛣️')) + '</span>' +
+          '<span class="text-[10px] font-bold text-bx-muted">' + chickenMults[i] + 'x</span></div>';
+      }
+      document.getElementById('chicken-lanes').innerHTML = html;
+    }
+
+    function chickenAction() {
+      if (!chickenActive) {
+        var b = Number(document.getElementById('chicken-bet').value);
+        if (!b || b < 10 || b > balance) { showToast('Invalid bet or insufficient balance.', 'error'); return; }
+        chickenBet = b; balance -= b; updateUI();
+        chickenActive = true; chickenStep = -1;
+        document.getElementById('chicken-step-btn').textContent = 'Advance';
+        document.getElementById('chicken-cash-btn').disabled = true;
+        renderChickenLanes();
+      } else {
+        if (Math.random() < 0.75) {
+          chickenStep++;
+          document.getElementById('chicken-mult').textContent = chickenMults[chickenStep].toFixed(2) + 'x';
+          document.getElementById('chicken-cash-btn').disabled = false;
+          renderChickenLanes();
+          if (chickenStep === chickenMults.length - 1) chickenCashOut();
+        } else {
+          chickenActive = false;
+          document.getElementById('chicken-step-btn').textContent = 'Start';
+          document.getElementById('chicken-cash-btn').disabled = true;
+          showToast('Caught on the road!', 'error');
+          recordBet('Chicken Road', chickenBet, 0, 0);
+        }
+      }
+    }
+
+    function chickenCashOut() {
+      if (!chickenActive || chickenStep < 0) return;
+      var m = chickenMults[chickenStep];
+      var pay = Number((chickenBet * m).toFixed(2));
+      balance += pay; updateUI(); chickenActive = false;
+      document.getElementById('chicken-step-btn').textContent = 'Start';
+      document.getElementById('chicken-cash-btn').disabled = true;
+      showToast('Won ' + fmtINR(pay) + '!', 'success');
+      recordBet('Chicken Road', chickenBet, m, pay);
+    }
+
+    // Live Casino Wagers
+    var wGames = ['Aviator Crash', 'Mines Deluxe', 'Chicken Road'];
+    var wPlayers = ['Rohan_S', 'Hidden', 'Ananya_K', 'DevX', 'Karan99', 'Priya_V'];
+    function prependWagerRow(game, player, bet, mult, payout) {
+      var tbody = document.getElementById('live-wagers-body');
+      if (!tbody) return;
+      var tr = document.createElement('tr');
+      tr.className = 'wager-new';
+      tr.innerHTML =
+        '<td class="py-2 px-3 font-semibold text-white whitespace-nowrap">' + escHtml(game) + '</td>' +
+        '<td class="py-2 px-2 text-bx-muted whitespace-nowrap">' + escHtml(player) + '</td>' +
+        '<td class="py-2 px-2 text-right text-white whitespace-nowrap">' + fmtINR(bet) + '</td>' +
+        '<td class="py-2 px-2 text-right text-bx-muted whitespace-nowrap">' + Number(mult).toFixed(2) + 'x</td>' +
+        '<td class="py-2 px-3 text-right font-bold whitespace-nowrap ' + (payout > 0 ? 'text-[#00e701]' : 'text-bx-muted') + '">' + (payout > 0 ? fmtINR(payout) : '₹0.00') + '</td>';
+      tbody.insertBefore(tr, tbody.firstChild);
+      while (tbody.children.length > 8) tbody.removeChild(tbody.lastElementChild);
+    }
+
+    function pushRandomWager() {
+      var g = wGames[Math.floor(Math.random() * wGames.length)];
+      var p = wPlayers[Math.floor(Math.random() * wPlayers.length)];
+      var b = [200, 500, 1000, 2000][Math.floor(Math.random() * 4)];
+      var won = Math.random() > 0.35;
+      var m = won ? Number((1.2 + Math.random() * 4.5).toFixed(2)) : 0;
+      prependWagerRow(g, p, b, m, won ? Number((b * m).toFixed(2)) : 0);
+    }
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', function () {
+      loadState();
+      updateUI();
+      updateDepositGateway();
+      updateWithdrawLabels();
+      for (var i = 0; i < 6; i++) pushRandomWager();
+      wagersInterval = setInterval(pushRandomWager, 3200);
+      initFirebaseSync();
+    });
   </script>
 </body>
 </html>
