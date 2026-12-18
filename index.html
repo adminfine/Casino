@@ -381,6 +381,8 @@
       var frame = document.getElementById('custom-game-frame');
       if (frame && frame.contentWindow && ev.source !== frame.contentWindow) return;
 
+      if (data.type === 'BETX_CLOSE_GAME') { closeCustomGame(); return; }
+
       if (data.type === 'GAME_READY') {
         clearInterval(frameSyncTimer);
         sendBalanceToGameFrame();
