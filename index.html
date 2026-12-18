@@ -354,7 +354,7 @@
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="closeModal('settings-modal'); openReferralModal();" class="py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-white">Refer &amp; Earn</button>
           <button type="button" onclick="closeModal('settings-modal'); openHistory();" class="py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-white">History</button>
-          <button type="button" onclick="closeModal('settings-modal'); openVaultModal();" class="py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-white">Vault PIN</button>
+          <button type="button" onclick="setVaultPinPrompt()" class="py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-white">Set Vault PIN</button>
           <button type="button" onclick="resetLocalGameCache()" class="py-2.5 rounded-xl bg-red-600/20 border border-red-500/40 text-[11px] font-bold text-red-300">Reset Cache</button>
         </div>
       </div>
@@ -443,7 +443,7 @@
     };
 
     var STATE_PREFIX = 'betx_state_', SESSION_KEY = 'betx_session', USERS_KEY = 'betx_users', PENDING_KEY = 'betx_pending_deposits', GAMES_KEY = 'betx_custom_games', CATS_KEY = 'betx_game_categories', GIFTCODES_KEY = 'betx_gift_codes', SETTINGS_KEY = 'betx_admin_settings', RISK_KEY = 'betx_risk_control', ANN_KEY = 'betx_announcement';
-    var fbApp = null, fbRtdb = null, isCloudSync = false, customGamesCache = [], refListenerRef = null, refListenerCb = null, userWalletListenerRef = null, userWalletListenerCb = null;
+    var fbApp = null, fbRtdb = null, isCloudSync = false, customGamesCache = [], refListenerRef = null, refListenerCb = null, userWalletListenerRef = null, userWalletListenerCb = null, vaultMode = 'deposit';
     var GATEWAY_DATA = { upi: { name: 'INR • UPI Instant', label: 'Official Merchant UPI ID', value: 'betxpay@upi', helper: function (a) { return 'Pay exact ₹' + Number(a || 0).toFixed(2); }, wdLabel: 'Your UPI ID *', wdPlaceholder: 'e.g. yourname@okicici' } };
     var DEFAULT_GIFT_CODES = { BETX10: 10, WELCOME20: 20, LUCKY50: 50, VIP100: 100 };
     var balance = 0, vaultBalance = 0, isLoggedIn = false, currentUsername = 'Player', transactions = [], betHistory = [], redeemedCodes = [], creditedRefIds = [], activeCategory = 'all', allGamesCategory = 'all';
@@ -455,7 +455,7 @@
     function extractGameHtml(g) { if (!g || typeof g !== 'object') return ''; return String(g.html || g.customHtml || g.code || g.iframeHtml || ''); }
     function normalizeGameRecord(key, g) {
       var item = g || {}, isActive = (item.active !== false && item.enabled !== false && item.status !== 'off'), code = extractGameHtml(item);
-      return Object.assign({ id: item.id || key }, item, { name: item.name || item.title || key, icon: item.icon || item.glyph || '🎮', category: item.category || 'Originals', active: isActive, enabled: isActive, html: code, customHtml: code });
+      return Object.assign({ id: item.id || key }, item, { name: item.name || item.title || key, icon: item.icon || item.glyph || '🎮', category: item.category || 'Originals', active: isActive, enabled: isActive, featured: !!item.featured, html: code, customHtml: code });
     }
     function makeReferralCode(u) { return 'BETX-' + (String(u || 'PLAYER').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'PLAYER'); }
     function showToast(msg, type) {
@@ -481,95 +481,92 @@
       if (!isLoggedIn) return;
       try {
         localStorage.setItem(STATE_PREFIX + currentUsername.toLowerCase(), JSON.stringify({
-          balance: balance,
-          vaultBalance: vaultBalance,
-          transactions: transactions,
-          betHistory: betHistory,
-          redeemedCodes: redeemedCodes,
-          creditedRefIds: creditedRefIds
+          balance: balance, vaultBalance: vaultBalance, transactions: transactions, betHistory: betHistory, redeemedCodes: redeemedCodes, creditedRefIds: creditedRefIds
         }));
       } catch (e) {}
     }
-
     function loadStateForUser(u) {
       try {
         var s = JSON.parse(localStorage.getItem(STATE_PREFIX + u.toLowerCase()) || 'null') || {};
-        balance = Number(s.balance || 0);
-        vaultBalance = Number(s.vaultBalance || 0);
+        balance = Number(s.balance || 0); vaultBalance = Number(s.vaultBalance || 0);
         transactions = Array.isArray(s.transactions) ? s.transactions : [];
         betHistory = Array.isArray(s.betHistory) ? s.betHistory : [];
         redeemedCodes = Array.isArray(s.redeemedCodes) ? s.redeemedCodes : [];
         creditedRefIds = Array.isArray(s.creditedRefIds) ? s.creditedRefIds : [];
       } catch (e) {}
     }
-
     function loadUserState() { var s = localStorage.getItem(SESSION_KEY); if (s) { isLoggedIn = true; currentUsername = s; loadStateForUser(s); } }
     function updateUI() { document.getElementById('header-balance').textContent = fmtINR(balance); document.getElementById('wallet-balance-label').textContent = fmtINR(balance); document.getElementById('user-avatar').textContent = isLoggedIn ? currentUsername.slice(0, 2).toUpperCase() : 'GO'; }
 
+    function formatReferralRewardLabel(r) {
+      var type = String((r && r.type) || 'signup');
+      var tag = type.indexOf('deposit_') === 0 ? type.replace('deposit_', '').replace('pct', '% dep') : 'signup';
+      return '+' + fmtINR(r && r.reward || 0) + ' (' + tag + ')';
+    }
+
     function syncReferralCreditsToWallet(userKey, cloudData) {
       if (!isLoggedIn || !userKey || String(currentUsername || '').toLowerCase().trim() !== userKey) return;
-      var d = cloudData || {};
-      var list = Array.isArray(d.referrals) ? d.referrals : [];
-      var cloudBal = Number(d.balance);
-      var addedAny = false;
-
+      var d = cloudData || {}, list = Array.isArray(d.referrals) ? d.referrals : [], cloudBal = Number(d.balance), addedAny = false;
       if (!Array.isArray(creditedRefIds)) creditedRefIds = [];
-
       list.forEach(function (r) {
-        var reward = Number(r && r.reward || 0);
-        if (reward <= 0) return;
+        var reward = Number(r && r.reward || 0); if (reward <= 0) return;
         var refId = 'ref_' + String(r.ts || '') + '_' + String(r.username || '') + '_' + reward;
         if (creditedRefIds.indexOf(refId) !== -1) return;
-
         creditedRefIds.push(refId);
-        var existsInTx = transactions.some(function (t) { return t && t.id === refId; });
-        if (!existsInTx) {
-          transactions.unshift({
-            id: refId,
-            type: 'Referral Commission',
-            username: currentUsername,
-            amount: reward,
-            ref: 'From ' + (r.username || 'Referral'),
-            status: 'Completed',
-            ts: r.ts || Date.now(),
-            createdAt: r.ts || Date.now()
-          });
+        if (!transactions.some(function (t) { return t && t.id === refId; })) {
+          transactions.unshift({ id: refId, type: 'Referral Commission', username: currentUsername, amount: reward, ref: 'From ' + (r.username || 'Referral'), status: 'Completed', ts: r.ts || Date.now(), createdAt: r.ts || Date.now() });
         }
-        if (isNaN(cloudBal) || cloudBal <= balance) {
-          balance = Number((balance + reward).toFixed(2));
-        }
+        if (isNaN(cloudBal) || cloudBal <= balance) balance = Number((balance + reward).toFixed(2));
         addedAny = true;
       });
-
-      if (!isNaN(cloudBal) && cloudBal > balance) {
-        balance = Number(cloudBal.toFixed(2));
-        addedAny = true;
-      }
-
-      if (addedAny) {
-        saveUserState();
-        updateUI();
-      }
+      if (!isNaN(cloudBal) && cloudBal > balance) { balance = Number(cloudBal.toFixed(2)); addedAny = true; }
+      if (addedAny) { saveUserState(); updateUI(); }
     }
 
     function startUserWalletSync() {
-      if (userWalletListenerRef && userWalletListenerCb) {
-        userWalletListenerRef.off('value', userWalletListenerCb);
-        userWalletListenerRef = null;
-        userWalletListenerCb = null;
-      }
+      if (userWalletListenerRef && userWalletListenerCb) { userWalletListenerRef.off('value', userWalletListenerCb); userWalletListenerRef = null; userWalletListenerCb = null; }
       if (!isCloudSync || !fbRtdb || !isLoggedIn || !currentUsername) return;
       var key = String(currentUsername).toLowerCase().trim();
       userWalletListenerRef = fbRtdb.ref('users/' + key);
       userWalletListenerCb = function (snap) {
-        var d = snap.val();
-        if (!d) return;
-        var users = getUsers();
-        users[key] = Object.assign({}, users[key] || {}, d);
-        saveUsers(users);
+        var d = snap.val(); if (!d) return;
+        var users = getUsers(); users[key] = Object.assign({}, users[key] || {}, d); saveUsers(users);
         syncReferralCreditsToWallet(key, d);
       };
       userWalletListenerRef.on('value', userWalletListenerCb);
+    }
+
+    function startAdminBannerSync() {
+      if (!isCloudSync || !fbRtdb) return;
+      fbRtdb.ref('announcement').on('value', function (snap) {
+        var a = snap.val() || {}, banner = document.getElementById('announcement-banner');
+        if (!banner) return;
+        if (a.active && a.text) { banner.textContent = String(a.text); banner.classList.remove('hidden'); }
+        else { banner.classList.add('hidden'); }
+      });
+      fbRtdb.ref('settings/maintenance').on('value', function (snap) {
+        var overlay = document.getElementById('maintenance-overlay');
+        if (overlay) overlay.classList.toggle('hidden', snap.val() !== true);
+      });
+    }
+
+    function getVaultPinKey() { return 'betx_vault_pin_' + String(currentUsername || 'guest').toLowerCase().trim(); }
+    function setVaultPinPrompt() {
+      if (!requireLogin('Vault PIN')) return;
+      var pin = window.prompt('Set a 4+ digit Vault PIN (leave blank to clear):');
+      if (pin === null) return;
+      var clean = String(pin).trim();
+      if (!clean) { try { localStorage.removeItem(getVaultPinKey()); } catch (e) {} showToast('Vault PIN cleared.', 'info'); return; }
+      if (clean.length < 4) { showToast('PIN must be at least 4 characters.', 'error'); return; }
+      try { localStorage.setItem(getVaultPinKey(), clean); } catch (e) {}
+      showToast('Vault PIN saved!', 'success');
+    }
+    function verifyVaultPinForWithdraw() {
+      var saved = ''; try { saved = localStorage.getItem(getVaultPinKey()) || ''; } catch (e) {}
+      if (!saved) return true;
+      var entered = window.prompt('Enter Vault PIN to withdraw:');
+      if (entered !== saved) { showToast('Incorrect Vault PIN.', 'error'); return false; }
+      return true;
     }
 
     function openProfileModal() {
@@ -587,30 +584,24 @@
     }
 
     function findReferrerKeyInMap(usersMap, rawRef) {
-      var clean = normalizeRefCode(rawRef);
-      if (!clean) return null;
-      var stripped = clean.replace(/^BETX-/, '');
-      var keys = Object.keys(usersMap || {});
+      var clean = normalizeRefCode(rawRef); if (!clean) return null;
+      var stripped = clean.replace(/^BETX-/, ''), keys = Object.keys(usersMap || {});
       for (var i = 0; i < keys.length; i++) {
-        var k = keys[i], u = usersMap[k] || {};
-        var code = normalizeRefCode(u.referralCode || makeReferralCode(u.username || k));
+        var k = keys[i], u = usersMap[k] || {}, code = normalizeRefCode(u.referralCode || makeReferralCode(u.username || k));
         if (code === clean || k.toUpperCase() === clean || k.toUpperCase() === stripped) return { key: k, record: u };
       }
       return null;
     }
 
     function resolveReferrerForCode(rawRef, localUsersMap) {
-      var clean = normalizeRefCode(rawRef);
-      if (!clean) return Promise.resolve(null);
+      var clean = normalizeRefCode(rawRef); if (!clean) return Promise.resolve(null);
       var localMatch = findReferrerKeyInMap(localUsersMap, clean);
       if (!isCloudSync || !fbRtdb) return Promise.resolve(localMatch);
       return fbRtdb.ref('users').once('value').then(function (snap) {
         var cloudUsers = snap.val();
         if (cloudUsers && typeof cloudUsers === 'object') {
-          var merged = Object.assign({}, localUsersMap || {}, cloudUsers);
-          saveUsers(merged);
-          var cloudMatch = findReferrerKeyInMap(merged, clean);
-          if (cloudMatch) return cloudMatch;
+          var merged = Object.assign({}, localUsersMap || {}, cloudUsers); saveUsers(merged);
+          var cloudMatch = findReferrerKeyInMap(merged, clean); if (cloudMatch) return cloudMatch;
         }
         return localMatch;
       }).catch(function () { return localMatch; });
@@ -620,55 +611,33 @@
       var d = data || {}, list = Array.isArray(d.referrals) ? d.referrals : [];
       document.getElementById('ref-stat-count').textContent = String(Math.max(Number(d.referralCount || 0), list.length));
       document.getElementById('ref-stat-earnings').textContent = fmtINR(d.referralEarnings || 0);
-      if (!list.length) {
-        document.getElementById('ref-recent-list').innerHTML = '<div class="text-center text-bx-muted py-3 bg-[#0d1520] rounded-xl border border-[#243447]">No referrals yet.</div>';
-        return;
-      }
+      if (!list.length) { document.getElementById('ref-recent-list').innerHTML = '<div class="text-center text-bx-muted py-3 bg-[#0d1520] rounded-xl border border-[#243447]">No referrals yet.</div>'; return; }
       document.getElementById('ref-recent-list').innerHTML = list.map(function (r) {
-        return '<div class="flex items-center justify-between bg-[#0d1520] border border-[#243447] rounded-xl px-3 py-2"><span class="font-bold text-white truncate">' + escHtml(r.username || 'Player') + '</span><span class="text-[10px] font-extrabold text-[#00e701]">+' + fmtINR(r.reward || 0) + '</span></div>';
+        return '<div class="flex items-center justify-between bg-[#0d1520] border border-[#243447] rounded-xl px-3 py-2"><span class="font-bold text-white truncate">' + escHtml(r.username || 'Player') + '</span><span class="text-[10px] font-extrabold text-[#00e701]">' + escHtml(formatReferralRewardLabel(r)) + '</span></div>';
       }).join('');
     }
 
     function openReferralModal() {
       if (!requireLogin('Refer & Earn')) return;
-      var key = String(currentUsername || '').toLowerCase().trim();
-      var users = getUsers(), localRec = users[key] || {};
+      var key = String(currentUsername || '').toLowerCase().trim(), users = getUsers(), localRec = users[key] || {};
       var code = localRec.referralCode || makeReferralCode(currentUsername);
-      var base = (!window.location.origin || window.location.origin === 'null')
-        ? window.location.href.split('?')[0].split('#')[0]
-        : (window.location.origin + window.location.pathname);
-
+      var base = (!window.location.origin || window.location.origin === 'null') ? window.location.href.split('?')[0].split('#')[0] : (window.location.origin + window.location.pathname);
       document.getElementById('ref-code-display').value = code;
       document.getElementById('ref-link-display').value = base + '?ref=' + encodeURIComponent(code);
-      renderReferralStats(localRec);
-      syncReferralCreditsToWallet(key, localRec);
-
+      renderReferralStats(localRec); syncReferralCreditsToWallet(key, localRec);
       if (refListenerRef && refListenerCb) { refListenerRef.off('value', refListenerCb); refListenerRef = null; refListenerCb = null; }
       if (isCloudSync && fbRtdb && key) {
         refListenerRef = fbRtdb.ref('users/' + key);
-        refListenerCb = function (snap) {
-          var d = snap.val();
-          if (!d) return;
-          users[key] = Object.assign({}, users[key] || {}, d);
-          saveUsers(users);
-          renderReferralStats(users[key]);
-          syncReferralCreditsToWallet(key, d);
-        };
+        refListenerCb = function (snap) { var d = snap.val(); if (!d) return; users[key] = Object.assign({}, users[key] || {}, d); saveUsers(users); renderReferralStats(users[key]); syncReferralCreditsToWallet(key, d); };
         refListenerRef.on('value', refListenerCb);
       }
       openModal('referral-modal');
     }
 
     function copyReferralField(id, msg) {
-      var el = document.getElementById(id); if (!el) return;
-      var val = String(el.value || ''); if (!val) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(val).then(function () { showToast(msg || 'Copied!', 'success'); }).catch(function () {
-          el.select(); try { document.execCommand('copy'); showToast(msg || 'Copied!', 'success'); } catch (e) {}
-        });
-      } else {
-        el.select(); try { document.execCommand('copy'); showToast(msg || 'Copied!', 'success'); } catch (e) {}
-      }
+      var el = document.getElementById(id); if (!el) return; var val = String(el.value || ''); if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(val).then(function () { showToast(msg || 'Copied!', 'success'); }).catch(function () { el.select(); try { document.execCommand('copy'); showToast(msg || 'Copied!', 'success'); } catch (e) {} }); }
+      else { el.select(); try { document.execCommand('copy'); showToast(msg || 'Copied!', 'success'); } catch (e) {} }
     }
 
     function switchSettingsTab(tab) {
@@ -682,10 +651,8 @@
 
     function openSettingsModal() {
       if (!requireLogin('Settings')) return;
-      var prefs = {};
-      try { prefs = JSON.parse(localStorage.getItem('betx_prefs_' + currentUsername.toLowerCase()) || '{}'); } catch (e) {}
-      var soundEl = document.getElementById('set-sound-toggle');
-      if (soundEl) soundEl.checked = prefs.sound !== false;
+      var prefs = {}; try { prefs = JSON.parse(localStorage.getItem('betx_prefs_' + currentUsername.toLowerCase()) || '{}'); } catch (e) {}
+      var soundEl = document.getElementById('set-sound-toggle'); if (soundEl) soundEl.checked = prefs.sound !== false;
       var users = getUsers(), uRec = users[currentUsername.toLowerCase()] || {};
       document.getElementById('set-user-name').textContent = currentUsername || 'Player';
       document.getElementById('set-user-bal').textContent = fmtINR(balance);
@@ -693,95 +660,62 @@
       document.getElementById('set-user-ref').textContent = uRec.referralCode || makeReferralCode(currentUsername);
       var liveGames = (customGamesCache && customGamesCache.length ? customGamesCache : getStoredCustomGames()).filter(function (g) { return g && g.active !== false; });
       document.getElementById('set-game-count').textContent = String(liveGames.length);
-      switchSettingsTab('user');
-      openModal('settings-modal');
+      switchSettingsTab('user'); openModal('settings-modal');
     }
 
     function handleChangePassword(e) {
       if (e && e.preventDefault) e.preventDefault();
       if (!requireLogin('Change Password')) return false;
       if (isDemoUser()) { showToast('Demo accounts cannot change passwords.', 'error'); return false; }
-      var cur = String(document.getElementById('set-pw-current').value || '');
-      var next = String(document.getElementById('set-pw-new').value || '');
-      var conf = String(document.getElementById('set-pw-confirm').value || '');
+      var cur = String(document.getElementById('set-pw-current').value || ''), next = String(document.getElementById('set-pw-new').value || ''), conf = String(document.getElementById('set-pw-confirm').value || '');
       var users = getUsers(), key = String(currentUsername || '').toLowerCase().trim(), userRec = users[key];
-      if (!userRec) { showToast('Account record not found.', 'error'); return false; }
-      if (userRec.password !== cur) { showToast('Current password is incorrect.', 'error'); return false; }
-      if (next.length < 4) { showToast('New password must be at least 4 characters.', 'error'); return false; }
-      if (next !== conf) { showToast('New passwords do not match.', 'error'); return false; }
+      if (!userRec || userRec.password !== cur) { showToast('Current password is incorrect.', 'error'); return false; }
+      if (next.length < 4 || next !== conf) { showToast('Check new password fields.', 'error'); return false; }
       userRec.password = next; userRec.updatedAt = Date.now(); users[key] = userRec; saveUsers(users);
       if (isCloudSync && fbRtdb && key) fbRtdb.ref('users/' + key).update({ password: next, updatedAt: userRec.updatedAt }).catch(function () {});
       document.getElementById('set-pw-current').value = ''; document.getElementById('set-pw-new').value = ''; document.getElementById('set-pw-confirm').value = '';
       showToast('Password updated!', 'success'); return false;
     }
 
-    function saveUserPreferences() {
-      if (!isLoggedIn) return;
-      var soundEl = document.getElementById('set-sound-toggle');
-      try { localStorage.setItem('betx_prefs_' + currentUsername.toLowerCase(), JSON.stringify({ sound: soundEl ? !!soundEl.checked : true })); } catch (e) {}
-      showToast('Settings saved.', 'success');
-    }
-
-    function refreshSyncFromSettings() { startRealtimeGamesSync(); startUserWalletSync(); renderDynamicGames(); renderSyncedCategoryPills(); showToast('Refreshed!', 'success'); }
+    function saveUserPreferences() { if (!isLoggedIn) return; var soundEl = document.getElementById('set-sound-toggle'); try { localStorage.setItem('betx_prefs_' + currentUsername.toLowerCase(), JSON.stringify({ sound: soundEl ? !!soundEl.checked : true })); } catch (e) {} showToast('Settings saved.', 'success'); }
+    function refreshSyncFromSettings() { startRealtimeGamesSync(); startUserWalletSync(); startAdminBannerSync(); renderDynamicGames(); renderSyncedCategoryPills(); showToast('Refreshed!', 'success'); }
     function resetLocalGameCache() { try { localStorage.removeItem(GAMES_KEY); localStorage.removeItem(CATS_KEY); } catch (e) {} renderSyncedCategoryPills(); renderDynamicGames(); if (isCloudSync && fbRtdb) startRealtimeGamesSync(); showToast('Local game cache cleared.', 'success'); }
 
     function openAuthModal(t) { switchAuthTab(t); openModal('auth-modal'); }
     function switchAuthTab(t) { var isIn = t !== 'register'; document.getElementById('auth-form-signin').classList.toggle('hidden', !isIn); document.getElementById('auth-form-register').classList.toggle('hidden', isIn); }
     function handleSignIn(e) { e.preventDefault(); var u = document.getElementById('signin-username').value.trim(), p = document.getElementById('signin-password').value; var users = getUsers(), k = u.toLowerCase(); if (!users[k] || users[k].password !== p) { showToast('Invalid login', 'error'); return false; } isLoggedIn = true; currentUsername = users[k].username || u; localStorage.setItem(SESSION_KEY, currentUsername); loadStateForUser(currentUsername); startUserWalletSync(); updateUI(); closeModal('auth-modal'); return false; }
     function handleRegister(e) {
-      e.preventDefault();
-      var u = document.getElementById('reg-username').value.trim(), p = document.getElementById('reg-password').value, c = document.getElementById('reg-confirm').value;
+      e.preventDefault(); var u = document.getElementById('reg-username').value.trim(), p = document.getElementById('reg-password').value, c = document.getElementById('reg-confirm').value;
       if (u.length < 3 || p.length < 4 || p !== c) { showToast('Check username/password fields.', 'error'); return false; }
-      var users = getUsers(), k = u.toLowerCase();
-      if (users[k]) { showToast('Username already exists.', 'error'); return false; }
+      var users = getUsers(), k = u.toLowerCase(); if (users[k]) { showToast('Username already exists.', 'error'); return false; }
       var rawRef = normalizeRefCode(document.getElementById('reg-ref') && document.getElementById('reg-ref').value);
-
       resolveReferrerForCode(rawRef, users).then(function (match) {
-        users = getUsers();
-        var refKey = (match && match.key && match.key.toLowerCase() !== k) ? match.key.toLowerCase() : '';
-        var welcomeBonus = refKey ? 100 : 0;
-        var settings = {};
-        try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (err) {}
-        var refPct = Number(settings.referralPct != null ? settings.referralPct : 10);
-        var signupReward = refKey ? (Number(((welcomeBonus * refPct) / 100).toFixed(2)) || 50) : 0;
-
+        users = getUsers(); var refKey = (match && match.key && match.key.toLowerCase() !== k) ? match.key.toLowerCase() : '';
+        var welcomeBonus = refKey ? 100 : 0, settings = {}; try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (err) {}
+        var refPct = Number(settings.referralPct != null ? settings.referralPct : 10), signupReward = refKey ? (Number(((welcomeBonus * refPct) / 100).toFixed(2)) || 50) : 0;
         users[k] = { username: u, password: p, referralCode: makeReferralCode(u), referredBy: refKey || '', referredByCode: refKey ? rawRef : '', balance: welcomeBonus, referrals: [], referralCount: 0, referralEarnings: 0, createdAt: Date.now() };
-        saveUsers(users);
-
-        balance = welcomeBonus; vaultBalance = 0;
-        transactions = refKey ? [{ id: 'ref_welcome_' + Date.now(), type: 'Referral Bonus', username: u, amount: welcomeBonus, ref: rawRef, status: 'Completed', createdAt: Date.now() }] : [];
-        betHistory = []; redeemedCodes = []; creditedRefIds = []; isLoggedIn = true; currentUsername = u;
-        localStorage.setItem(SESSION_KEY, u); saveUserState();
-
+        saveUsers(users); balance = welcomeBonus; vaultBalance = 0; transactions = refKey ? [{ id: 'ref_welcome_' + Date.now(), type: 'Referral Bonus', username: u, amount: welcomeBonus, ref: rawRef, status: 'Completed', createdAt: Date.now() }] : [];
+        betHistory = []; redeemedCodes = []; creditedRefIds = []; isLoggedIn = true; currentUsername = u; localStorage.setItem(SESSION_KEY, u); saveUserState();
         if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + k).set(users[k]).catch(function () {});
-
         if (refKey) {
-          var inviter = users[refKey] || (match && match.record) || {};
-          var invList = Array.isArray(inviter.referrals) ? inviter.referrals.slice() : [];
+          var inviter = users[refKey] || (match && match.record) || {}, invList = Array.isArray(inviter.referrals) ? inviter.referrals.slice() : [];
           invList.unshift({ username: u, reward: signupReward, type: 'signup', ts: Date.now() });
-          inviter.username = inviter.username || refKey;
-          inviter.referralCode = inviter.referralCode || makeReferralCode(inviter.username);
-          inviter.referrals = invList;
+          inviter.username = inviter.username || refKey; inviter.referralCode = inviter.referralCode || makeReferralCode(inviter.username); inviter.referrals = invList;
           inviter.referralCount = Math.max(Number(inviter.referralCount || 0) + 1, invList.length);
           inviter.referralEarnings = Number((Number(inviter.referralEarnings || 0) + signupReward).toFixed(2));
           inviter.balance = Number((Number(inviter.balance || 0) + signupReward).toFixed(2));
-          users[refKey] = inviter;
-          saveUsers(users);
+          users[refKey] = inviter; saveUsers(users);
           try { var invState = JSON.parse(localStorage.getItem(STATE_PREFIX + refKey) || '{}') || {}; invState.balance = inviter.balance; localStorage.setItem(STATE_PREFIX + refKey, JSON.stringify(invState)); } catch (err) {}
-
           if (isCloudSync && fbRtdb) {
             fbRtdb.ref('users/' + refKey).update({ referrals: inviter.referrals, referralCount: inviter.referralCount, referralEarnings: inviter.referralEarnings, balance: inviter.balance }).catch(function () {
               var claim = { id: 'ref_' + k, type: 'Referral', username: inviter.username, referrerKey: refKey, referredUser: u, amount: signupReward, ref: rawRef, status: 'Pending', createdAt: Date.now() };
-              var q = getPendingQueue();
-              if (!q.some(function (item) { return item.id === claim.id; })) { q.unshift(claim); savePendingQueue(q); }
+              var q = getPendingQueue(); if (!q.some(function (item) { return item.id === claim.id; })) { q.unshift(claim); savePendingQueue(q); }
               fbRtdb.ref('pendingRequests/' + claim.id).set(claim).catch(function () {});
             });
           }
         }
-
-        startUserWalletSync();
-        updateUI(); closeModal('auth-modal');
-        showToast(refKey ? ('Account created! ₹' + welcomeBonus + ' referral bonus credited.') : (rawRef ? 'Account created (referral code not found).' : 'Account created!'), refKey ? 'success' : 'info');
+        startUserWalletSync(); updateUI(); closeModal('auth-modal');
+        showToast(refKey ? ('Account created! ₹' + welcomeBonus + ' referral bonus credited.') : 'Account created!', refKey ? 'success' : 'info');
       });
       return false;
     }
@@ -800,9 +734,22 @@
     function dockAction(a) { if (a === 'home') switchView('lobby'); else if (a === 'games') switchView('games'); else if (a === 'gift') { if (requireLogin('Gift')) { renderRedeemedCodes(); openModal('gift-modal'); } } else if (a === 'wallet') switchView('wallet'); else if (a === 'chat') toggleChat(); else if (a === 'history') openHistory(); }
     function toggleChat() { if (requireLogin('Chat')) document.getElementById('chat-drawer').classList.toggle('hidden'); }
     function sendChat() { var i = document.getElementById('chat-input'), t = i.value.trim(); if (!t) return; var b = document.getElementById('chat-messages'), d = document.createElement('div'); d.textContent = currentUsername + ': ' + t; b.appendChild(d); i.value = ''; }
-    function openVaultModal() { if (requireLogin('Vault')) { document.getElementById('vault-source-balance').textContent = fmtINR(balance); document.getElementById('vault-sub-balance').textContent = 'Vault: ' + fmtINR(vaultBalance); openModal('vault-modal'); } }
-    function switchVaultTab(m) { document.getElementById('vault-submit-btn').textContent = m === 'withdraw' ? 'Withdraw from Vault' : 'Deposit to Vault'; }
-    function submitVaultAction() { var a = Number(document.getElementById('vault-amount').value || 0); if (a > 0 && a <= balance) { balance -= a; vaultBalance += a; saveUserState(); updateUI(); } }
+    function openVaultModal() { if (requireLogin('Vault')) { document.getElementById('vault-source-balance').textContent = fmtINR(balance); document.getElementById('vault-sub-balance').textContent = 'Vault: ' + fmtINR(vaultBalance); switchVaultTab('deposit'); openModal('vault-modal'); } }
+    function switchVaultTab(m) { vaultMode = m === 'withdraw' ? 'withdraw' : 'deposit'; document.getElementById('vault-submit-btn').textContent = vaultMode === 'withdraw' ? 'Withdraw from Vault' : 'Deposit to Vault'; }
+    function submitVaultAction() {
+      var a = Number(document.getElementById('vault-amount').value || 0); if (!a || a <= 0) return;
+      if (vaultMode === 'withdraw') {
+        if (!verifyVaultPinForWithdraw() || a > vaultBalance) return;
+        vaultBalance -= a; balance += a;
+      } else {
+        if (a > balance) return;
+        balance -= a; vaultBalance += a;
+      }
+      saveUserState(); updateUI();
+      document.getElementById('vault-source-balance').textContent = fmtINR(balance);
+      document.getElementById('vault-sub-balance').textContent = 'Vault: ' + fmtINR(vaultBalance);
+      showToast('Vault updated!', 'success');
+    }
     function switchWalletTab(t) { document.getElementById('panel-deposit').classList.toggle('hidden', t === 'withdraw'); document.getElementById('panel-withdraw').classList.toggle('hidden', t !== 'withdraw'); }
     function updateDepositGateway() {}
     function updateDepositHelper() {}
@@ -822,32 +769,28 @@
     function renderSyncedCategoryPills() {
       var cats = ['all'].concat(getSyncedCategories());
       function build(el, isAll) {
-        if (!el) return;
-        var cur = normalizeCatSlug(isAll ? allGamesCategory : activeCategory) || 'all';
-        el.innerHTML = cats.map(function (c) {
-          var slug = normalizeCatSlug(c) || 'all', act = cur === slug;
-          return '<button type="button" onclick="' + (isAll ? "filterAllGamesByCategory('" : "filterByCategory('") + escHtml(slug) + '\')" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border shrink-0 ' + (act ? 'bg-[#1677ff] text-white border-[#1677ff]' : 'bg-[#16202c] text-bx-muted border-[#243447]') + '">' + escHtml(slug === 'all' ? 'All Games' : c) + '</button>';
-        }).join('');
+        if (!el) return; var cur = normalizeCatSlug(isAll ? allGamesCategory : activeCategory) || 'all';
+        el.innerHTML = cats.map(function (c) { var slug = normalizeCatSlug(c) || 'all', act = cur === slug; return '<button type="button" onclick="' + (isAll ? "filterAllGamesByCategory('" : "filterByCategory('") + escHtml(slug) + '\')" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border shrink-0 ' + (act ? 'bg-[#1677ff] text-white border-[#1677ff]' : 'bg-[#16202c] text-bx-muted border-[#243447]') + '">' + escHtml(slug === 'all' ? 'All Games' : c) + '</button>'; }).join('');
       }
-      build(document.getElementById('category-pills'), false);
-      build(document.getElementById('all-games-category-pills'), true);
+      build(document.getElementById('category-pills'), false); build(document.getElementById('all-games-category-pills'), true);
     }
 
     function getStoredCustomGames() { try { var a = JSON.parse(localStorage.getItem(GAMES_KEY) || '[]'); return Array.isArray(a) ? a.map(function (g, i) { return normalizeGameRecord(g.id || ('game_' + i), g); }) : []; } catch (e) { return []; } }
 
     function renderDynamicGames() {
-      customGamesCache = getStoredCustomGames().filter(function (g) { return g && g.id; });
+      customGamesCache = getStoredCustomGames().filter(function (g) { return g && g.id; }).sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0); });
       var lg = document.getElementById('lobby-games-grid'), ag = document.getElementById('all-games-grid');
       if (lg) {
         lg.innerHTML = '';
         customGamesCache.forEach(function (g) {
           var title = g.name || g.title || g.id, icon = g.icon || g.glyph || '🎮';
           var mediaHtml = g.logo ? '<img src="' + escHtml(g.logo) + '" alt="' + escHtml(title) + '" class="w-10 h-10 rounded-xl object-cover" />' : '<span class="text-3xl">' + escHtml(icon) + '</span>';
+          var badge = g.featured ? '★' : 'B';
           var btn = document.createElement('button'); btn.type = 'button';
           btn.className = 'game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-custom border border-white/10';
           btn.setAttribute('data-game-id', g.id); btn.setAttribute('data-title', String(title).toLowerCase()); btn.setAttribute('data-cat', normalizeCatSlug(g.category));
           btn.setAttribute('data-live', g.active !== false ? '1' : '0'); btn.onclick = function () { openCustomGame(g.id); };
-          btn.innerHTML = '<span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic">B</span>' + mediaHtml + '<span class="text-[11px] font-black text-center line-clamp-2">' + escHtml(title) + '</span>';
+          btn.innerHTML = '<span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic">' + badge + '</span>' + mediaHtml + '<span class="text-[11px] font-black text-center line-clamp-2">' + escHtml(title) + '</span>';
           lg.appendChild(btn);
         });
       }
@@ -935,6 +878,7 @@
           fbRtdb = firebase.database(fbApp); isCloudSync = true;
           startRealtimeGamesSync();
           startUserWalletSync();
+          startAdminBannerSync();
         }
       } catch (e) { isCloudSync = false; }
       window.addEventListener('storage', function () { renderSyncedCategoryPills(); renderDynamicGames(); if (isLoggedIn) { loadStateForUser(currentUsername); updateUI(); } });
