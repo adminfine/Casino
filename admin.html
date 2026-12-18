@@ -5,15 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BetX — Admin Panel</title>
 
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Inter Google Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Firebase Compat SDK v10.14.1 via CDN -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
@@ -23,31 +19,14 @@
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            bx: {
-              bg: '#0d1520',
-              card: '#16202c',
-              input: '#1c2a3a',
-              border: '#243447',
-              blue: '#1677ff',
-              green: '#00e701',
-              muted: '#94a3b8'
-            }
+            bx: { bg: '#0d1520', card: '#16202c', input: '#1c2a3a', border: '#243447', blue: '#1677ff', green: '#00e701', muted: '#94a3b8' }
           }
         }
       }
     };
   </script>
   <style>
-    html, body {
-      background-color: #0d1520;
-      color: #ffffff;
-      font-family: 'Inter', system-ui, sans-serif;
-      overflow-x: hidden;
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      -webkit-tap-highlight-color: transparent;
-    }
+    html, body { background-color: #0d1520; color: #ffffff; font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; margin: 0; padding: 0; width: 100%; -webkit-tap-highlight-color: transparent; }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: #0d1520; }
     ::-webkit-scrollbar-thumb { background: #243447; border-radius: 9999px; }
@@ -55,10 +34,8 @@
 </head>
 <body class="min-h-screen w-full bg-[#0d1520] text-white">
 
-  <!-- Toast Container -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[200] flex flex-col gap-2 w-[calc(100%-24px)] max-w-md pointer-events-none"></div>
 
-  <!-- Top Admin Header -->
   <header class="sticky top-0 z-40 w-full bg-[#16202c] border-b border-[#243447]">
     <div class="w-full px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
@@ -67,371 +44,112 @@
         <span class="text-lg font-black tracking-tight text-white">BetX <span class="text-amber-400">Admin</span></span>
       </div>
       <div class="flex items-center gap-2">
-        <span id="adm-sync-badge" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-400">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span>Local Sync</span>
-        </span>
-        <button type="button" onclick="seedDemoData()" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-[10px] font-bold text-amber-300 hover:bg-amber-500/30 active:scale-95 transition-all">
-          Demo
-        </button>
-        <button type="button" onclick="syncLiveNow()" class="px-2.5 py-1 rounded-full bg-[#00e701]/15 border border-[#00e701]/50 text-[10px] font-bold text-[#00e701] hover:bg-[#00e701]/25 active:scale-95 transition-all">
-          Live
-        </button>
+        <span id="adm-sync-badge" class="inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Local Sync</span></span>
+        <button type="button" onclick="seedDemoData()" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-[10px] font-bold text-amber-300">Demo</button>
+        <button type="button" onclick="syncLiveNow()" class="px-2.5 py-1 rounded-full bg-[#00e701]/15 border border-[#00e701]/50 text-[10px] font-bold text-[#00e701]">Live</button>
       </div>
     </div>
   </header>
 
-  <!-- Mobile Sidebar Backdrop -->
   <div id="sidebar-backdrop" onclick="toggleSidebar()" class="hidden md:hidden fixed inset-0 z-30 bg-black/60 backdrop-blur-sm"></div>
 
-  <!-- Sidebar + Main Workspace -->
   <div class="flex min-h-[calc(100vh-56px)] w-full">
-
-    <!-- Left Sidebar -->
     <aside id="admin-sidebar" class="fixed md:sticky top-14 left-0 z-30 h-[calc(100vh-56px)] w-56 bg-[#16202c] border-r border-[#243447] p-3 flex flex-col gap-1.5 transition-transform duration-200 -translate-x-full md:translate-x-0 shrink-0">
       <div class="px-2.5 pt-1 pb-1.5 text-[10px] font-bold text-bx-muted uppercase tracking-wider">Menu</div>
-      <button type="button" id="admtab-requests" onclick="switchAdminTab('requests')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a] transition-colors">
-        <span>📥</span><span>Requests</span>
-      </button>
-      <button type="button" id="admtab-users" onclick="switchAdminTab('users')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a] transition-colors">
-        <span>👥</span><span>Users</span>
-      </button>
-      <button type="button" id="admtab-balance" onclick="switchAdminTab('balance')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a] transition-colors">
-        <span>💰</span><span>Adjust ₹</span>
-      </button>
-      <button type="button" id="admtab-games" onclick="switchAdminTab('games')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a] transition-colors">
-        <span>🎮</span><span>Games</span>
-      </button>
-      <button type="button" id="admtab-settings" onclick="switchAdminTab('settings')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a] transition-colors">
-        <span>⚙️</span><span>More</span>
-      </button>
+      <button type="button" id="admtab-requests" onclick="switchAdminTab('requests')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a]"><span>📥</span><span>Requests</span></button>
+      <button type="button" id="admtab-users" onclick="switchAdminTab('users')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a]"><span>👥</span><span>Users</span></button>
+      <button type="button" id="admtab-balance" onclick="switchAdminTab('balance')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a]"><span>💰</span><span>Adjust ₹</span></button>
+      <button type="button" id="admtab-games" onclick="switchAdminTab('games')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a]"><span>🎮</span><span>Games</span></button>
+      <button type="button" id="admtab-settings" onclick="switchAdminTab('settings')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a]"><span>⚙️</span><span>More</span></button>
     </aside>
 
-    <!-- Main Admin Workspace -->
     <main class="flex-1 min-w-0 max-w-3xl mx-auto px-4 pt-5 pb-12 space-y-4">
-
-      <!-- Summary Stats -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]">
-          <div class="text-[10px] font-bold text-bx-muted uppercase">Total Users</div>
-          <div id="adm-stat-users" class="text-lg font-black text-white tabular-nums mt-0.5">0</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]">
-          <div class="text-[10px] font-bold text-bx-muted uppercase">Pending Dep</div>
-          <div id="adm-stat-deps" class="text-lg font-black text-[#00e701] tabular-nums mt-0.5">0</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]">
-          <div class="text-[10px] font-bold text-bx-muted uppercase">Pending WD</div>
-          <div id="adm-stat-wds" class="text-lg font-black text-amber-400 tabular-nums mt-0.5">0</div>
-        </div>
-        <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]">
-          <div class="text-[10px] font-bold text-bx-muted uppercase">Total Balance</div>
-          <div id="adm-stat-totalbal" class="text-lg font-black text-[#1677ff] tabular-nums mt-0.5">₹0.00</div>
-        </div>
+        <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]"><div class="text-[10px] font-bold text-bx-muted uppercase">Total Users</div><div id="adm-stat-users" class="text-lg font-black text-white mt-0.5">0</div></div>
+        <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]"><div class="text-[10px] font-bold text-bx-muted uppercase">Pending Dep</div><div id="adm-stat-deps" class="text-lg font-black text-[#00e701] mt-0.5">0</div></div>
+        <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]"><div class="text-[10px] font-bold text-bx-muted uppercase">Pending WD</div><div id="adm-stat-wds" class="text-lg font-black text-amber-400 mt-0.5">0</div></div>
+        <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]"><div class="text-[10px] font-bold text-bx-muted uppercase">Total Balance</div><div id="adm-stat-totalbal" class="text-lg font-black text-[#1677ff] mt-0.5">₹0.00</div></div>
       </div>
 
-      <!-- Quick Demo Data Banner (only visible when empty) -->
       <div id="adm-empty-banner" class="hidden p-3.5 rounded-2xl bg-[#16202c] border border-amber-500/40 flex items-center justify-between gap-3">
         <div class="text-xs text-bx-muted">No users or requests yet. Load sample data to test everything.</div>
         <button type="button" onclick="seedDemoData()" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/50 text-xs font-bold text-amber-300">Load Demo</button>
       </div>
 
-      <!-- Tab: Requests -->
       <section id="adm-panel-requests" class="hidden space-y-2.5"></section>
-
-      <!-- Tab: Users -->
       <section id="adm-panel-users" class="hidden space-y-2.5"></section>
 
-      <!-- Tab: Adjust Balance -->
       <section id="adm-panel-balance" class="hidden rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3">
         <h2 class="text-sm font-extrabold text-white">Adjust User Balance (₹)</h2>
-        <div>
-          <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-bal-user">Username</label>
-          <input id="adm-bal-user" type="text" placeholder="e.g. shadowrr" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-bal-amt">Amount (₹)</label>
-          <input id="adm-bal-amt" type="number" min="1" placeholder="e.g. 500" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white tabular-nums focus:outline-none focus:border-[#1677ff]" />
-        </div>
+        <input id="adm-bal-user" type="text" placeholder="Username" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
+        <input id="adm-bal-amt" type="number" min="1" placeholder="Amount (₹)" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="adminAdjustBalance('add')" class="py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-black text-xs font-black">+ Add ₹</button>
-          <button type="button" onclick="adminAdjustBalance('sub')" class="py-2.5 rounded-xl bg-red-600/80 hover:bg-red-600 text-white text-xs font-black">- Deduct ₹</button>
+          <button type="button" onclick="adminAdjustBalance('add')" class="py-2.5 rounded-xl bg-[#00e701] text-black text-xs font-black">+ Add ₹</button>
+          <button type="button" onclick="adminAdjustBalance('sub')" class="py-2.5 rounded-xl bg-red-600/80 text-white text-xs font-black">- Deduct ₹</button>
         </div>
       </section>
 
-      <!-- Tab: Add Game with HTML -->
       <section id="adm-panel-games" class="hidden space-y-4">
-        <!-- Risk Management & Game Control -->
         <div class="rounded-2xl bg-[#16202c] border border-amber-500/40 p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold text-white">🛡️ Risk Management &amp; Game Control</h2>
-            <span id="adm-risk-status" class="px-2 py-0.5 rounded-full bg-[#00e701]/20 text-[#00e701] text-[10px] font-bold">ACTIVE</span>
-          </div>
-          <div>
-            <label class="block text-[10px] font-semibold text-bx-muted mb-1" for="adm-risk-target">Apply Rules To</label>
-            <select id="adm-risk-target" onchange="renderRiskControlUI()" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]">
-              <option value="global">🌐 All Games (Global Default)</option>
-            </select>
-          </div>
+          <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-white">🛡️ Risk Management &amp; Game Control</h2><span id="adm-risk-status" class="px-2 py-0.5 rounded-full bg-[#00e701]/20 text-[#00e701] text-[10px] font-bold">ACTIVE</span></div>
+          <select id="adm-risk-target" onchange="renderRiskControlUI()" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white"><option value="global">🌐 All Games (Global Default)</option></select>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div>
-              <label class="block text-[10px] font-semibold text-bx-muted mb-1" for="adm-risk-rtp">RTP / Win %</label>
-              <input id="adm-risk-rtp" type="number" min="1" max="99" value="96" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white tabular-nums focus:outline-none focus:border-[#1677ff]" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-bx-muted mb-1" for="adm-risk-minbet">Min Bet (₹)</label>
-              <input id="adm-risk-minbet" type="number" min="1" value="10" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white tabular-nums focus:outline-none focus:border-[#1677ff]" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-bx-muted mb-1" for="adm-risk-maxbet">Max Bet (₹)</label>
-              <input id="adm-risk-maxbet" type="number" min="1" value="10000" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white tabular-nums focus:outline-none focus:border-[#1677ff]" />
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-bx-muted mb-1" for="adm-risk-maxwin">Max Win Cap (₹)</label>
-              <input id="adm-risk-maxwin" type="number" min="1" value="50000" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white tabular-nums focus:outline-none focus:border-[#1677ff]" />
-            </div>
+            <input id="adm-risk-rtp" type="number" value="96" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
+            <input id="adm-risk-minbet" type="number" value="10" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
+            <input id="adm-risk-maxbet" type="number" value="10000" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
+            <input id="adm-risk-maxwin" type="number" value="50000" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[10px] font-semibold text-bx-muted mb-1" for="adm-risk-mode">Game Mode Control</label>
-              <select id="adm-risk-mode" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]">
-                <option value="normal">Normal RNG (Balanced)</option>
-                <option value="house">House Edge (Low Win Rate)</option>
-                <option value="bonus">Bonus Mode (High Win Rate)</option>
-              </select>
-            </div>
-            <div class="flex items-end gap-2">
-              <button type="button" id="adm-risk-freeze-btn" onclick="adminToggleFreeze()" class="flex-1 py-2 rounded-xl bg-red-600/20 border border-red-500/50 text-red-300 text-xs font-black">Freeze All Games</button>
-              <button type="button" onclick="adminSaveRiskControl()" class="flex-1 py-2 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-black text-xs font-black">Save Rules</button>
-            </div>
+            <select id="adm-risk-mode" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white"><option value="normal">Normal RNG</option><option value="house">House Edge</option><option value="bonus">Bonus Mode</option></select>
+            <div class="flex gap-2"><button type="button" id="adm-risk-freeze-btn" onclick="adminToggleFreeze()" class="flex-1 py-2 rounded-xl bg-red-600/20 border border-red-500/50 text-red-300 text-xs font-black">Freeze All Games</button><button type="button" onclick="adminSaveRiskControl()" class="flex-1 py-2 rounded-xl bg-[#00e701] text-black text-xs font-black">Save Rules</button></div>
           </div>
         </div>
 
         <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3.5">
           <h2 class="text-sm font-extrabold text-white">Add Game (HTML)</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-game-name">Game Name</label>
-              <input id="adm-game-name" type="text" placeholder="e.g. Dice Pro" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-game-cat">Category</label>
-              <select id="adm-game-cat" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]">
-                <option value="Originals">Originals</option>
-                <option value="Casino">Casino</option>
-                <option value="Crash">Crash</option>
-                <option value="Instant Win">Instant Win</option>
-              </select>
-            </div>
+            <input id="adm-game-name" type="text" placeholder="Game Name" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
+            <select id="adm-game-cat" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white"></select>
           </div>
-          <!-- Add Custom Category -->
-          <div class="flex items-center gap-2">
-            <input id="adm-new-cat" type="text" placeholder="New category (e.g. Live Dealer)" class="flex-1 px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-            <button type="button" onclick="adminAddCategory()" class="shrink-0 px-3 py-2 rounded-xl bg-[#1677ff] hover:bg-blue-600 text-white text-xs font-bold">+ Add Cat</button>
-          </div>
+          <div class="flex items-center gap-2"><input id="adm-new-cat" type="text" placeholder="New category (e.g. Live Dealer)" class="flex-1 px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><button type="button" onclick="adminAddCategory()" class="shrink-0 px-3 py-2 rounded-xl bg-[#1677ff] text-white text-xs font-bold">+ Add Cat</button></div>
           <div id="adm-cat-chips" class="flex flex-wrap gap-1.5"></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-game-icon">Icon / Emoji (fallback)</label>
-              <input id="adm-game-icon" type="text" placeholder="e.g. 🎲" value="🎮" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-game-logo">Upload Game Logo</label>
-              <input id="adm-game-logo" type="file" accept="image/*" onchange="handleGameLogoUpload(this)" class="w-full px-2.5 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] text-bx-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-[#1c2a3a] file:text-white" />
-            </div>
+            <input id="adm-game-icon" type="text" placeholder="Icon" value="🎮" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
+            <input id="adm-game-logo" type="file" accept="image/*" onchange="handleGameLogoUpload(this)" class="w-full px-2.5 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] text-bx-muted" />
           </div>
-          <div id="adm-logo-preview-wrap" class="hidden flex items-center gap-2.5 p-2 rounded-xl bg-[#0d1520] border border-[#243447]">
-            <img id="adm-logo-preview" src="" alt="Logo preview" class="w-10 h-10 rounded-lg object-cover border border-[#243447]" />
-            <span class="text-[11px] text-bx-muted flex-1">Logo ready to save</span>
-            <button type="button" onclick="clearGameLogo()" class="text-[11px] font-bold text-red-400">Remove</button>
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-game-html">Game HTML Code</label>
-            <textarea id="adm-game-html" rows="6" placeholder="Paste full HTML or &lt;iframe src=&quot;...&quot;&gt;&lt;/iframe&gt; here..." class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] font-mono text-white focus:outline-none focus:border-[#1677ff]"></textarea>
-          </div>
+          <div id="adm-logo-preview-wrap" class="hidden flex items-center gap-2.5 p-2 rounded-xl bg-[#0d1520] border border-[#243447]"><img id="adm-logo-preview" src="" alt="" class="w-10 h-10 rounded-lg object-cover" /><span class="text-[11px] text-bx-muted flex-1">Logo ready</span><button type="button" onclick="clearGameLogo()" class="text-[11px] font-bold text-red-400">Remove</button></div>
+          <textarea id="adm-game-html" rows="6" placeholder="Paste full HTML here..." class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] font-mono text-white"></textarea>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button type="button" onclick="adminAddGame()" class="w-full py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-black text-xs font-black">
-              + Save &amp; Publish Game
-            </button>
-            <button type="button" onclick="adminAddSampleGame()" class="w-full py-2.5 rounded-xl bg-[#1677ff] hover:bg-blue-600 text-white text-xs font-black">
-              🎲 + Add Sample Game (Dice)
-            </button>
+            <button type="button" onclick="adminAddGame()" class="w-full py-2.5 rounded-xl bg-[#00e701] text-black text-xs font-black">+ Save &amp; Publish Game</button>
+            <button type="button" onclick="adminAddSampleGame()" class="w-full py-2.5 rounded-xl bg-[#1677ff] text-white text-xs font-black">🎲 + Add Sample Game (Dice)</button>
           </div>
-          <button type="button" onclick="adminDeleteAllGames()" class="w-full py-2 rounded-xl bg-red-600/20 border border-red-500/50 hover:bg-red-600/35 text-red-300 text-xs font-black">
-            🗑️ Delete All Games
-          </button>
-          <button type="button" onclick="adminRestoreUserGames()" class="w-full py-2 rounded-xl bg-amber-500/20 border border-amber-500/50 hover:bg-amber-500/30 text-amber-300 text-xs font-black">
-            📥 Load User Panel Games (Aviator, Mines, Chicken)
-          </button>
+          <button type="button" onclick="adminDeleteAllGames()" class="w-full py-2 rounded-xl bg-red-600/20 border border-red-500/50 text-red-300 text-xs font-black">🗑️ Delete All Games</button>
+          <button type="button" onclick="adminRestoreUserGames()" class="w-full py-2 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-black">📥 Load User Panel Games (Aviator, Mines, Chicken)</button>
         </div>
-
         <div id="adm-games-list" class="space-y-2.5"></div>
       </section>
 
-      <!-- Tab: Gift Codes & Payment Settings -->
       <section id="adm-panel-settings" class="hidden space-y-4">
         <div class="grid grid-cols-3 gap-2.5">
-          <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]">
-            <div class="text-[10px] font-bold text-bx-muted uppercase">Approved Dep</div>
-            <div id="adm-stat-appdep" class="text-sm font-black text-[#00e701] tabular-nums mt-0.5">₹0.00</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]">
-            <div class="text-[10px] font-bold text-bx-muted uppercase">Approved WD</div>
-            <div id="adm-stat-appwd" class="text-sm font-black text-amber-400 tabular-nums mt-0.5">₹0.00</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]">
-            <div class="text-[10px] font-bold text-bx-muted uppercase">Net Profit</div>
-            <div id="adm-stat-profit" class="text-sm font-black text-[#1677ff] tabular-nums mt-0.5">₹0.00</div>
-          </div>
+          <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]"><div class="text-[10px] font-bold text-bx-muted uppercase">Approved Dep</div><div id="adm-stat-appdep" class="text-sm font-black text-[#00e701] mt-0.5">₹0.00</div></div>
+          <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]"><div class="text-[10px] font-bold text-bx-muted uppercase">Approved WD</div><div id="adm-stat-appwd" class="text-sm font-black text-amber-400 mt-0.5">₹0.00</div></div>
+          <div class="p-3 rounded-2xl bg-[#16202c] border border-[#243447]"><div class="text-[10px] font-bold text-bx-muted uppercase">Net Profit</div><div id="adm-stat-profit" class="text-sm font-black text-[#1677ff] mt-0.5">₹0.00</div></div>
         </div>
-
-        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">📢 Broadcast Announcement</h2>
-            <button type="button" id="adm-ann-toggle" onclick="adminToggleAnnouncement()" class="px-2.5 py-1 rounded-full bg-slate-700 text-slate-300 text-[10px] font-bold">OFF</button>
-          </div>
-          <input id="adm-ann-text" type="text" placeholder="e.g. 🎉 10% Bonus on all deposits today!" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-          <button type="button" onclick="adminSaveAnnouncement()" class="w-full py-2.5 rounded-xl bg-[#1677ff] hover:bg-blue-600 text-white text-xs font-black">
-            Push Announcement
-          </button>
-        </div>
-
-        <div class="rounded-2xl bg-[#16202c] border border-amber-500/40 p-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 class="text-sm font-extrabold text-white">🔧 Maintenance Mode</h2>
-            <p class="text-[11px] text-bx-muted mt-0.5">Pause the User Panel while you update games or payments.</p>
-          </div>
-          <button type="button" id="adm-maint-btn" onclick="adminToggleMaintenance()" class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-700 text-slate-200 text-xs font-black">
-            OFF
-          </button>
-        </div>
-
-        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3">
-          <h2 class="text-sm font-extrabold text-white">🎁 Gift Code Manager</h2>
-          <div class="grid grid-cols-2 gap-2.5">
-            <input id="adm-gc-code" type="text" placeholder="Code (e.g. WELCOME100)" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white uppercase focus:outline-none focus:border-[#1677ff]" />
-            <input id="adm-gc-amt" type="number" min="1" placeholder="Amount (₹)" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white tabular-nums focus:outline-none focus:border-[#1677ff]" />
-          </div>
-          <button type="button" onclick="adminAddGiftCode()" class="w-full py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-black text-xs font-black">
-            + Create Gift Code
-          </button>
-          <div id="adm-giftcodes-list" class="space-y-2 pt-1"></div>
-        </div>
-
-        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3">
-          <h2 class="text-sm font-extrabold text-white">💳 Payment &amp; Commission Settings</h2>
-          <div>
-            <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-set-upi">UPI ID (Primary)</label>
-            <input id="adm-set-upi" type="text" placeholder="e.g. merchant@upi" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-set-mindep">Min Deposit (₹)</label>
-              <input id="adm-set-mindep" type="number" min="1" value="100" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white tabular-nums focus:outline-none focus:border-[#1677ff]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-set-refpct">Referral Comm (%)</label>
-              <input id="adm-set-refpct" type="number" min="0" max="100" value="10" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white tabular-nums focus:outline-none focus:border-[#1677ff]" />
-            </div>
-          </div>
-          <button type="button" onclick="adminSaveSettings()" class="w-full py-2.5 rounded-xl bg-[#1677ff] hover:bg-blue-600 text-white text-xs font-black">
-            Save Settings
-          </button>
-        </div>
-
-        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">🏦 Payment Gateways</h2>
-            <span class="text-[10px] font-bold text-[#00e701]">Synced to User Panel</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input id="adm-gw-name" type="text" placeholder="Name (e.g. PhonePe / UPI)" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-            <input id="adm-gw-upi" type="text" placeholder="UPI ID / Account No." class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="adm-gw-qr">Upload QR Code Image (optional)</label>
-            <input id="adm-gw-qr" type="file" accept="image/*" onchange="handleGwQrUpload(this)" class="w-full px-2.5 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] text-bx-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-[#1c2a3a] file:text-white" />
-          </div>
-          <div id="adm-gw-qr-preview-wrap" class="hidden flex items-center gap-2.5 p-2 rounded-xl bg-[#0d1520] border border-[#243447]">
-            <img id="adm-gw-qr-preview" src="" alt="QR preview" class="w-10 h-10 rounded-lg object-cover border border-[#243447]" />
-            <span class="text-[11px] text-bx-muted flex-1">QR ready to sync</span>
-            <button type="button" onclick="clearGwQr()" class="text-[11px] font-bold text-red-400">Remove</button>
-          </div>
-          <button type="button" onclick="adminAddGateway()" class="w-full py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-black text-xs font-black">
-            + Add Payment Gateway
-          </button>
-          <div id="adm-gateways-list" class="space-y-2 pt-1"></div>
-        </div>
-
-        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">📜 Transaction History / Audit Log</h2>
-            <button type="button" onclick="adminClearAuditLog()" class="text-[10px] font-bold text-red-400 hover:text-red-300">Clear</button>
-          </div>
-          <div id="adm-audit-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
-        </div>
+        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><div class="flex justify-between"><h2 class="text-sm font-extrabold text-white">📢 Broadcast Announcement</h2><button type="button" id="adm-ann-toggle" onclick="adminToggleAnnouncement()" class="px-2.5 py-1 rounded-full bg-slate-700 text-slate-300 text-[10px] font-bold">OFF</button></div><input id="adm-ann-text" type="text" placeholder="Announcement text" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><button type="button" onclick="adminSaveAnnouncement()" class="w-full py-2.5 rounded-xl bg-[#1677ff] text-white text-xs font-black">Push Announcement</button></div>
+        <div class="rounded-2xl bg-[#16202c] border border-amber-500/40 p-4 flex items-center justify-between gap-3"><div><h2 class="text-sm font-extrabold text-white">🔧 Maintenance Mode</h2></div><button type="button" id="adm-maint-btn" onclick="adminToggleMaintenance()" class="px-3.5 py-2 rounded-xl bg-slate-700 text-slate-200 text-xs font-black">OFF</button></div>
+        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><h2 class="text-sm font-extrabold text-white">🎁 Gift Code Manager</h2><div class="grid grid-cols-2 gap-2.5"><input id="adm-gc-code" type="text" placeholder="Code" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white uppercase" /><input id="adm-gc-amt" type="number" placeholder="Amount" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /></div><button type="button" onclick="adminAddGiftCode()" class="w-full py-2.5 rounded-xl bg-[#00e701] text-black text-xs font-black">+ Create Gift Code</button><div id="adm-giftcodes-list" class="space-y-2"></div></div>
+        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><h2 class="text-sm font-extrabold text-white">💳 Payment &amp; Commission Settings</h2><input id="adm-set-upi" type="text" placeholder="UPI ID" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><div class="grid grid-cols-2 gap-2.5"><input id="adm-set-mindep" type="number" value="100" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><input id="adm-set-refpct" type="number" value="10" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /></div><button type="button" onclick="adminSaveSettings()" class="w-full py-2.5 rounded-xl bg-[#1677ff] text-white text-xs font-black">Save Settings</button></div>
+        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><h2 class="text-sm font-extrabold text-white">🏦 Payment Gateways</h2><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><input id="adm-gw-name" type="text" placeholder="Name" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><input id="adm-gw-upi" type="text" placeholder="UPI / Account" class="w-full px-3 py-2.5 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /></div><input id="adm-gw-qr" type="file" accept="image/*" onchange="handleGwQrUpload(this)" class="w-full text-[11px] text-bx-muted" /><div id="adm-gw-qr-preview-wrap" class="hidden flex items-center gap-2"><img id="adm-gw-qr-preview" src="" alt="" class="w-10 h-10 rounded" /><button type="button" onclick="clearGwQr()" class="text-[11px] text-red-400">Remove</button></div><button type="button" onclick="adminAddGateway()" class="w-full py-2.5 rounded-xl bg-[#00e701] text-black text-xs font-black">+ Add Payment Gateway</button><div id="adm-gateways-list" class="space-y-2"></div></div>
+        <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><div class="flex justify-between"><h2 class="text-sm font-extrabold text-white">📜 Audit Log</h2><button type="button" onclick="adminClearAuditLog()" class="text-[10px] font-bold text-red-400">Clear</button></div><div id="adm-audit-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div></div>
       </section>
-
     </main>
   </div>
 
-  <!-- Game Preview Modal -->
-  <div id="game-preview-modal" class="hidden fixed inset-0 z-[150] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-[600px] h-[80vh] rounded-2xl bg-[#16202c] border border-[#243447] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 border-b border-[#243447] flex items-center justify-between">
-        <div id="game-preview-title" class="text-sm font-extrabold text-white">Game Preview</div>
-        <button type="button" onclick="closeGamePreview()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white hover:bg-red-600">Close</button>
-      </div>
-      <iframe id="game-preview-frame" class="w-full flex-1 bg-[#0d1520] border-0" sandbox="allow-scripts allow-same-origin"></iframe>
-    </div>
-  </div>
+  <div id="game-preview-modal" class="hidden fixed inset-0 z-[150] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-[600px] h-[80vh] rounded-2xl bg-[#16202c] border border-[#243447] flex flex-col overflow-hidden"><div class="px-4 py-3 border-b border-[#243447] flex justify-between"><div id="game-preview-title" class="text-sm font-extrabold text-white">Game Preview</div><button type="button" onclick="closeGamePreview()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white">Close</button></div><iframe id="game-preview-frame" class="w-full flex-1 bg-[#0d1520] border-0" sandbox="allow-scripts allow-same-origin"></iframe></div></div>
 
-  <!-- Edit Game Modal -->
-  <div id="game-edit-modal" class="hidden fixed inset-0 z-[160] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3">
-      <div class="flex items-center justify-between border-b border-[#243447] pb-2.5">
-        <div class="text-sm font-extrabold text-white">Edit Game</div>
-        <button type="button" onclick="closeEditGameModal()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white hover:bg-red-600">Close</button>
-      </div>
-      <input type="hidden" id="edit-game-idx" value="-1" />
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="edit-game-name">Game Name</label>
-          <input id="edit-game-name" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="edit-game-cat">Category</label>
-          <select id="edit-game-cat" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]"></select>
-        </div>
-      </div>
-      <div>
-        <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="edit-game-icon">Icon / Emoji</label>
-        <input id="edit-game-icon" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="edit-game-logo">Upload New Game Logo</label>
-        <input id="edit-game-logo" type="file" accept="image/*" onchange="handleEditGameLogoUpload(this)" class="w-full px-2.5 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] text-bx-muted file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-[#1c2a3a] file:text-white" />
-      </div>
-      <div id="edit-logo-preview-wrap" class="hidden flex items-center gap-2.5 p-2 rounded-xl bg-[#0d1520] border border-[#243447]">
-        <img id="edit-logo-preview" src="" alt="Edit logo preview" class="w-10 h-10 rounded-lg object-cover border border-[#243447]" />
-        <span class="text-[11px] text-bx-muted flex-1">Current / new logo</span>
-        <button type="button" onclick="clearEditGameLogo()" class="text-[11px] font-bold text-red-400">Remove</button>
-      </div>
-      <div>
-        <label class="block text-[11px] font-semibold text-bx-muted mb-1" for="edit-game-html">Game HTML Code</label>
-        <textarea id="edit-game-html" rows="5" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] font-mono text-white focus:outline-none focus:border-[#1677ff]"></textarea>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button type="button" onclick="closeEditGameModal()" class="py-2.5 rounded-xl bg-[#243447] text-white text-xs font-bold">Cancel</button>
-        <button type="button" onclick="saveEditGame()" class="py-2.5 rounded-xl bg-[#00e701] hover:bg-[#1bff1c] text-black text-xs font-black">Save Changes</button>
-      </div>
-    </div>
-  </div>
+  <div id="game-edit-modal" class="hidden fixed inset-0 z-[160] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-md rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><div class="flex justify-between border-b border-[#243447] pb-2.5"><div class="text-sm font-extrabold text-white">Edit Game</div><button type="button" onclick="closeEditGameModal()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white">Close</button></div><input type="hidden" id="edit-game-idx" value="-1" /><input id="edit-game-name" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><select id="edit-game-cat" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white"></select><input id="edit-game-icon" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><input id="edit-game-logo" type="file" accept="image/*" onchange="handleEditGameLogoUpload(this)" class="w-full text-[11px] text-bx-muted" /><div id="edit-logo-preview-wrap" class="hidden flex items-center gap-2"><img id="edit-logo-preview" src="" alt="" class="w-10 h-10 rounded" /><button type="button" onclick="clearEditGameLogo()" class="text-[11px] text-red-400">Remove</button></div><textarea id="edit-game-html" rows="5" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] font-mono text-white"></textarea><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="closeEditGameModal()" class="py-2.5 rounded-xl bg-[#243447] text-white text-xs font-bold">Cancel</button><button type="button" onclick="saveEditGame()" class="py-2.5 rounded-xl bg-[#00e701] text-black text-xs font-black">Save Changes</button></div></div></div>
 
   <script>
-    // =========================================================================
-    // FIREBASE REALTIME DATABASE CONFIG (Replace YOUR_API_KEY for live sync)
-    // =========================================================================
     var FIREBASE_CONFIG = {
       apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU",
       authDomain: "live-site-sync.firebaseapp.com",
@@ -442,1203 +160,167 @@
       appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b"
     };
 
-    var STATE_PREFIX = 'betx_state_';
-    var USERS_KEY = 'betx_users';
-    var PENDING_KEY = 'betx_pending_deposits';
-    var GAMES_KEY = 'betx_custom_games';
-    var CATS_KEY = 'betx_game_categories';
-    var GIFTCODES_KEY = 'betx_gift_codes';
-    var SETTINGS_KEY = 'betx_admin_settings';
-    var GATEWAYS_KEY = 'betx_payment_gateways';
-    var RISK_KEY = 'betx_risk_control';
-    var ANN_KEY = 'betx_announcement';
-    var AUDIT_KEY = 'betx_audit_log';
-    var DEFAULT_CATEGORIES = ['Originals', 'Casino', 'Crash', 'Instant Win'];
-    var pendingGameLogoData = '';
-    var pendingEditLogoData = '';
-    var pendingGwQrData = '';
-    var fbApp = null;
-    var fbRtdb = null;
-    var isCloudSync = false;
-    var suppressNextGameSnapshot = false;
+    var STATE_PREFIX = 'betx_state_', USERS_KEY = 'betx_users', PENDING_KEY = 'betx_pending_deposits', GAMES_KEY = 'betx_custom_games', CATS_KEY = 'betx_game_categories', GIFTCODES_KEY = 'betx_gift_codes', SETTINGS_KEY = 'betx_admin_settings', GATEWAYS_KEY = 'betx_payment_gateways', RISK_KEY = 'betx_risk_control', ANN_KEY = 'betx_announcement', AUDIT_KEY = 'betx_audit_log';
+    var pendingGameLogoData = '', pendingEditLogoData = '', pendingGwQrData = '', fbApp = null, fbRtdb = null, isCloudSync = false, suppressNextGameSnapshot = false;
 
-    function fmtINR(val) {
-      var n = Number(val || 0);
-      if (isNaN(n)) n = 0;
-      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function escHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    function normalizeCategoryLabel(cat) {
-      var c = String(cat || '').trim().toLowerCase();
-      if (c === 'originals') return 'Originals';
-      if (c === 'casino') return 'Casino';
-      if (c === 'crash') return 'Crash';
-      if (c === 'instant win' || c === 'instant') return 'Instant Win';
-      return String(cat || 'Originals').trim() || 'Originals';
-    }
-
+    function fmtINR(v) { var n = Number(v || 0); return '₹' + (isNaN(n) ? 0 : n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function showToast(msg, type) {
-      var container = document.getElementById('toast-container');
-      if (!container) return;
-      var cls = 'bg-[#1c2a3a] border-[#243447] text-white';
-      if (type === 'success') cls = 'bg-emerald-950/95 border-[#00e701]/60 text-[#00e701]';
-      else if (type === 'error') cls = 'bg-red-950/95 border-red-500/60 text-red-200';
-      else if (type === 'warning') cls = 'bg-amber-950/95 border-amber-500/60 text-amber-200';
-      var el = document.createElement('div');
-      el.className = 'px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl backdrop-blur-md transition-all ' + cls;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(function () {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
-      }, 2800);
-    }
-
-    function initFirebaseSync() {
-      try {
-        if (!window.firebase || !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey === 'YOUR_API_KEY') {
-          isCloudSync = false;
-          updateSyncBadge();
-          return;
-        }
-        fbApp = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
-        fbRtdb = firebase.database();
-        isCloudSync = true;
-        updateSyncBadge();
-        startRealtimeGameSync();
-        startRealtimeCategoriesSync();
-        startRealtimeUserSync();
-        startRealtimeRequestsSync();
-      } catch (e) {
-        isCloudSync = false;
-        updateSyncBadge();
-      }
-    }
-
-    function startRealtimeCategoriesSync() {
-      if (!isCloudSync || !fbRtdb) return;
-      fbRtdb.ref('betx/categories').on('value', function (snap) {
-        var val = snap && snap.val ? snap.val() : null;
-        if (Array.isArray(val) && val.length > 0) {
-          var clean = val.map(normalizeCategoryLabel).filter(function (v, i, a) { return a.indexOf(v) === i; });
-          saveGameCategories(clean);
-          renderCategorySelect();
-        }
-      }, function () {});
-    }
-
-    function startRealtimeUserSync() {
-      if (!isCloudSync || !fbRtdb) return;
-      fbRtdb.ref('users').on('value', function (snap) {
-        var val = snap && snap.val ? snap.val() : null;
-        if (val && typeof val === 'object') {
-          try { localStorage.setItem(USERS_KEY, JSON.stringify(val)); } catch (e) {}
-          renderAdminPanel();
-        }
-      }, function () {});
-    }
-
-    function startRealtimeRequestsSync() {
-      if (!isCloudSync || !fbRtdb) return;
-      fbRtdb.ref('pendingRequests').on('value', function (snap) {
-        var val = snap && snap.val ? snap.val() : null;
-        if (val && typeof val === 'object') {
-          var arr = Object.keys(val).map(function (k) {
-            return Object.assign({ id: k }, val[k] || {});
-          }).sort(function (a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); });
-          savePendingQueue(arr);
-          renderAdminPanel();
-        }
-      }, function () {});
-    }
-
-    function getAuditLog() {
-      try {
-        var raw = localStorage.getItem(AUDIT_KEY);
-        if (raw) {
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return arr;
-        }
-      } catch (e) {}
-      return [];
-    }
-
-    function addAuditEntry(action, detail) {
-      var list = getAuditLog();
-      list.unshift({ action: action, detail: detail, ts: Date.now() });
-      if (list.length > 50) list = list.slice(0, 50);
-      try { localStorage.setItem(AUDIT_KEY, JSON.stringify(list)); } catch (e) {}
-    }
-
-    function adminClearAuditLog() {
-      try { localStorage.setItem(AUDIT_KEY, '[]'); } catch (e) {}
-      showToast('Audit log cleared.', 'warning');
-      renderAdminPanel();
+      var c = document.getElementById('toast-container'); if (!c) return;
+      var cls = type === 'success' ? 'bg-emerald-950/95 border-[#00e701]/60 text-[#00e701]' : (type === 'error' ? 'bg-red-950/95 border-red-500/60 text-red-200' : (type === 'warning' ? 'bg-amber-950/95 border-amber-500/60 text-amber-200' : 'bg-[#1c2a3a] border-[#243447] text-white'));
+      var el = document.createElement('div'); el.className = 'px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl ' + cls; el.textContent = msg; c.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2800);
     }
 
     function normalizeFirebaseGame(key, g) {
-      var item = g || {};
-      var isActive = (item.active !== false && item.enabled !== false && item.status !== 'off');
-      return Object.assign({ id: item.id || key }, item, {
-        name: item.name || item.title || key,
-        category: normalizeCategoryLabel(item.category),
-        icon: item.icon || item.glyph || '🎮',
-        active: isActive,
-        enabled: isActive,
-        html: item.html || item.customHtml || ''
-      });
+      var item = g || {}, isActive = (item.active !== false && item.enabled !== false && item.status !== 'off');
+      return Object.assign({ id: item.id || key }, item, { name: item.name || item.title || key, icon: item.icon || item.glyph || '🎮', active: isActive, enabled: isActive, html: item.html || item.customHtml || '' });
     }
+    function syncCategoriesToRtdb(cats) { if (!isCloudSync || !fbRtdb) return; fbRtdb.ref('betx/categories').set(cats).catch(function () {}); fbRtdb.ref('categories').set(cats).catch(function () {}); }
+    function getAuditLog() { try { var a = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function addAuditEntry(action, detail) { var list = getAuditLog(); list.unshift({ action: action, detail: detail, ts: Date.now() }); if (list.length > 50) list = list.slice(0, 50); try { localStorage.setItem(AUDIT_KEY, JSON.stringify(list)); } catch (e) {} }
+    function adminClearAuditLog() { try { localStorage.setItem(AUDIT_KEY, '[]'); } catch (e) {} renderAdminPanel(); }
 
+    function initFirebaseSync() {
+      try {
+        if (!window.firebase || !FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey === 'YOUR_API_KEY') { isCloudSync = false; updateSyncBadge(); return; }
+        fbApp = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+        fbRtdb = firebase.database(); isCloudSync = true; updateSyncBadge();
+        startRealtimeGameSync(); startRealtimeUserSync(); startRealtimeRequestsSync();
+      } catch (e) { isCloudSync = false; updateSyncBadge(); }
+    }
+    function startRealtimeUserSync() { if (!isCloudSync || !fbRtdb) return; fbRtdb.ref('users').on('value', function (s) { var v = s.val(); if (v && typeof v === 'object') { try { localStorage.setItem(USERS_KEY, JSON.stringify(v)); } catch (e) {} renderAdminPanel(); } }); }
+    function startRealtimeRequestsSync() { if (!isCloudSync || !fbRtdb) return; fbRtdb.ref('pendingRequests').on('value', function (s) { var v = s.val(); if (v && typeof v === 'object') { savePendingQueue(Object.keys(v).map(function (k) { return Object.assign({ id: k }, v[k]); }).sort(function (a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); })); renderAdminPanel(); } }); }
     function startRealtimeGameSync() {
       if (!isCloudSync || !fbRtdb) return;
       fbRtdb.ref('betx/games').on('value', function (gSnap) {
-        if (suppressNextGameSnapshot) {
-          suppressNextGameSnapshot = false;
-          return;
-        }
-        var gVal = gSnap && gSnap.val ? gSnap.val() : null;
-        if (gVal && typeof gVal === 'object') {
-          var gArr = Object.keys(gVal).map(function (k) {
-            return normalizeFirebaseGame(k, gVal[k]);
-          });
-          saveCustomGames(gArr);
-          renderAdminPanel();
-        }
-      }, function () {});
+        if (suppressNextGameSnapshot) { suppressNextGameSnapshot = false; return; }
+        var v = gSnap.val();
+        if (v && typeof v === 'object') { saveCustomGames(Object.keys(v).map(function (k) { return normalizeFirebaseGame(k, v[k]); })); renderAdminPanel(); }
+      });
+      fbRtdb.ref('betx/categories').on('value', function (cSnap) {
+        var v = cSnap.val();
+        if (Array.isArray(v) && v.length > 0) { saveGameCategories(v); renderCategorySelect(); }
+      });
     }
+    function updateSyncBadge() { var b = document.getElementById('adm-sync-badge'); if (!b) return; b.className = isCloudSync ? 'inline-flex items-center gap-1.5 text-[10px] font-bold text-[#00e701]' : 'inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-400'; b.innerHTML = isCloudSync ? '<span class="w-2 h-2 rounded-full bg-[#00e701]"></span><span>Live Sync</span>' : '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Local Sync</span>'; }
 
-    function updateSyncBadge() {
-      var badge = document.getElementById('adm-sync-badge');
-      if (!badge) return;
-      if (isCloudSync) {
-        badge.className = 'inline-flex items-center gap-1.5 text-[10px] font-bold text-[#00e701]';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#00e701]"></span><span>Live Sync</span>';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 text-[10px] font-bold text-amber-400';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Local Sync</span>';
-      }
-    }
+    function getAllUsersMap() { try { var u = JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); return u && typeof u === 'object' ? u : {}; } catch (e) { return {}; } }
+    function saveAllUsersMap(m) { try { localStorage.setItem(USERS_KEY, JSON.stringify(m || {})); } catch (e) {} }
+    function getPendingQueue() { try { var q = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+    function savePendingQueue(q) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(q || [])); } catch (e) {} }
+    function getDefaultGamesList() { return [{ id: 'aviator_crash', name: 'Aviator Crash', title: 'Aviator Crash', category: 'Crash', icon: '✈️', glyph: '✈️', active: true, enabled: true, html: '', customHtml: '' }, { id: 'mines_deluxe', name: 'Mines Deluxe', title: 'Mines Deluxe', category: 'Originals', icon: '💎', glyph: '💎', active: true, enabled: true, html: '', customHtml: '' }, { id: 'chicken_road', name: 'Chicken Road', title: 'Chicken Road', category: 'Originals', icon: '🐔', glyph: '🐔', active: true, enabled: true, html: '', customHtml: '' }]; }
+    function getCustomGames() { try { var r = localStorage.getItem(GAMES_KEY); if (r !== null) { var a = JSON.parse(r); if (Array.isArray(a)) return a.map(function (g, i) { return normalizeFirebaseGame(g.id || ('game_' + i), g); }); } } catch (e) {} var d = getDefaultGamesList(); saveCustomGames(d); return d; }
+    function saveCustomGames(a) { try { localStorage.setItem(GAMES_KEY, JSON.stringify(a || [])); } catch (e) {} }
+    function getGameCategories() { try { var a = JSON.parse(localStorage.getItem(CATS_KEY) || '[]'); if (Array.isArray(a) && a.length > 0) return a; } catch (e) {} return ['Originals', 'Crash', 'Casino', 'Slots']; }
+    function saveGameCategories(a) { try { localStorage.setItem(CATS_KEY, JSON.stringify(a || [])); } catch (e) {} }
+    function getGiftCodes() { try { var a = JSON.parse(localStorage.getItem(GIFTCODES_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function saveGiftCodes(a) { try { localStorage.setItem(GIFTCODES_KEY, JSON.stringify(a || [])); } catch (e) {} }
+    function getPaymentGateways() { try { var a = JSON.parse(localStorage.getItem(GATEWAYS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+    function savePaymentGateways(a) { try { localStorage.setItem(GATEWAYS_KEY, JSON.stringify(a || [])); } catch (e) {} }
 
-    function getAllUsersMap() {
-      var map = {};
-      try {
-        var raw = localStorage.getItem(USERS_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') map = parsed;
-        }
-      } catch (e) {}
-      return map;
-    }
-
-    function saveAllUsersMap(map) {
-      try { localStorage.setItem(USERS_KEY, JSON.stringify(map || {})); } catch (e) {}
-    }
-
-    function getPendingQueue() {
-      try {
-        var raw = localStorage.getItem(PENDING_KEY);
-        if (raw) {
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return arr;
-        }
-      } catch (e) {}
-      return [];
-    }
-
-    function savePendingQueue(arr) {
-      try { localStorage.setItem(PENDING_KEY, JSON.stringify(arr || [])); } catch (e) {}
-    }
-
-    function getDefaultGamesList() {
-      return [
-        { id: 'aviator_crash', name: 'Aviator Crash', category: 'Crash', icon: '✈️', active: true, enabled: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>✈️ Aviator Crash</h2><p>Built-in User Panel game.</p></div>' },
-        { id: 'mines_deluxe', name: 'Mines Deluxe', category: 'Originals', icon: '💎', active: true, enabled: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>💎 Mines Deluxe</h2><p>Built-in User Panel game.</p></div>' },
-        { id: 'chicken_road', name: 'Chicken Road', category: 'Casino', icon: '🐔', active: true, enabled: true, html: '<div style="color:#fff;font-family:sans-serif;text-align:center;padding:40px"><h2>🐔 Chicken Road</h2><p>Built-in User Panel game.</p></div>' }
-      ];
-    }
-
-    function getCustomGames() {
-      try {
-        var raw = localStorage.getItem(GAMES_KEY);
-        if (raw !== null) {
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
-            return arr.map(function (g, i) { return normalizeFirebaseGame(g.id || ('game_' + i), g); });
-          }
-        }
-      } catch (e) {}
-      var defs = getDefaultGamesList();
-      saveCustomGames(defs);
-      return defs;
-    }
-
-    function saveCustomGames(arr) {
-      try { localStorage.setItem(GAMES_KEY, JSON.stringify(arr || [])); } catch (e) {}
-    }
-
-    function getGameCategories() {
-      try {
-        var raw = localStorage.getItem(CATS_KEY);
-        if (raw) {
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr) && arr.length > 0) {
-            return arr.map(normalizeCategoryLabel).filter(function (v, i, a) { return a.indexOf(v) === i; });
-          }
-        }
-      } catch (e) {}
-      return DEFAULT_CATEGORIES.slice();
-    }
-
-    function saveGameCategories(arr) {
-      try { localStorage.setItem(CATS_KEY, JSON.stringify(arr || [])); } catch (e) {}
-    }
-
-    function syncCategoriesEverywhere(cats) {
-      saveGameCategories(cats);
-      if (isCloudSync && fbRtdb) {
-        fbRtdb.ref('betx/categories').set(cats).catch(function () {});
-      }
-    }
-
-    function renderCategorySelect() {
-      var sel = document.getElementById('adm-game-cat');
-      var cats = getGameCategories();
-      if (sel) {
-        var current = sel.value;
-        sel.innerHTML = cats.map(function (c) {
-          return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>';
-        }).join('');
-        if (current && cats.indexOf(current) !== -1) sel.value = current;
-      }
-      var chipsEl = document.getElementById('adm-cat-chips');
-      if (chipsEl) {
-        chipsEl.innerHTML = cats.map(function (c, idx) {
-          return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0d1520] border border-[#243447] text-[10px] font-bold text-white">' +
-            escHtml(c) +
-            '<button type="button" onclick="adminDeleteCategory(' + idx + ')" class="text-red-400 hover:text-red-300 font-black leading-none ml-0.5" title="Delete category">×</button>' +
-          '</span>';
-        }).join('');
-      }
-    }
-
-    function adminDeleteCategory(idx) {
-      var cats = getGameCategories();
-      if (cats.length <= 1) {
-        showToast('At least one category is required.', 'warning');
-        return;
-      }
-      var removed = cats.splice(idx, 1)[0];
-      syncCategoriesEverywhere(cats);
-      renderCategorySelect();
-      showToast('Deleted category "' + removed + '".', 'warning');
-    }
+    function handleGwQrUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingGwQrData = String(e.target.result || ''); document.getElementById('adm-gw-qr-preview').src = pendingGwQrData; document.getElementById('adm-gw-qr-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
+    function clearGwQr() { pendingGwQrData = ''; document.getElementById('adm-gw-qr').value = ''; document.getElementById('adm-gw-qr-preview-wrap').classList.add('hidden'); }
+    function handleGameLogoUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingGameLogoData = String(e.target.result || ''); document.getElementById('adm-logo-preview').src = pendingGameLogoData; document.getElementById('adm-logo-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
+    function clearGameLogo() { pendingGameLogoData = ''; document.getElementById('adm-game-logo').value = ''; document.getElementById('adm-logo-preview-wrap').classList.add('hidden'); }
+    function handleEditGameLogoUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingEditLogoData = String(e.target.result || ''); document.getElementById('edit-logo-preview').src = pendingEditLogoData; document.getElementById('edit-logo-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
+    function clearEditGameLogo() { pendingEditLogoData = ''; document.getElementById('edit-game-logo').value = ''; document.getElementById('edit-logo-preview-wrap').classList.add('hidden'); }
 
     function adminAddCategory() {
-      var input = document.getElementById('adm-new-cat');
-      var rawName = String(input ? input.value : '').trim();
-      if (!rawName) {
-        showToast('Enter a category name.', 'error');
-        return;
-      }
-      var name = normalizeCategoryLabel(rawName);
-      var cats = getGameCategories();
-      if (cats.indexOf(name) !== -1) {
-        showToast('Category already exists.', 'warning');
-        return;
-      }
-      cats.push(name);
-      syncCategoriesEverywhere(cats);
-      renderCategorySelect();
-      var sel = document.getElementById('adm-game-cat');
-      if (sel) sel.value = name;
-      if (input) input.value = '';
-      showToast('Added & synced category "' + name + '"!', 'success');
+      var input = document.getElementById('adm-new-cat'), name = String(input.value || '').trim();
+      if (!name) { showToast('Enter a category name.', 'error'); return; }
+      var cats = getGameCategories(); if (cats.indexOf(name) !== -1) { showToast('Category already exists.', 'warning'); return; }
+      cats.push(name); saveGameCategories(cats); renderCategorySelect(); document.getElementById('adm-game-cat').value = name; input.value = '';
+      syncCategoriesToRtdb(cats); showToast('Added category "' + name + '"!', 'success');
     }
-
-    function handleGameLogoUpload(input) {
-      if (!input || !input.files || !input.files[0]) return;
-      var file = input.files[0];
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        pendingGameLogoData = String(ev.target.result || '');
-        var wrap = document.getElementById('adm-logo-preview-wrap');
-        var img = document.getElementById('adm-logo-preview');
-        if (img) img.src = pendingGameLogoData;
-        if (wrap) wrap.classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
+    function adminDeleteCategory(idx) {
+      var cats = getGameCategories(); if (cats.length <= 1) return;
+      cats.splice(idx, 1); saveGameCategories(cats); syncCategoriesToRtdb(cats); renderCategorySelect();
     }
-
-    function clearGameLogo() {
-      pendingGameLogoData = '';
-      var input = document.getElementById('adm-game-logo');
-      var wrap = document.getElementById('adm-logo-preview-wrap');
-      var img = document.getElementById('adm-logo-preview');
-      if (input) input.value = '';
-      if (img) img.src = '';
-      if (wrap) wrap.classList.add('hidden');
-    }
-
-    function handleEditGameLogoUpload(input) {
-      if (!input || !input.files || !input.files[0]) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        pendingEditLogoData = String(ev.target.result || '');
-        var wrap = document.getElementById('edit-logo-preview-wrap');
-        var img = document.getElementById('edit-logo-preview');
-        if (img) img.src = pendingEditLogoData;
-        if (wrap) wrap.classList.remove('hidden');
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-
-    function clearEditGameLogo() {
-      pendingEditLogoData = '';
-      var input = document.getElementById('edit-game-logo');
-      var wrap = document.getElementById('edit-logo-preview-wrap');
-      var img = document.getElementById('edit-logo-preview');
-      if (input) input.value = '';
-      if (img) img.src = '';
-      if (wrap) wrap.classList.add('hidden');
-    }
-
-    function getGiftCodes() {
-      try {
-        var raw = localStorage.getItem(GIFTCODES_KEY);
-        if (raw) {
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return arr;
-        }
-      } catch (e) {}
-      return [];
-    }
-
-    function saveGiftCodes(arr) {
-      try { localStorage.setItem(GIFTCODES_KEY, JSON.stringify(arr || [])); } catch (e) {}
-    }
-
-    function getPaymentGateways() {
-      try {
-        var raw = localStorage.getItem(GATEWAYS_KEY);
-        if (raw) {
-          var arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return arr;
-        }
-      } catch (e) {}
-      return [];
-    }
-
-    function savePaymentGateways(arr) {
-      try { localStorage.setItem(GATEWAYS_KEY, JSON.stringify(arr || [])); } catch (e) {}
-    }
-
-    function handleGwQrUpload(input) {
-      if (!input || !input.files || !input.files[0]) return;
-      var reader = new FileReader();
-      reader.onload = function (ev) {
-        pendingGwQrData = String(ev.target.result || '');
-        var wrap = document.getElementById('adm-gw-qr-preview-wrap');
-        var img = document.getElementById('adm-gw-qr-preview');
-        if (img) img.src = pendingGwQrData;
-        if (wrap) wrap.classList.remove('hidden');
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-
-    function clearGwQr() {
-      pendingGwQrData = '';
-      var input = document.getElementById('adm-gw-qr');
-      var wrap = document.getElementById('adm-gw-qr-preview-wrap');
-      var img = document.getElementById('adm-gw-qr-preview');
-      if (input) input.value = '';
-      if (img) img.src = '';
-      if (wrap) wrap.classList.add('hidden');
-    }
-
-    function adminAddSampleGame() {
-      var id = 'sample_dice_' + Date.now();
-      var gameObj = {
-        id: id,
-        name: 'Lucky Dice',
-        title: 'Lucky Dice',
-        category: 'Originals',
-        icon: '🎲',
-        glyph: '🎲',
-        logo: '',
-        active: true,
-        enabled: true,
-        html: '<!DOCTYPE html><html><body style="background:#0d1520;color:#fff;font-family:sans-serif;text-align:center;padding:40px 20px;"><h2>🎲 Lucky Dice</h2><div id="num" style="font-size:64px;font-weight:900;margin:24px 0;color:#00e701;">6</div><button onclick="var r=Math.floor(Math.random()*6)+1;document.getElementById(\'num\').textContent=r;" style="padding:12px 28px;border:none;border-radius:12px;background:#00e701;color:#000;font-weight:900;font-size:16px;cursor:pointer;">Roll Dice</button></body></html>',
-        customHtml: '<!DOCTYPE html><html><body style="background:#0d1520;color:#fff;font-family:sans-serif;text-align:center;padding:40px 20px;"><h2>🎲 Lucky Dice</h2><div id="num" style="font-size:64px;font-weight:900;margin:24px 0;color:#00e701;">6</div><button onclick="var r=Math.floor(Math.random()*6)+1;document.getElementById(\'num\').textContent=r;" style="padding:12px 28px;border:none;border-radius:12px;background:#00e701;color:#000;font-weight:900;font-size:16px;cursor:pointer;">Roll Dice</button></body></html>',
-        createdAt: Date.now()
-      };
-      var games = getCustomGames();
-      games.unshift(gameObj);
-      saveCustomGames(games);
-      suppressNextGameSnapshot = true;
-      if (isCloudSync && fbRtdb) {
-        fbRtdb.ref('betx/games/' + id).set(gameObj).catch(function () { suppressNextGameSnapshot = false; });
-      }
-      showToast('Added sample game "Lucky Dice"!', 'success');
-      renderAdminPanel();
-    }
-
-    function syncLiveNow() {
-      if (!isCloudSync || !fbRtdb) {
-        showToast('Replace YOUR_API_KEY in FIREBASE_CONFIG to enable live cloud sync.', 'warning');
-        return;
-      }
-      Promise.all([
-        fbRtdb.ref('users').once('value').catch(function () { return null; }),
-        fbRtdb.ref('betx/games').once('value').catch(function () { return null; }),
-        fbRtdb.ref('betx/categories').once('value').catch(function () { return null; }),
-        fbRtdb.ref('pendingRequests').once('value').catch(function () { return null; })
-      ]).then(function (results) {
-        var uSnap = results[0], gSnap = results[1], cSnap = results[2], rSnap = results[3];
-        if (!uSnap && !gSnap && !cSnap && !rSnap) {
-          showToast('Sync failed. Check Firebase config & rules.', 'error');
-          return;
-        }
-        if (uSnap && uSnap.val && typeof uSnap.val() === 'object') saveAllUsersMap(uSnap.val());
-        if (cSnap && Array.isArray(cSnap.val()) && cSnap.val().length > 0) {
-          saveGameCategories(cSnap.val().map(normalizeCategoryLabel));
-        }
-        if (gSnap && gSnap.val && typeof gSnap.val() === 'object') {
-          var gVal = gSnap.val();
-          var gArr = Object.keys(gVal).map(function (k) { return normalizeFirebaseGame(k, gVal[k]); });
-          saveCustomGames(gArr);
-        }
-        if (rSnap && rSnap.val && typeof rSnap.val() === 'object') {
-          var rVal = rSnap.val();
-          var rArr = Object.keys(rVal).map(function (k) {
-            return Object.assign({ id: k }, rVal[k] || {});
-          }).sort(function (a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); });
-          savePendingQueue(rArr);
-        }
-        renderAdminPanel();
-        showToast('Synced with Firebase Realtime Database!', 'success');
-      });
-    }
-
-    function adminAddGateway() {
-      var nameEl = document.getElementById('adm-gw-name');
-      var upiEl = document.getElementById('adm-gw-upi');
-      var name = String(nameEl ? nameEl.value : '').trim();
-      var upi = String(upiEl ? upiEl.value : '').trim();
-      if (!name || !upi) {
-        showToast('Enter a gateway name and UPI ID / Account No.', 'error');
-        return;
-      }
-      var gw = { id: 'gw_' + Date.now(), name: name, upi: upi, qr: pendingGwQrData || '', active: true, createdAt: Date.now() };
-      var list = getPaymentGateways();
-      list.unshift(gw);
-      savePaymentGateways(list);
-      if (isCloudSync && fbRtdb) fbRtdb.ref('paymentGateways/' + gw.id).set(gw).catch(function () {});
-      if (nameEl) nameEl.value = '';
-      if (upiEl) upiEl.value = '';
-      clearGwQr();
-      showToast('Added gateway "' + name + '"!', 'success');
-      renderAdminPanel();
-    }
-
-    function adminToggleGateway(idx) {
-      var list = getPaymentGateways();
-      var gw = list[idx];
-      if (!gw) return;
-      gw.active = !gw.active;
-      savePaymentGateways(list);
-      if (isCloudSync && fbRtdb && gw.id) fbRtdb.ref('paymentGateways/' + gw.id).update({ active: gw.active }).catch(function () {});
-      renderAdminPanel();
-    }
-
-    function adminDeleteGateway(idx) {
-      var list = getPaymentGateways();
-      var gw = list[idx];
-      if (!gw) return;
-      list.splice(idx, 1);
-      savePaymentGateways(list);
-      if (isCloudSync && fbRtdb && gw.id) fbRtdb.ref('paymentGateways/' + gw.id).remove().catch(function () {});
-      showToast('Deleted gateway "' + (gw.name || '') + '".', 'warning');
-      renderAdminPanel();
-    }
-
-    function toggleSidebar() {
-      var sb = document.getElementById('admin-sidebar');
-      var bd = document.getElementById('sidebar-backdrop');
-      if (!sb || !bd) return;
-      var isHidden = sb.classList.contains('-translate-x-full');
-      sb.classList.toggle('-translate-x-full', !isHidden);
-      bd.classList.toggle('hidden', !isHidden);
-    }
-
-    function switchAdminTab(tab) {
-      var tabs = ['requests', 'users', 'balance', 'games', 'settings'];
-      for (var i = 0; i < tabs.length; i++) {
-        var t = tabs[i];
-        var btn = document.getElementById('admtab-' + t);
-        var panel = document.getElementById('adm-panel-' + t);
-        if (btn) {
-          btn.className = (t === tab)
-            ? 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#1677ff] text-white shadow-sm transition-colors'
-            : 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted hover:bg-[#1c2a3a] transition-colors';
-        }
-        if (panel) panel.classList.toggle('hidden', t !== tab);
-      }
-      var sb = document.getElementById('admin-sidebar');
-      var bd = document.getElementById('sidebar-backdrop');
-      if (sb && window.innerWidth < 768) {
-        sb.classList.add('-translate-x-full');
-        if (bd) bd.classList.add('hidden');
-      }
-      renderAdminPanel();
-    }
-
-    function renderAdminPanel() {
-      var usersMap = getAllUsersMap();
-      var userKeys = Object.keys(usersMap);
-      var queue = getPendingQueue();
-      var pendingDeps = queue.filter(function (q) { return q.type === 'Deposit' && q.status === 'Pending'; });
-      var pendingWds = queue.filter(function (q) { return q.type === 'Withdraw' && q.status === 'Pending'; });
-
-      var totalBal = 0;
-      userKeys.forEach(function (k) {
-        var u = usersMap[k] || {};
-        var st = {};
-        try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {}
-        totalBal += Number(st.balance != null ? st.balance : (u.balance || 0));
-      });
-
-      var su = document.getElementById('adm-stat-users');
-      var sd = document.getElementById('adm-stat-deps');
-      var sw = document.getElementById('adm-stat-wds');
-      var sb = document.getElementById('adm-stat-totalbal');
-      if (su) su.textContent = String(userKeys.length);
-      if (sd) sd.textContent = String(pendingDeps.length);
-      if (sw) sw.textContent = String(pendingWds.length);
-      if (sb) sb.textContent = fmtINR(totalBal);
-
-      var emptyBanner = document.getElementById('adm-empty-banner');
-      if (emptyBanner) emptyBanner.classList.toggle('hidden', userKeys.length > 0 || queue.length > 0);
-
-      var reqEl = document.getElementById('adm-panel-requests');
-      if (reqEl) {
-        if (queue.length === 0) {
-          reqEl.innerHTML = '<div class="text-center text-xs text-bx-muted py-10 bg-[#16202c] rounded-2xl border border-[#243447]">No pending deposits or withdrawals right now.</div>';
-        } else {
-          reqEl.innerHTML = queue.map(function (q, idx) {
-            var isPending = q.status === 'Pending';
-            var badgeCls = isPending ? 'text-amber-400' : (q.status === 'Completed' ? 'text-[#00e701]' : 'text-red-400');
-            return '<div class="p-4 rounded-2xl bg-[#16202c] border border-[#243447] space-y-2">' +
-              '<div class="flex items-center justify-between text-xs">' +
-                '<span class="font-extrabold text-white">' + escHtml(q.type || 'Request') + ' • ' + escHtml(q.username || 'User') + '</span>' +
-                '<span class="font-bold ' + badgeCls + '">' + escHtml(q.status || 'Pending') + '</span>' +
-              '</div>' +
-              '<div class="flex items-center justify-between text-xs text-bx-muted">' +
-                '<span>Amount: <strong class="text-white">' + fmtINR(q.amount || 0) + '</strong></span>' +
-                '<span class="truncate max-w-[180px]">' + escHtml(q.ref || q.utr || q.dest || '') + '</span>' +
-              '</div>' +
-              (isPending ? (
-                '<div class="grid grid-cols-2 gap-2 pt-2">' +
-                  '<button type="button" onclick="adminHandleRequest(' + idx + ', \'approve\')" class="py-2 rounded-xl bg-[#00e701] text-black text-xs font-black">Approve</button>' +
-                  '<button type="button" onclick="adminHandleRequest(' + idx + ', \'reject\')" class="py-2 rounded-xl bg-red-600/80 text-white text-xs font-black">Reject</button>' +
-                '</div>'
-              ) : '') +
-            '</div>';
-          }).join('');
-        }
-      }
-
-      var usersEl = document.getElementById('adm-panel-users');
-      if (usersEl) {
-        var searchVal = String(window._admUserSearch || '').trim().toLowerCase();
-        var filteredKeys = userKeys.filter(function (k) {
-          var u = usersMap[k] || {};
-          var uname = String(u.username || k).toLowerCase();
-          var ref = String(u.referralCode || '').toLowerCase();
-          return !searchVal || uname.indexOf(searchVal) !== -1 || ref.indexOf(searchVal) !== -1;
-        });
-        var searchBarHtml = '<div class="mb-2.5">' +
-          '<input type="text" placeholder="Search username or referral code..." value="' + escHtml(window._admUserSearch || '') + '" oninput="window._admUserSearch=this.value;renderAdminPanel()" class="w-full px-3 py-2.5 rounded-xl bg-[#16202c] border border-[#243447] text-xs font-bold text-white focus:outline-none focus:border-[#1677ff]" />' +
-        '</div>';
-        if (filteredKeys.length === 0) {
-          usersEl.innerHTML = searchBarHtml + '<div class="text-center text-xs text-bx-muted py-10 bg-[#16202c] rounded-2xl border border-[#243447]">No matching users found.</div>';
-        } else {
-          usersEl.innerHTML = searchBarHtml + filteredKeys.map(function (k) {
-            var u = usersMap[k] || {};
-            var st = {};
-            try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {}
-            var bal = Number(st.balance != null ? st.balance : (u.balance || 0));
-            var isBanned = !!u.banned;
-            var banBtn = isBanned
-              ? '<button type="button" onclick="adminToggleBan(\'' + escHtml(k) + '\')" class="px-2 py-1 rounded-lg bg-[#00e701]/20 text-[#00e701] text-[10px] font-bold">Unban</button>'
-              : '<button type="button" onclick="adminToggleBan(\'' + escHtml(k) + '\')" class="px-2 py-1 rounded-lg bg-red-600/20 text-red-400 text-[10px] font-bold">Ban</button>';
-            return '<div class="p-3.5 rounded-2xl bg-[#16202c] border ' + (isBanned ? 'border-red-500/50' : 'border-[#243447]') + ' flex items-center justify-between gap-2">' +
-              '<div class="min-w-0">' +
-                '<div class="flex items-center gap-1.5">' +
-                  '<span class="text-xs font-extrabold text-white truncate">' + escHtml(u.username || k) + '</span>' +
-                  (isBanned ? '<span class="px-1.5 py-0.5 rounded bg-red-600/30 text-red-300 text-[9px] font-bold">BANNED</span>' : '') +
-                '</div>' +
-                '<div class="text-[11px] text-bx-muted">Ref: <span class="text-[#1677ff] font-semibold">' + escHtml(u.referralCode || st.referralCode || '—') + '</span></div>' +
-              '</div>' +
-              '<div class="flex items-center gap-2 shrink-0">' +
-                '<div class="text-xs font-black text-[#00e701] tabular-nums mr-1">' + fmtINR(bal) + '</div>' +
-                '<button type="button" onclick="adminRenameUser(\'' + escHtml(k) + '\')" class="px-2 py-1 rounded-lg bg-[#1c2a3a] border border-[#243447] text-white text-[10px] font-bold">Rename</button>' +
-                banBtn +
-              '</div>' +
-            '</div>';
-          }).join('');
-        }
-      }
-
-      var gamesEl = document.getElementById('adm-games-list');
-      if (gamesEl) {
-        renderCategorySelect();
-        renderRiskControlUI();
-        var games = getCustomGames();
-        if (games.length === 0) {
-          gamesEl.innerHTML = '<div class="text-center text-xs text-bx-muted py-6 bg-[#16202c] rounded-2xl border border-[#243447]">No custom HTML games added yet.</div>';
-        } else {
-          gamesEl.innerHTML = games.map(function (g, idx) {
-            var isLive = g.active !== false;
-            var displayTitle = g.name || g.title || g.id || 'Game';
-            var displayIcon = g.icon || g.glyph || '🎮';
-            var thumb = g.logo
-              ? '<img src="' + g.logo + '" alt="' + escHtml(displayTitle) + '" class="w-9 h-9 rounded-lg object-cover border border-[#243447]" />'
-              : '<span class="text-xl">' + escHtml(displayIcon) + '</span>';
-            var statusBtn = isLive
-              ? '<button type="button" onclick="adminToggleGame(' + idx + ')" class="px-2 py-1.5 rounded-lg bg-[#00e701]/20 text-[#00e701] text-[10px] font-bold">LIVE</button>'
-              : '<button type="button" onclick="adminToggleGame(' + idx + ')" class="px-2 py-1.5 rounded-lg bg-slate-700 text-slate-300 text-[10px] font-bold">OFF</button>';
-            return '<div class="p-3.5 rounded-2xl bg-[#16202c] border ' + (isLive ? 'border-[#243447]' : 'border-slate-700 opacity-75') + ' flex items-center justify-between gap-2">' +
-              '<div class="flex items-center gap-2.5 min-w-0">' +
-                thumb +
-                '<div class="min-w-0">' +
-                  '<div class="text-xs font-extrabold text-white truncate">' + escHtml(displayTitle) + '</div>' +
-                  '<div class="text-[10px] font-semibold text-bx-muted">' + escHtml(normalizeCategoryLabel(g.category)) + '</div>' +
-                '</div>' +
-              '</div>' +
-              '<div class="flex items-center gap-1.5 shrink-0">' +
-                statusBtn +
-                '<button type="button" onclick="adminEditGame(' + idx + ')" class="px-2 py-1.5 rounded-lg bg-[#1c2a3a] border border-[#243447] text-white text-[10px] font-bold">Edit</button>' +
-                '<button type="button" onclick="previewGame(' + idx + ')" class="px-2.5 py-1.5 rounded-lg bg-[#1677ff] text-white text-[10px] font-bold">Play</button>' +
-                '<button type="button" onclick="adminDeleteGame(' + idx + ')" class="px-2.5 py-1.5 rounded-lg bg-red-600/80 text-white text-[10px] font-bold">Del</button>' +
-              '</div>' +
-            '</div>';
-          }).join('');
-        }
-      }
-
-      var gcEl = document.getElementById('adm-giftcodes-list');
-      if (gcEl) {
-        var codes = getGiftCodes();
-        gcEl.innerHTML = codes.length === 0
-          ? '<div class="text-center text-[11px] text-bx-muted py-3">No gift codes created yet.</div>'
-          : codes.map(function (c, idx) {
-              return '<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs">' +
-                '<div><span class="font-black text-[#00e701]">' + escHtml(c.code) + '</span> <span class="text-bx-muted">• ' + fmtINR(c.amount) + '</span></div>' +
-                '<button type="button" onclick="adminDeleteGiftCode(' + idx + ')" class="text-[11px] font-bold text-red-400 hover:text-red-300">Delete</button>' +
-              '</div>';
-            }).join('');
-      }
-
-      var setObj = {};
-      try { setObj = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) {}
-      var upiEl = document.getElementById('adm-set-upi');
-      var minDepEl = document.getElementById('adm-set-mindep');
-      var refPctEl = document.getElementById('adm-set-refpct');
-      if (upiEl && !upiEl.value && setObj.upi) upiEl.value = setObj.upi;
-      if (minDepEl && setObj.minDeposit != null) minDepEl.value = setObj.minDeposit;
-      if (refPctEl && setObj.referralPct != null) refPctEl.value = setObj.referralPct;
-
-      var appDep = 0, appWd = 0;
-      queue.forEach(function (q) {
-        if (q.status === 'Completed') {
-          if (q.type === 'Deposit') appDep += Number(q.amount || 0);
-          else if (q.type === 'Withdraw') appWd += Number(q.amount || 0);
-        }
-      });
-      var adEl = document.getElementById('adm-stat-appdep');
-      var awEl = document.getElementById('adm-stat-appwd');
-      var pfEl = document.getElementById('adm-stat-profit');
-      if (adEl) adEl.textContent = fmtINR(appDep);
-      if (awEl) awEl.textContent = fmtINR(appWd);
-      if (pfEl) pfEl.textContent = fmtINR(appDep - appWd);
-
-      var annObj = {};
-      try { annObj = JSON.parse(localStorage.getItem(ANN_KEY) || '{}'); } catch (e) {}
-      var annTextEl = document.getElementById('adm-ann-text');
-      var annBtn = document.getElementById('adm-ann-toggle');
-      if (annTextEl && !annTextEl.value && annObj.text) annTextEl.value = annObj.text;
-      if (annBtn) {
-        annBtn.textContent = annObj.active ? 'LIVE' : 'OFF';
-        annBtn.className = annObj.active
-          ? 'px-2.5 py-1 rounded-full bg-[#00e701]/20 text-[#00e701] text-[10px] font-bold'
-          : 'px-2.5 py-1 rounded-full bg-slate-700 text-slate-300 text-[10px] font-bold';
-      }
-
-      var maintBtn = document.getElementById('adm-maint-btn');
-      if (maintBtn) {
-        var isMaint = !!setObj.maintenance;
-        maintBtn.textContent = isMaint ? 'ON' : 'OFF';
-        maintBtn.className = isMaint
-          ? 'shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 text-black text-xs font-black'
-          : 'shrink-0 px-3.5 py-2 rounded-xl bg-slate-700 text-slate-200 text-xs font-black';
-      }
-
-      var gwEl = document.getElementById('adm-gateways-list');
-      if (gwEl) {
-        var gws = getPaymentGateways();
-        gwEl.innerHTML = gws.length === 0
-          ? '<div class="text-center text-[11px] text-bx-muted py-3">No payment gateways added yet.</div>'
-          : gws.map(function (g, idx) {
-              var qrThumb = g.qr ? '<img src="' + g.qr + '" alt="QR" class="w-9 h-9 rounded-lg object-cover border border-[#243447]" />' : '<span class="text-lg">💳</span>';
-              var statusBtn = g.active
-                ? '<button type="button" onclick="adminToggleGateway(' + idx + ')" class="px-2 py-1 rounded-lg bg-[#00e701]/20 text-[#00e701] text-[10px] font-bold">ON</button>'
-                : '<button type="button" onclick="adminToggleGateway(' + idx + ')" class="px-2 py-1 rounded-lg bg-slate-700 text-slate-300 text-[10px] font-bold">OFF</button>';
-              return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs">' +
-                '<div class="flex items-center gap-2.5 min-w-0">' + qrThumb + '<div class="min-w-0"><div class="font-extrabold text-white truncate">' + escHtml(g.name) + '</div><div class="text-[11px] text-bx-muted truncate">' + escHtml(g.upi) + '</div></div></div>' +
-                '<div class="flex items-center gap-1.5 shrink-0">' + statusBtn + '<button type="button" onclick="adminDeleteGateway(' + idx + ')" class="text-[11px] font-bold text-red-400 hover:text-red-300 px-1">Delete</button></div>' +
-              '</div>';
-            }).join('');
-      }
-
-      var auditEl = document.getElementById('adm-audit-list');
-      if (auditEl) {
-        var logs = getAuditLog();
-        auditEl.innerHTML = logs.length === 0
-          ? '<div class="text-center text-[11px] text-bx-muted py-3">No activity logged yet.</div>'
-          : logs.map(function (l) {
-              var timeStr = new Date(l.ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              return '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px]"><div class="min-w-0 truncate"><strong class="text-white">' + escHtml(l.action || 'Action') + ':</strong> <span class="text-bx-muted">' + escHtml(l.detail || '') + '</span></div><span class="shrink-0 text-[10px] text-bx-muted tabular-nums">' + timeStr + '</span></div>';
-            }).join('');
-      }
-    }
-
-    function adminAddGiftCode() {
-      var codeEl = document.getElementById('adm-gc-code');
-      var amtEl = document.getElementById('adm-gc-amt');
-      var code = String(codeEl ? codeEl.value : '').trim().toUpperCase();
-      var amt = Number(amtEl ? amtEl.value : 0);
-      if (!code || !amt || amt <= 0) { showToast('Enter a valid gift code and amount.', 'error'); return; }
-      var codes = getGiftCodes();
-      codes.unshift({ code: code, amount: amt, createdAt: Date.now() });
-      saveGiftCodes(codes);
-      if (isCloudSync && fbRtdb) fbRtdb.ref('giftCodes/' + code).set({ code: code, amount: amt, active: true }).catch(function () {});
-      if (codeEl) codeEl.value = '';
-      if (amtEl) amtEl.value = '';
-      addAuditEntry('Created Gift Code', code + ' • ' + fmtINR(amt));
-      showToast('Gift code ' + code + ' created!', 'success');
-      renderAdminPanel();
-    }
-
-    function adminDeleteGiftCode(idx) {
-      var codes = getGiftCodes();
-      var target = codes[idx];
-      if (!target) return;
-      codes.splice(idx, 1);
-      saveGiftCodes(codes);
-      if (isCloudSync && fbRtdb && target.code) fbRtdb.ref('giftCodes/' + target.code).remove().catch(function () {});
-      showToast('Deleted gift code ' + target.code, 'warning');
-      renderAdminPanel();
-    }
-
-    function adminSaveSettings() {
-      var upi = String((document.getElementById('adm-set-upi') || {}).value || '').trim();
-      var minDeposit = Number((document.getElementById('adm-set-mindep') || {}).value || 100);
-      var referralPct = Number((document.getElementById('adm-set-refpct') || {}).value || 10);
-      var prev = {};
-      try { prev = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) {}
-      var settings = Object.assign({}, prev, { upi: upi, minDeposit: minDeposit, referralPct: referralPct, updatedAt: Date.now() });
-      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
-      if (isCloudSync && fbRtdb) fbRtdb.ref('settings').set(settings).catch(function () {});
-      addAuditEntry('Saved Settings', 'MinDep ' + fmtINR(minDeposit) + ' • Ref ' + referralPct + '%');
-      showToast('Settings saved!', 'success');
-    }
-
-    function adminSaveAnnouncement() {
-      var text = String((document.getElementById('adm-ann-text') || {}).value || '').trim();
-      if (!text) { showToast('Enter an announcement message.', 'error'); return; }
-      var ann = { text: text, active: true, updatedAt: Date.now() };
-      try { localStorage.setItem(ANN_KEY, JSON.stringify(ann)); } catch (e) {}
-      if (isCloudSync && fbRtdb) fbRtdb.ref('announcement').set(ann).catch(function () {});
-      addAuditEntry('Announcement Pushed', text);
-      showToast('Announcement pushed live!', 'success');
-      renderAdminPanel();
-    }
-
-    function adminToggleAnnouncement() {
-      var ann = {};
-      try { ann = JSON.parse(localStorage.getItem(ANN_KEY) || '{}'); } catch (e) {}
-      ann.active = !ann.active;
-      ann.updatedAt = Date.now();
-      try { localStorage.setItem(ANN_KEY, JSON.stringify(ann)); } catch (e) {}
-      if (isCloudSync && fbRtdb) fbRtdb.ref('announcement').set(ann).catch(function () {});
-      showToast(ann.active ? 'Announcement is now LIVE!' : 'Announcement turned OFF.', ann.active ? 'success' : 'warning');
-      renderAdminPanel();
-    }
-
-    function adminToggleMaintenance() {
-      var settings = {};
-      try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) {}
-      settings.maintenance = !settings.maintenance;
-      settings.updatedAt = Date.now();
-      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
-      if (isCloudSync && fbRtdb) fbRtdb.ref('settings/maintenance').set(settings.maintenance).catch(function () {});
-      addAuditEntry('Maintenance Mode', settings.maintenance ? 'ON' : 'OFF');
-      showToast(settings.maintenance ? 'Maintenance Mode ON!' : 'Maintenance Mode OFF — Site is Live!', settings.maintenance ? 'warning' : 'success');
-      renderAdminPanel();
-    }
-
-    function adminToggleGame(idx) {
-      var games = getCustomGames();
-      var g = games[idx];
-      if (!g) return;
-      var nextState = (g.active === false);
-      g.active = nextState;
-      g.enabled = nextState;
-      saveCustomGames(games);
-      suppressNextGameSnapshot = true;
-      if (isCloudSync && fbRtdb && g.id) {
-        fbRtdb.ref('betx/games/' + g.id).update({ active: nextState, enabled: nextState }).catch(function () { suppressNextGameSnapshot = false; });
-      }
-      showToast((g.name || g.title || 'Game') + (nextState ? ' is now LIVE.' : ' is now HIDDEN.'), 'success');
-      renderAdminPanel();
-    }
-
-    function getRiskControl() {
-      var def = { rtp: 96, minBet: 10, maxBet: 10000, maxWin: 50000, mode: 'normal', frozen: false };
-      try {
-        var raw = localStorage.getItem(RISK_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') return Object.assign({}, def, parsed);
-        }
-      } catch (e) {}
-      return def;
-    }
-
-    function renderRiskControlUI() {
-      var targetEl = document.getElementById('adm-risk-target');
-      var target = targetEl ? targetEl.value : 'global';
-      if (targetEl) {
-        var games = getCustomGames();
-        var opts = '<option value="global">🌐 All Games (Global Default)</option>' + games.map(function (g) {
-          return '<option value="' + escHtml(g.id) + '">🎮 ' + escHtml(g.name || g.title || 'Game') + '</option>';
-        }).join('');
-        if (targetEl.dataset.lastCount !== String(games.length)) {
-          targetEl.innerHTML = opts;
-          targetEl.dataset.lastCount = String(games.length);
-          targetEl.value = (target && (target === 'global' || games.some(function (g) { return g.id === target; }))) ? target : 'global';
-          target = targetEl.value;
-        }
-      }
-      var rc = getRiskControl();
-      var activeCfg = (target !== 'global' && rc.perGame && rc.perGame[target]) ? Object.assign({}, rc, rc.perGame[target]) : rc;
-      if (document.getElementById('adm-risk-rtp')) document.getElementById('adm-risk-rtp').value = activeCfg.rtp;
-      if (document.getElementById('adm-risk-minbet')) document.getElementById('adm-risk-minbet').value = activeCfg.minBet;
-      if (document.getElementById('adm-risk-maxbet')) document.getElementById('adm-risk-maxbet').value = activeCfg.maxBet;
-      if (document.getElementById('adm-risk-maxwin')) document.getElementById('adm-risk-maxwin').value = activeCfg.maxWin;
-      if (document.getElementById('adm-risk-mode')) document.getElementById('adm-risk-mode').value = activeCfg.mode || 'normal';
-      var statusEl = document.getElementById('adm-risk-status');
-      var freezeBtn = document.getElementById('adm-risk-freeze-btn');
-      if (statusEl) {
-        statusEl.textContent = rc.frozen ? 'FROZEN' : 'ACTIVE';
-        statusEl.className = rc.frozen ? 'px-2 py-0.5 rounded-full bg-red-600/30 text-red-300 text-[10px] font-bold' : 'px-2 py-0.5 rounded-full bg-[#00e701]/20 text-[#00e701] text-[10px] font-bold';
-      }
-      if (freezeBtn) {
-        freezeBtn.textContent = rc.frozen ? 'Resume All Games' : 'Freeze All Games';
-        freezeBtn.className = rc.frozen ? 'flex-1 py-2 rounded-xl bg-[#00e701]/20 border border-[#00e701]/50 text-[#00e701] text-xs font-black' : 'flex-1 py-2 rounded-xl bg-red-600/20 border border-red-500/50 text-red-300 text-xs font-black';
-      }
-    }
-
-    function adminSaveRiskControl() {
-      var prev = getRiskControl();
-      var target = String((document.getElementById('adm-risk-target') || {}).value || 'global');
-      var ruleObj = {
-        rtp: Math.min(99, Math.max(1, Number((document.getElementById('adm-risk-rtp') || {}).value || 96))),
-        minBet: Math.max(1, Number((document.getElementById('adm-risk-minbet') || {}).value || 10)),
-        maxBet: Math.max(1, Number((document.getElementById('adm-risk-maxbet') || {}).value || 10000)),
-        maxWin: Math.max(1, Number((document.getElementById('adm-risk-maxwin') || {}).value || 50000)),
-        mode: String((document.getElementById('adm-risk-mode') || {}).value || 'normal'),
-        updatedAt: Date.now()
-      };
-      var rc = Object.assign({}, prev, { perGame: prev.perGame && typeof prev.perGame === 'object' ? prev.perGame : {} });
-      if (target === 'global') Object.assign(rc, ruleObj, { frozen: !!prev.frozen });
-      else rc.perGame[target] = ruleObj;
-      try { localStorage.setItem(RISK_KEY, JSON.stringify(rc)); } catch (e) {}
-      if (isCloudSync && fbRtdb) fbRtdb.ref('riskControl').set(rc).catch(function () {});
-      renderRiskControlUI();
-      showToast(target === 'global' ? 'Global risk rules saved!' : 'Game-specific risk rules saved!', 'success');
-    }
-
-    function adminToggleFreeze() {
-      var rc = getRiskControl();
-      rc.frozen = !rc.frozen;
-      rc.updatedAt = Date.now();
-      try { localStorage.setItem(RISK_KEY, JSON.stringify(rc)); } catch (e) {}
-      if (isCloudSync && fbRtdb) fbRtdb.ref('riskControl').set(rc).catch(function () {});
-      renderRiskControlUI();
-      showToast(rc.frozen ? 'All games FROZEN!' : 'All games RESUMED!', rc.frozen ? 'warning' : 'success');
-    }
-
-    function previewGame(idx) {
-      var g = getCustomGames()[idx];
-      if (!g) return;
-      document.getElementById('game-preview-title').textContent = (g.icon || g.glyph || '🎮') + ' ' + (g.name || g.title || 'Game Preview');
-      document.getElementById('game-preview-frame').srcdoc = g.html || g.customHtml || '';
-      document.getElementById('game-preview-modal').classList.remove('hidden');
-    }
-
-    function closeGamePreview() {
-      document.getElementById('game-preview-frame').srcdoc = '';
-      document.getElementById('game-preview-modal').classList.add('hidden');
+    function renderCategorySelect() {
+      var sel = document.getElementById('adm-game-cat'), cats = getGameCategories();
+      if (sel) { var cur = sel.value; sel.innerHTML = cats.map(function (c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join(''); if (cur && cats.indexOf(cur) !== -1) sel.value = cur; }
+      document.getElementById('adm-cat-chips').innerHTML = cats.map(function (c, i) { return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0d1520] border border-[#243447] text-[10px] font-bold text-white">' + escHtml(c) + '<button type="button" onclick="adminDeleteCategory(' + i + ')" class="text-red-400 font-black ml-0.5">×</button></span>'; }).join('');
     }
 
     function adminAddGame() {
-      var nameEl = document.getElementById('adm-game-name');
-      var catEl = document.getElementById('adm-game-cat');
-      var iconEl = document.getElementById('adm-game-icon');
-      var htmlEl = document.getElementById('adm-game-html');
-      var name = String(nameEl ? nameEl.value : '').trim();
-      var category = normalizeCategoryLabel(catEl ? catEl.value : 'Originals');
-      var icon = String(iconEl ? iconEl.value : '🎮').trim() || '🎮';
-      var html = String(htmlEl ? htmlEl.value : '').trim();
-      if (!name || !html) { showToast('Enter a game name and paste the HTML code.', 'error'); return; }
+      var name = String(document.getElementById('adm-game-name').value || '').trim();
+      var category = String(document.getElementById('adm-game-cat').value || 'Originals');
+      var icon = String(document.getElementById('adm-game-icon').value || '🎮').trim() || '🎮';
+      var html = String(document.getElementById('adm-game-html').value || '').trim();
+      if (!name || !html) { showToast('Enter a game name and HTML code.', 'error'); return; }
       var id = 'game_' + Date.now();
       var gameObj = { id: id, name: name, title: name, category: category, icon: icon, glyph: icon, logo: pendingGameLogoData || '', active: true, enabled: true, html: html, customHtml: html, createdAt: Date.now() };
-      var games = getCustomGames();
-      games.unshift(gameObj);
-      saveCustomGames(games);
-      suppressNextGameSnapshot = true;
+      var games = getCustomGames(); games.unshift(gameObj); saveCustomGames(games); suppressNextGameSnapshot = true;
+      if (isCloudSync && fbRtdb) {
+        fbRtdb.ref('betx/games/' + id).set(gameObj).then(function () {
+          showToast('Published "' + name + '" to Firebase!', 'success');
+        }).catch(function (err) {
+          suppressNextGameSnapshot = false;
+          showToast('Firebase write failed: ' + (err && err.message ? err.message : 'check rules'), 'error');
+        });
+      } else {
+        showToast('Saved locally (Live Sync OFF).', 'warning');
+      }
+      document.getElementById('adm-game-name').value = ''; document.getElementById('adm-game-html').value = ''; clearGameLogo();
+      addAuditEntry('Added Game', name + ' (' + category + ')'); renderAdminPanel();
+    }
+    function adminAddSampleGame() {
+      var id = 'sample_dice_' + Date.now(), html = '<!DOCTYPE html><html><body style="background:#0d1520;color:#fff;font-family:sans-serif;text-align:center;padding:40px 20px;"><h2>🎲 Lucky Dice</h2><div id="num" style="font-size:64px;font-weight:900;margin:24px 0;color:#00e701;">6</div><button onclick="document.getElementById(\'num\').textContent=Math.floor(Math.random()*6)+1;" style="padding:12px 28px;border:none;border-radius:12px;background:#00e701;color:#000;font-weight:900;font-size:16px;cursor:pointer;">Roll Dice</button></body></html>';
+      var gameObj = { id: id, name: 'Lucky Dice', title: 'Lucky Dice', category: 'Originals', icon: '🎲', glyph: '🎲', logo: '', active: true, enabled: true, html: html, customHtml: html, createdAt: Date.now() };
+      var games = getCustomGames(); games.unshift(gameObj); saveCustomGames(games); suppressNextGameSnapshot = true;
       if (isCloudSync && fbRtdb) fbRtdb.ref('betx/games/' + id).set(gameObj).catch(function () { suppressNextGameSnapshot = false; });
-      if (nameEl) nameEl.value = '';
-      if (htmlEl) htmlEl.value = '';
-      clearGameLogo();
-      addAuditEntry('Added Game', name + ' (' + category + ')');
-      showToast('Game "' + name + '" saved!', 'success');
-      renderAdminPanel();
+      showToast('Added sample game!', 'success'); renderAdminPanel();
     }
-
-    function adminDeleteGame(idx) {
-      var games = getCustomGames();
-      var target = games[idx];
-      if (!target) return;
-      games.splice(idx, 1);
-      saveCustomGames(games);
-      suppressNextGameSnapshot = true;
-      if (isCloudSync && fbRtdb && target.id) fbRtdb.ref('betx/games/' + target.id).remove().catch(function () { suppressNextGameSnapshot = false; });
-      showToast('Deleted "' + (target.name || target.title || 'game') + '".', 'warning');
-      renderAdminPanel();
-    }
-
-    function adminDeleteAllGames() {
-      if (getCustomGames().length === 0) { showToast('No games to delete.', 'warning'); return; }
-      saveCustomGames([]);
-      suppressNextGameSnapshot = true;
-      if (isCloudSync && fbRtdb) fbRtdb.ref('betx/games').remove().catch(function () { suppressNextGameSnapshot = false; });
-      showToast('All games deleted from Admin & Firebase!', 'warning');
-      renderAdminPanel();
-    }
-
-    function adminRestoreUserGames() {
-      var userDefaults = getDefaultGamesList();
-      var games = getCustomGames();
-      var added = 0;
-      userDefaults.forEach(function (dg) {
-        if (!games.some(function (g) { return g.id === dg.id; })) {
-          games.push(dg);
-          added++;
-          if (isCloudSync && fbRtdb) fbRtdb.ref('betx/games/' + dg.id).set(dg).catch(function () {});
-        }
-      });
-      saveCustomGames(games);
-      showToast(added > 0 ? ('Loaded ' + added + ' User Panel games!') : 'All User Panel games are already in the list.', added > 0 ? 'success' : 'warning');
-      renderAdminPanel();
-    }
-
-    function adminEditGame(idx) {
-      var g = getCustomGames()[idx];
-      if (!g) return;
-      document.getElementById('edit-game-idx').value = String(idx);
-      document.getElementById('edit-game-name').value = g.name || g.title || '';
-      document.getElementById('edit-game-icon').value = g.icon || g.glyph || '🎮';
-      document.getElementById('edit-game-html').value = g.html || g.customHtml || '';
-      pendingEditLogoData = g.logo || '';
-      var editLogoWrap = document.getElementById('edit-logo-preview-wrap');
-      var editLogoImg = document.getElementById('edit-logo-preview');
-      if (pendingEditLogoData) {
-        editLogoImg.src = pendingEditLogoData;
-        editLogoWrap.classList.remove('hidden');
-      } else {
-        editLogoImg.src = '';
-        editLogoWrap.classList.add('hidden');
-      }
-      var catEl = document.getElementById('edit-game-cat');
-      var cats = getGameCategories();
-      var currentCat = normalizeCategoryLabel(g.category);
-      if (cats.indexOf(currentCat) === -1) cats.push(currentCat);
-      catEl.innerHTML = cats.map(function (c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('');
-      catEl.value = currentCat;
-      document.getElementById('game-edit-modal').classList.remove('hidden');
-    }
-
+    function adminToggleGame(idx) { var games = getCustomGames(), g = games[idx]; if (!g) return; var next = g.active === false; g.active = next; g.enabled = next; saveCustomGames(games); suppressNextGameSnapshot = true; if (isCloudSync && fbRtdb && g.id) fbRtdb.ref('betx/games/' + g.id).update({ active: next, enabled: next }).catch(function () { suppressNextGameSnapshot = false; }); renderAdminPanel(); }
+    function adminDeleteGame(idx) { var games = getCustomGames(), t = games[idx]; if (!t) return; games.splice(idx, 1); saveCustomGames(games); suppressNextGameSnapshot = true; if (isCloudSync && fbRtdb && t.id) fbRtdb.ref('betx/games/' + t.id).remove().catch(function () { suppressNextGameSnapshot = false; }); renderAdminPanel(); }
+    function adminDeleteAllGames() { saveCustomGames([]); suppressNextGameSnapshot = true; if (isCloudSync && fbRtdb) fbRtdb.ref('betx/games').remove().catch(function () { suppressNextGameSnapshot = false; }); renderAdminPanel(); }
+    function adminRestoreUserGames() { var games = getCustomGames(), added = 0; getDefaultGamesList().forEach(function (dg) { if (!games.some(function (g) { return g.id === dg.id; })) { games.push(dg); added++; if (isCloudSync && fbRtdb) fbRtdb.ref('betx/games/' + dg.id).set(dg).catch(function () {}); } }); saveCustomGames(games); showToast(added ? 'Loaded ' + added + ' games!' : 'Already loaded.', 'success'); renderAdminPanel(); }
+    function previewGame(idx) { var g = getCustomGames()[idx]; if (!g) return; document.getElementById('game-preview-title').textContent = (g.icon || g.glyph || '🎮') + ' ' + (g.name || g.title); document.getElementById('game-preview-frame').srcdoc = g.html || g.customHtml || ''; document.getElementById('game-preview-modal').classList.remove('hidden'); }
+    function closeGamePreview() { document.getElementById('game-preview-frame').srcdoc = ''; document.getElementById('game-preview-modal').classList.add('hidden'); }
+    function adminEditGame(idx) { var g = getCustomGames()[idx]; if (!g) return; document.getElementById('edit-game-idx').value = String(idx); document.getElementById('edit-game-name').value = g.name || g.title || ''; document.getElementById('edit-game-icon').value = g.icon || g.glyph || '🎮'; document.getElementById('edit-game-html').value = g.html || g.customHtml || ''; pendingEditLogoData = g.logo || ''; if (pendingEditLogoData) { document.getElementById('edit-logo-preview').src = pendingEditLogoData; document.getElementById('edit-logo-preview-wrap').classList.remove('hidden'); } else document.getElementById('edit-logo-preview-wrap').classList.add('hidden'); var catEl = document.getElementById('edit-game-cat'), cats = getGameCategories(); if (g.category && cats.indexOf(g.category) === -1) cats.push(g.category); catEl.innerHTML = cats.map(function (c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join(''); catEl.value = g.category || cats[0]; document.getElementById('game-edit-modal').classList.remove('hidden'); }
     function closeEditGameModal() { document.getElementById('game-edit-modal').classList.add('hidden'); }
+    function saveEditGame() { var idx = Number(document.getElementById('edit-game-idx').value), games = getCustomGames(), g = games[idx]; if (!g) return; var n = document.getElementById('edit-game-name').value.trim(), c = document.getElementById('edit-game-cat').value, ic = document.getElementById('edit-game-icon').value.trim() || '🎮', h = document.getElementById('edit-game-html').value.trim(); if (!n || !h) return; Object.assign(g, { name: n, title: n, category: c, icon: ic, glyph: ic, logo: pendingEditLogoData || '', html: h, customHtml: h }); saveCustomGames(games); suppressNextGameSnapshot = true; if (isCloudSync && fbRtdb && g.id) fbRtdb.ref('betx/games/' + g.id).update({ name: n, title: n, category: c, icon: ic, glyph: ic, logo: g.logo, html: h, customHtml: h }).catch(function () { suppressNextGameSnapshot = false; }); closeEditGameModal(); renderAdminPanel(); }
 
-    function saveEditGame() {
-      var idx = Number((document.getElementById('edit-game-idx') || {}).value);
-      var games = getCustomGames();
-      var g = games[idx];
-      if (!g) return;
-      var newName = String((document.getElementById('edit-game-name') || {}).value || '').trim();
-      var newCat = normalizeCategoryLabel((document.getElementById('edit-game-cat') || {}).value || 'Originals');
-      var newIcon = String((document.getElementById('edit-game-icon') || {}).value || '🎮').trim() || '🎮';
-      var newHtml = String((document.getElementById('edit-game-html') || {}).value || '').trim();
-      if (!newName || !newHtml) { showToast('Game name and HTML code are required.', 'error'); return; }
-      g.name = newName; g.title = newName; g.category = newCat; g.icon = newIcon; g.glyph = newIcon; g.logo = pendingEditLogoData || ''; g.html = newHtml; g.customHtml = newHtml;
-      saveCustomGames(games);
-      suppressNextGameSnapshot = true;
-      if (isCloudSync && fbRtdb && g.id) {
-        fbRtdb.ref('betx/games/' + g.id).update({ name: g.name, title: g.title, category: g.category, icon: g.icon, glyph: g.glyph, logo: g.logo, html: g.html, customHtml: g.customHtml }).catch(function () { suppressNextGameSnapshot = false; });
-      }
-      closeEditGameModal();
-      showToast('Updated "' + newName + '"!', 'success');
-      renderAdminPanel();
+    function getRiskControl() { var def = { rtp: 96, minBet: 10, maxBet: 10000, maxWin: 50000, mode: 'normal', frozen: false }; try { var p = JSON.parse(localStorage.getItem(RISK_KEY) || '{}'); return p && typeof p === 'object' ? Object.assign({}, def, p) : def; } catch (e) { return def; } }
+    function renderRiskControlUI() { var te = document.getElementById('adm-risk-target'), t = te.value || 'global', gs = getCustomGames(); if (te.dataset.lastCount !== String(gs.length)) { te.innerHTML = '<option value="global">🌐 All Games</option>' + gs.map(function (g) { return '<option value="' + escHtml(g.id) + '">' + escHtml(g.name || g.title) + '</option>'; }).join(''); te.dataset.lastCount = String(gs.length); } var rc = getRiskControl(), cfg = (t !== 'global' && rc.perGame && rc.perGame[t]) ? Object.assign({}, rc, rc.perGame[t]) : rc; document.getElementById('adm-risk-rtp').value = cfg.rtp; document.getElementById('adm-risk-minbet').value = cfg.minBet; document.getElementById('adm-risk-maxbet').value = cfg.maxBet; document.getElementById('adm-risk-maxwin').value = cfg.maxWin; document.getElementById('adm-risk-mode').value = cfg.mode || 'normal'; document.getElementById('adm-risk-status').textContent = rc.frozen ? 'FROZEN' : 'ACTIVE'; document.getElementById('adm-risk-freeze-btn').textContent = rc.frozen ? 'Resume All Games' : 'Freeze All Games'; }
+    function adminSaveRiskControl() { var prev = getRiskControl(), t = document.getElementById('adm-risk-target').value || 'global', rule = { rtp: Number(document.getElementById('adm-risk-rtp').value || 96), minBet: Number(document.getElementById('adm-risk-minbet').value || 10), maxBet: Number(document.getElementById('adm-risk-maxbet').value || 10000), maxWin: Number(document.getElementById('adm-risk-maxwin').value || 50000), mode: document.getElementById('adm-risk-mode').value || 'normal', updatedAt: Date.now() }, rc = Object.assign({}, prev, { perGame: prev.perGame || {} }); if (t === 'global') Object.assign(rc, rule, { frozen: !!prev.frozen }); else rc.perGame[t] = rule; localStorage.setItem(RISK_KEY, JSON.stringify(rc)); if (isCloudSync && fbRtdb) fbRtdb.ref('riskControl').set(rc).catch(function () {}); renderRiskControlUI(); showToast('Risk rules saved!', 'success'); }
+    function adminToggleFreeze() { var rc = getRiskControl(); rc.frozen = !rc.frozen; localStorage.setItem(RISK_KEY, JSON.stringify(rc)); if (isCloudSync && fbRtdb) fbRtdb.ref('riskControl').set(rc).catch(function () {}); renderRiskControlUI(); }
+    function adminAddGateway() { var n = document.getElementById('adm-gw-name').value.trim(), u = document.getElementById('adm-gw-upi').value.trim(); if (!n || !u) return; var gw = { id: 'gw_' + Date.now(), name: n, upi: u, qr: pendingGwQrData || '', active: true, createdAt: Date.now() }, l = getPaymentGateways(); l.unshift(gw); savePaymentGateways(l); document.getElementById('adm-gw-name').value = ''; document.getElementById('adm-gw-upi').value = ''; clearGwQr(); renderAdminPanel(); }
+    function adminDeleteGateway(i) { var l = getPaymentGateways(); l.splice(i, 1); savePaymentGateways(l); renderAdminPanel(); }
+    function adminAddGiftCode() { var c = document.getElementById('adm-gc-code').value.trim().toUpperCase(), a = Number(document.getElementById('adm-gc-amt').value || 0); if (!c || !a) return; var l = getGiftCodes(); l.unshift({ code: c, amount: a, createdAt: Date.now() }); saveGiftCodes(l); document.getElementById('adm-gc-code').value = ''; document.getElementById('adm-gc-amt').value = ''; renderAdminPanel(); }
+    function adminDeleteGiftCode(i) { var l = getGiftCodes(); l.splice(i, 1); saveGiftCodes(l); renderAdminPanel(); }
+    function adminSaveSettings() { var s = { upi: document.getElementById('adm-set-upi').value.trim(), minDeposit: Number(document.getElementById('adm-set-mindep').value || 100), referralPct: Number(document.getElementById('adm-set-refpct').value || 10), updatedAt: Date.now() }; localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); if (isCloudSync && fbRtdb) fbRtdb.ref('settings').set(s).catch(function () {}); showToast('Settings saved!', 'success'); }
+    function adminSaveAnnouncement() { var t = document.getElementById('adm-ann-text').value.trim(); if (!t) return; var a = { text: t, active: true, updatedAt: Date.now() }; localStorage.setItem(ANN_KEY, JSON.stringify(a)); if (isCloudSync && fbRtdb) fbRtdb.ref('announcement').set(a).catch(function () {}); renderAdminPanel(); }
+    function adminToggleAnnouncement() { var a = {}; try { a = JSON.parse(localStorage.getItem(ANN_KEY) || '{}'); } catch (e) {} a.active = !a.active; localStorage.setItem(ANN_KEY, JSON.stringify(a)); renderAdminPanel(); }
+    function adminToggleMaintenance() { var s = {}; try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch (e) {} s.maintenance = !s.maintenance; localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); renderAdminPanel(); }
+    function toggleSidebar() { var sb = document.getElementById('admin-sidebar'), bd = document.getElementById('sidebar-backdrop'), h = sb.classList.contains('-translate-x-full'); sb.classList.toggle('-translate-x-full', !h); bd.classList.toggle('hidden', !h); }
+    function switchAdminTab(tab) { ['requests', 'users', 'balance', 'games', 'settings'].forEach(function (t) { document.getElementById('admtab-' + t).className = t === tab ? 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-[#1677ff] text-white' : 'w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-bx-muted'; document.getElementById('adm-panel-' + t).classList.toggle('hidden', t !== tab); }); if (window.innerWidth < 768) { document.getElementById('admin-sidebar').classList.add('-translate-x-full'); document.getElementById('sidebar-backdrop').classList.add('hidden'); } renderAdminPanel(); }
+
+    function renderAdminPanel() {
+      var usersMap = getAllUsersMap(), uKeys = Object.keys(usersMap), queue = getPendingQueue(), totalBal = 0;
+      uKeys.forEach(function (k) { var st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {} totalBal += Number(st.balance != null ? st.balance : (usersMap[k].balance || 0)); });
+      document.getElementById('adm-stat-users').textContent = String(uKeys.length);
+      document.getElementById('adm-stat-deps').textContent = String(queue.filter(function (q) { return q.type === 'Deposit' && q.status === 'Pending'; }).length);
+      document.getElementById('adm-stat-wds').textContent = String(queue.filter(function (q) { return q.type === 'Withdraw' && q.status === 'Pending'; }).length);
+      document.getElementById('adm-stat-totalbal').textContent = fmtINR(totalBal);
+      document.getElementById('adm-empty-banner').classList.toggle('hidden', uKeys.length > 0 || queue.length > 0);
+      document.getElementById('adm-panel-requests').innerHTML = !queue.length ? '<div class="text-center text-xs text-bx-muted py-10 bg-[#16202c] rounded-2xl border border-[#243447]">No requests.</div>' : queue.map(function (q, idx) { var p = q.status === 'Pending'; return '<div class="p-4 rounded-2xl bg-[#16202c] border border-[#243447] space-y-2"><div class="flex justify-between text-xs"><span class="font-extrabold text-white">' + escHtml(q.type) + ' • ' + escHtml(q.username) + '</span><span class="font-bold text-amber-400">' + escHtml(q.status) + '</span></div><div class="flex justify-between text-xs text-bx-muted"><span>' + fmtINR(q.amount) + '</span><span>' + escHtml(q.ref || '') + '</span></div>' + (p ? '<div class="grid grid-cols-2 gap-2 pt-2"><button type="button" onclick="adminHandleRequest(' + idx + ',\'approve\')" class="py-2 rounded-xl bg-[#00e701] text-black text-xs font-black">Approve</button><button type="button" onclick="adminHandleRequest(' + idx + ',\'reject\')" class="py-2 rounded-xl bg-red-600 text-white text-xs font-black">Reject</button></div>' : '') + '</div>'; }).join('');
+      document.getElementById('adm-panel-users').innerHTML = !uKeys.length ? '<div class="text-center text-xs text-bx-muted py-10 bg-[#16202c] rounded-2xl border border-[#243447]">No users.</div>' : uKeys.map(function (k) { var u = usersMap[k] || {}, st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {} return '<div class="p-3.5 rounded-2xl bg-[#16202c] border border-[#243447] flex justify-between items-center"><div><div class="text-xs font-extrabold text-white">' + escHtml(u.username || k) + '</div><div class="text-[11px] text-bx-muted">' + escHtml(u.referralCode || '—') + '</div></div><div class="flex items-center gap-2"><span class="text-xs font-black text-[#00e701]">' + fmtINR(st.balance != null ? st.balance : (u.balance || 0)) + '</span><button type="button" onclick="adminToggleBan(\'' + escHtml(k) + '\')" class="px-2 py-1 rounded-lg bg-red-600/20 text-red-400 text-[10px] font-bold">' + (u.banned ? 'Unban' : 'Ban') + '</button></div></div>'; }).join('');
+      renderCategorySelect(); renderRiskControlUI();
+      var gs = getCustomGames();
+      document.getElementById('adm-games-list').innerHTML = !gs.length ? '<div class="text-center text-xs text-bx-muted py-6 bg-[#16202c] rounded-2xl border border-[#243447]">No games.</div>' : gs.map(function (g, i) { var live = g.active !== false; return '<div class="p-3.5 rounded-2xl bg-[#16202c] border border-[#243447] flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl">' + escHtml(g.icon || g.glyph || '🎮') + '</span><div class="min-w-0"><div class="text-xs font-extrabold text-white truncate">' + escHtml(g.name || g.title || g.id) + '</div><div class="text-[10px] text-bx-muted">' + escHtml(g.category || 'Originals') + '</div></div></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="adminToggleGame(' + i + ')" class="px-2 py-1 rounded-lg ' + (live ? 'bg-[#00e701]/20 text-[#00e701]' : 'bg-slate-700 text-slate-300') + ' text-[10px] font-bold">' + (live ? 'LIVE' : 'OFF') + '</button><button type="button" onclick="adminEditGame(' + i + ')" class="px-2 py-1 rounded-lg bg-[#1c2a3a] text-white text-[10px] font-bold">Edit</button><button type="button" onclick="previewGame(' + i + ')" class="px-2 py-1 rounded-lg bg-[#1677ff] text-white text-[10px] font-bold">Play</button><button type="button" onclick="adminDeleteGame(' + i + ')" class="px-2 py-1 rounded-lg bg-red-600 text-white text-[10px] font-bold">Del</button></div></div>'; }).join('');
+      document.getElementById('adm-giftcodes-list').innerHTML = getGiftCodes().map(function (c, i) { return '<div class="flex justify-between px-3 py-2 rounded-xl bg-[#0d1520] text-xs"><span>' + escHtml(c.code) + ' • ' + fmtINR(c.amount) + '</span><button type="button" onclick="adminDeleteGiftCode(' + i + ')" class="text-red-400">Delete</button></div>'; }).join('');
+      document.getElementById('adm-gateways-list').innerHTML = getPaymentGateways().map(function (g, i) { return '<div class="flex justify-between px-3 py-2 rounded-xl bg-[#0d1520] text-xs"><span>' + escHtml(g.name) + ' • ' + escHtml(g.upi) + '</span><button type="button" onclick="adminDeleteGateway(' + i + ')" class="text-red-400">Delete</button></div>'; }).join('');
+      document.getElementById('adm-audit-list').innerHTML = getAuditLog().map(function (l) { return '<div class="flex justify-between px-3 py-2 rounded-xl bg-[#0d1520] text-[11px]"><span><strong>' + escHtml(l.action) + ':</strong> ' + escHtml(l.detail) + '</span><span class="text-bx-muted">' + new Date(l.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span></div>'; }).join('');
     }
+    function adminToggleBan(k) { var m = getAllUsersMap(); if (!m[k]) return; m[k].banned = !m[k].banned; saveAllUsersMap(m); if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + k).update({ banned: m[k].banned }).catch(function () {}); renderAdminPanel(); }
+    function seedDemoData() { saveAllUsersMap({ shadowrr: { username: 'shadowrr', referralCode: 'BETX-SHADOWRR', balance: 450 } }); savePendingQueue([{ id: 'dep_demo_1', type: 'Deposit', username: 'shadowrr', amount: 500, ref: 'UTR1234567890', status: 'Pending', createdAt: Date.now() }]); renderAdminPanel(); }
+    function adminHandleRequest(idx, action) { var q = getPendingQueue(), r = q[idx]; if (!r || r.status !== 'Pending') return; var k = String(r.username || '').toLowerCase(), a = Number(r.amount || 0), st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {} var cur = Number(st.balance || 0); if (action === 'approve') { r.status = 'Completed'; if (r.type === 'Deposit') cur += a; } else { r.status = 'Rejected'; if (r.type === 'Withdraw') cur += a; } st.balance = Number(cur.toFixed(2)); localStorage.setItem(STATE_PREFIX + k, JSON.stringify(st)); if (isCloudSync && fbRtdb) { fbRtdb.ref('users/' + k).update({ balance: st.balance }).catch(function () {}); if (r.id) fbRtdb.ref('pendingRequests/' + r.id).update({ status: r.status }).catch(function () {}); } savePendingQueue(q); renderAdminPanel(); }
+    function adminAdjustBalance(mode) { var u = document.getElementById('adm-bal-user').value.trim(), k = u.toLowerCase(), a = Number(document.getElementById('adm-bal-amt').value || 0); if (!k || !a) return; var st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {} var next = Number((mode === 'add' ? Number(st.balance || 0) + a : Math.max(0, Number(st.balance || 0) - a)).toFixed(2)); st.balance = next; localStorage.setItem(STATE_PREFIX + k, JSON.stringify(st)); if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + k).update({ balance: next }).catch(function () {}); addAuditEntry(mode === 'add' ? 'Added Balance' : 'Deducted Balance', u + ' • ' + fmtINR(a)); document.getElementById('adm-bal-amt').value = ''; renderAdminPanel(); }
+    function syncLiveNow() { if (!isCloudSync || !fbRtdb) { showToast('Firebase not connected.', 'warning'); return; } Promise.all([fbRtdb.ref('betx/games').once('value').catch(function () { return null; }), fbRtdb.ref('betx/categories').once('value').catch(function () { return null; })]).then(function (r) { if (r[0] && r[0].val()) saveCustomGames(Object.keys(r[0].val()).map(function (k) { return normalizeFirebaseGame(k, r[0].val()[k]); })); if (r[1] && Array.isArray(r[1].val()) && r[1].val().length) saveGameCategories(r[1].val()); renderAdminPanel(); showToast('Synced!', 'success'); }); }
 
-    function adminRenameUser(userKey) {
-      var usersMap = getAllUsersMap();
-      var u = usersMap[userKey];
-      if (!u) return;
-      var newName = prompt('Enter new username for ' + (u.username || userKey) + ':', u.username || userKey);
-      if (newName === null || !String(newName).trim()) return;
-      newName = String(newName).trim();
-      u.username = newName; usersMap[userKey] = u; saveAllUsersMap(usersMap);
-      if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + userKey).update({ username: newName }).catch(function () {});
-      showToast('Username updated to "' + newName + '"!', 'success');
-      renderAdminPanel();
-    }
-
-    function adminToggleBan(userKey) {
-      var usersMap = getAllUsersMap();
-      var u = usersMap[userKey];
-      if (!u) return;
-      u.banned = !u.banned; usersMap[userKey] = u; saveAllUsersMap(usersMap);
-      if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + userKey).update({ banned: u.banned }).catch(function () {});
-      addAuditEntry(u.banned ? 'Banned User' : 'Unbanned User', u.username || userKey);
-      showToast((u.username || userKey) + (u.banned ? ' has been BANNED.' : ' has been UNBANNED.'), u.banned ? 'warning' : 'success');
-      renderAdminPanel();
-    }
-
-    function seedDemoData() {
-      var users = {
-        shadowrr: { username: 'shadowrr', referralCode: 'BETX-SHADOWRR', balance: 450 },
-        rohan99: { username: 'rohan99', referralCode: 'BETX-ROHAN99', balance: 1200 }
-      };
-      saveAllUsersMap(users);
-      localStorage.setItem(STATE_PREFIX + 'shadowrr', JSON.stringify({ balance: 450, referralCode: 'BETX-SHADOWRR', transactions: [], betHistory: [], redeemedCodes: [] }));
-      localStorage.setItem(STATE_PREFIX + 'rohan99', JSON.stringify({ balance: 1200, referralCode: 'BETX-ROHAN99', transactions: [], betHistory: [], redeemedCodes: [] }));
-      savePendingQueue([
-        { id: 'dep_demo_1', type: 'Deposit', username: 'shadowrr', amount: 500, ref: 'UTR1234567890', status: 'Pending', createdAt: Date.now() },
-        { id: 'wd_demo_2', type: 'Withdraw', username: 'rohan99', amount: 300, ref: 'rohan@upi', status: 'Pending', createdAt: Date.now() - 1000 }
-      ]);
-      showToast('Demo users & requests loaded!', 'success');
-      renderAdminPanel();
-    }
-
-    function updateUserTransactionStatus(uKey, req, newStatus, newBal) {
-      var stKey = STATE_PREFIX + uKey;
-      var st = {};
-      try { st = JSON.parse(localStorage.getItem(stKey) || '{}'); } catch (e) {}
-      st.balance = newBal;
-      if (!Array.isArray(st.transactions)) st.transactions = [];
-      var matched = false;
-      for (var i = 0; i < st.transactions.length; i++) {
-        var t = st.transactions[i];
-        if ((req.id && t.id === req.id) || (!req.id && t.type === req.type && Number(t.amount) === Number(req.amount) && t.ref === req.ref)) {
-          t.status = newStatus; matched = true;
-        }
-      }
-      if (!matched) {
-        st.transactions.unshift({ id: req.id || ('adm_' + Date.now()), type: req.type || 'Transaction', method: req.method || 'Admin', amount: Number(req.amount || 0), ref: req.ref || '', status: newStatus, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() });
-      }
-      localStorage.setItem(stKey, JSON.stringify(st));
-      var usersMap = getAllUsersMap();
-      if (usersMap[uKey]) { usersMap[uKey].balance = newBal; saveAllUsersMap(usersMap); }
-    }
-
-    function adminHandleRequest(idx, action) {
-      var queue = getPendingQueue();
-      var req = queue[idx];
-      if (!req || req.status !== 'Pending') return;
-      var uKey = String(req.username || '').trim().toLowerCase();
-      var amt = Number(req.amount || 0);
-      if (action === 'approve') {
-        req.status = 'Completed';
-        if (uKey && amt > 0) {
-          var st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + uKey) || '{}'); } catch (e) {}
-          var usersMap = getAllUsersMap();
-          var currentBal = Number(st.balance != null ? st.balance : ((usersMap[uKey] && usersMap[uKey].balance) || 0));
-          var newBal = req.type === 'Deposit' ? Number((currentBal + amt).toFixed(2)) : currentBal;
-          if (req.type === 'Deposit') req._userCredited = true;
-          updateUserTransactionStatus(uKey, req, 'Completed', newBal);
-          if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + uKey).update({ balance: newBal, updatedAt: Date.now() }).catch(function () {});
-        }
-        if (isCloudSync && fbRtdb && req.id) fbRtdb.ref('pendingRequests/' + req.id).update({ status: 'Completed', _userCredited: !!req._userCredited }).catch(function () {});
-        addAuditEntry('Approved ' + (req.type || 'Request'), (req.username || 'User') + ' • ' + fmtINR(amt));
-        showToast('Approved ' + (req.type || 'request') + ' of ' + fmtINR(amt) + ' for ' + (req.username || 'User') + '!', 'success');
-      } else {
-        req.status = 'Rejected';
-        if (uKey && amt > 0) {
-          var st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + uKey) || '{}'); } catch (e) {}
-          var usersMap = getAllUsersMap();
-          var currentBal = Number(st.balance != null ? st.balance : ((usersMap[uKey] && usersMap[uKey].balance) || 0));
-          var nextBal = req.type === 'Withdraw' ? Number((currentBal + amt).toFixed(2)) : currentBal;
-          if (req.type === 'Withdraw') req._userRefunded = true;
-          updateUserTransactionStatus(uKey, req, 'Rejected', nextBal);
-          if (isCloudSync && fbRtdb && req.type === 'Withdraw') fbRtdb.ref('users/' + uKey).update({ balance: nextBal, updatedAt: Date.now() }).catch(function () {});
-        }
-        if (isCloudSync && fbRtdb && req.id) fbRtdb.ref('pendingRequests/' + req.id).update({ status: 'Rejected', _userRefunded: !!req._userRefunded }).catch(function () {});
-        addAuditEntry('Rejected ' + (req.type || 'Request'), (req.username || 'User') + ' • ' + fmtINR(amt));
-        showToast('Rejected ' + (req.type || 'request') + ' for ' + (req.username || 'User') + '.', 'warning');
-      }
-      savePendingQueue(queue);
-      renderAdminPanel();
-    }
-
-    function adminAdjustBalance(mode) {
-      var uInput = document.getElementById('adm-bal-user');
-      var aInput = document.getElementById('adm-bal-amt');
-      var uname = String(uInput ? uInput.value : '').trim();
-      var uKey = uname.toLowerCase();
-      var amt = Number(aInput ? aInput.value : 0);
-      if (!uKey || !amt || amt <= 0) { showToast('Enter a valid username and amount.', 'error'); return; }
-      var stKey = STATE_PREFIX + uKey;
-      var st = {}; try { st = JSON.parse(localStorage.getItem(stKey) || '{}'); } catch (e) {}
-      var usersMap = getAllUsersMap();
-      var currentBal = Number(st.balance != null ? st.balance : ((usersMap[uKey] && usersMap[uKey].balance) || 0));
-      var newBal = Number(((mode === 'add') ? currentBal + amt : Math.max(0, currentBal - amt)).toFixed(2));
-      st.balance = newBal;
-      if (!Array.isArray(st.transactions)) st.transactions = [];
-      st.transactions.unshift({ id: 'adj_' + Date.now(), type: mode === 'add' ? 'Admin Credit' : 'Admin Debit', method: 'Admin Panel', amount: amt, ref: mode === 'add' ? 'Added by Admin' : 'Deducted by Admin', status: 'Completed', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now() });
-      localStorage.setItem(stKey, JSON.stringify(st));
-      if (usersMap[uKey]) { usersMap[uKey].balance = newBal; saveAllUsersMap(usersMap); }
-      if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + uKey).update({ balance: st.balance, updatedAt: Date.now() }).catch(function () {});
-      if (aInput) aInput.value = '';
-      addAuditEntry(mode === 'add' ? 'Added Balance' : 'Deducted Balance', uname + ' • ' + fmtINR(amt));
-      showToast((mode === 'add' ? 'Added ' : 'Deducted ') + fmtINR(amt) + ' for ' + uname, 'success');
-      renderAdminPanel();
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-      initFirebaseSync();
-      switchAdminTab('games');
-    });
+    document.addEventListener('DOMContentLoaded', function () { initFirebaseSync(); switchAdminTab('games'); });
   </script>
 </body>
 </html>
