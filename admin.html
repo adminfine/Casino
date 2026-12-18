@@ -147,7 +147,7 @@
 
   <div id="game-preview-modal" class="hidden fixed inset-0 z-[150] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-[600px] h-[80vh] rounded-2xl bg-[#16202c] border border-[#243447] flex flex-col overflow-hidden"><div class="px-4 py-3 border-b border-[#243447] flex justify-between"><div id="game-preview-title" class="text-sm font-extrabold text-white">Game Preview</div><button type="button" onclick="closeGamePreview()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white">Close</button></div><iframe id="game-preview-frame" class="w-full flex-1 bg-[#0d1520] border-0" sandbox="allow-scripts allow-same-origin"></iframe></div></div>
 
-  <div id="game-edit-modal" class="hidden fixed inset-0 z-[160] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-md rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><div class="flex justify-between border-b border-[#243447] pb-2.5"><div class="text-sm font-extrabold text-white">Edit Game</div><button type="button" onclick="closeEditGameModal()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white">Close</button></div><input type="hidden" id="edit-game-idx" value="-1" /><input id="edit-game-name" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><select id="edit-game-cat" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white"></select><input id="edit-game-icon" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><input id="edit-game-logo" type="file" accept="image/*" onchange="handleEditGameLogoUpload(this)" class="w-full text-[11px] text-bx-muted" /><div id="edit-logo-preview-wrap" class="hidden flex items-center gap-2"><img id="edit-logo-preview" src="" alt="" class="w-10 h-10 rounded" /><button type="button" onclick="clearEditGameLogo()" class="text-[11px] text-red-400">Remove</button></div><textarea id="edit-game-html" rows="5" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] font-mono text-white"></textarea><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="closeEditGameModal()" class="py-2.5 rounded-xl bg-[#243447] text-white text-xs font-bold">Cancel</button><button type="button" onclick="saveEditGame()" class="py-2.5 rounded-xl bg-[#00e701] text-black text-xs font-black">Save Changes</button></div></div></div>
+  <div id="game-edit-modal" class="hidden fixed inset-0 z-[160] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-md rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><div class="flex justify-between border-b border-[#243447] pb-2.5"><div class="text-sm font-extrabold text-white">Edit Game</div><button type="button" onclick="closeEditGameModal()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white">Close</button></div><input type="hidden" id="edit-game-idx" value="-1" /><input type="hidden" id="edit-game-id" value="" /><input id="edit-game-name" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><select id="edit-game-cat" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white"></select><input id="edit-game-icon" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><input id="edit-game-logo" type="file" accept="image/*" onchange="handleEditGameLogoUpload(this)" class="w-full text-[11px] text-bx-muted" /><div id="edit-logo-preview-wrap" class="hidden flex items-center gap-2"><img id="edit-logo-preview" src="" alt="" class="w-10 h-10 rounded" /><button type="button" onclick="clearEditGameLogo()" class="text-[11px] text-red-400">Remove</button></div><textarea id="edit-game-html" rows="5" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] font-mono text-white"></textarea><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="closeEditGameModal()" class="py-2.5 rounded-xl bg-[#243447] text-white text-xs font-bold">Cancel</button><button type="button" onclick="saveEditGame()" class="py-2.5 rounded-xl bg-[#00e701] text-black text-xs font-black">Save Changes</button></div></div></div>
 
   <script>
     var FIREBASE_CONFIG = {
@@ -172,9 +172,15 @@
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2800);
     }
 
+    function extractGameHtml(g) {
+      if (!g || typeof g !== 'object') return '';
+      return String(g.html || g.customHtml || g.code || g.iframeHtml || '');
+    }
+
     function normalizeFirebaseGame(key, g) {
       var item = g || {}, isActive = (item.active !== false && item.enabled !== false && item.status !== 'off');
-      return Object.assign({ id: item.id || key }, item, { name: item.name || item.title || key, icon: item.icon || item.glyph || '🎮', active: isActive, enabled: isActive, html: item.html || item.customHtml || '' });
+      var code = extractGameHtml(item);
+      return Object.assign({ id: item.id || key }, item, { name: item.name || item.title || key, icon: item.icon || item.glyph || '🎮', active: isActive, enabled: isActive, html: code, customHtml: code });
     }
     function syncCategoriesToRtdb(cats) { if (!isCloudSync || !fbRtdb) return; fbRtdb.ref('betx/categories').set(cats).catch(function () {}); fbRtdb.ref('categories').set(cats).catch(function () {}); }
     function getAuditLog() { try { var a = JSON.parse(localStorage.getItem(AUDIT_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -276,11 +282,72 @@
     function adminDeleteGame(idx) { var games = getCustomGames(), t = games[idx]; if (!t) return; games.splice(idx, 1); saveCustomGames(games); suppressNextGameSnapshot = true; if (isCloudSync && fbRtdb && t.id) fbRtdb.ref('betx/games/' + t.id).remove().catch(function () { suppressNextGameSnapshot = false; }); renderAdminPanel(); }
     function adminDeleteAllGames() { saveCustomGames([]); suppressNextGameSnapshot = true; if (isCloudSync && fbRtdb) fbRtdb.ref('betx/games').remove().catch(function () { suppressNextGameSnapshot = false; }); renderAdminPanel(); }
     function adminRestoreUserGames() { var games = getCustomGames(), added = 0; getDefaultGamesList().forEach(function (dg) { if (!games.some(function (g) { return g.id === dg.id; })) { games.push(dg); added++; if (isCloudSync && fbRtdb) fbRtdb.ref('betx/games/' + dg.id).set(dg).catch(function () {}); } }); saveCustomGames(games); showToast(added ? 'Loaded ' + added + ' games!' : 'Already loaded.', 'success'); renderAdminPanel(); }
-    function previewGame(idx) { var g = getCustomGames()[idx]; if (!g) return; document.getElementById('game-preview-title').textContent = (g.icon || g.glyph || '🎮') + ' ' + (g.name || g.title); document.getElementById('game-preview-frame').srcdoc = g.html || g.customHtml || ''; document.getElementById('game-preview-modal').classList.remove('hidden'); }
+    function previewGame(idx) { var g = getCustomGames()[idx]; if (!g) return; document.getElementById('game-preview-title').textContent = (g.icon || g.glyph || '🎮') + ' ' + (g.name || g.title); document.getElementById('game-preview-frame').srcdoc = extractGameHtml(g); document.getElementById('game-preview-modal').classList.remove('hidden'); }
     function closeGamePreview() { document.getElementById('game-preview-frame').srcdoc = ''; document.getElementById('game-preview-modal').classList.add('hidden'); }
-    function adminEditGame(idx) { var g = getCustomGames()[idx]; if (!g) return; document.getElementById('edit-game-idx').value = String(idx); document.getElementById('edit-game-name').value = g.name || g.title || ''; document.getElementById('edit-game-icon').value = g.icon || g.glyph || '🎮'; document.getElementById('edit-game-html').value = g.html || g.customHtml || ''; pendingEditLogoData = g.logo || ''; if (pendingEditLogoData) { document.getElementById('edit-logo-preview').src = pendingEditLogoData; document.getElementById('edit-logo-preview-wrap').classList.remove('hidden'); } else document.getElementById('edit-logo-preview-wrap').classList.add('hidden'); var catEl = document.getElementById('edit-game-cat'), cats = getGameCategories(); if (g.category && cats.indexOf(g.category) === -1) cats.push(g.category); catEl.innerHTML = cats.map(function (c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join(''); catEl.value = g.category || cats[0]; document.getElementById('game-edit-modal').classList.remove('hidden'); }
+
+    function adminEditGame(idx) {
+      var games = getCustomGames(), g = games[idx]; if (!g) return;
+      var currentHtml = extractGameHtml(g);
+      document.getElementById('edit-game-idx').value = String(idx);
+      document.getElementById('edit-game-id').value = String(g.id || '');
+      document.getElementById('edit-game-name').value = g.name || g.title || '';
+      document.getElementById('edit-game-icon').value = g.icon || g.glyph || '🎮';
+      document.getElementById('edit-game-html').value = currentHtml;
+      pendingEditLogoData = g.logo || '';
+      var wrap = document.getElementById('edit-logo-preview-wrap'), img = document.getElementById('edit-logo-preview');
+      if (pendingEditLogoData && wrap && img) { img.src = pendingEditLogoData; wrap.classList.remove('hidden'); }
+      else if (wrap) { wrap.classList.add('hidden'); }
+      var catEl = document.getElementById('edit-game-cat'), cats = getGameCategories();
+      if (g.category && cats.indexOf(g.category) === -1) cats.push(g.category);
+      catEl.innerHTML = cats.map(function (c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('');
+      catEl.value = g.category || cats[0];
+      document.getElementById('game-edit-modal').classList.remove('hidden');
+
+      if (!currentHtml && isCloudSync && fbRtdb && g.id) {
+        fbRtdb.ref('betx/games/' + g.id).once('value').then(function (snap) {
+          var remote = snap.val();
+          var remoteHtml = extractGameHtml(remote);
+          if (remoteHtml && document.getElementById('edit-game-id').value === String(g.id)) {
+            document.getElementById('edit-game-html').value = remoteHtml;
+          }
+        }).catch(function () {});
+      }
+    }
     function closeEditGameModal() { document.getElementById('game-edit-modal').classList.add('hidden'); }
-    function saveEditGame() { var idx = Number(document.getElementById('edit-game-idx').value), games = getCustomGames(), g = games[idx]; if (!g) return; var n = document.getElementById('edit-game-name').value.trim(), c = document.getElementById('edit-game-cat').value, ic = document.getElementById('edit-game-icon').value.trim() || '🎮', h = document.getElementById('edit-game-html').value.trim(); if (!n || !h) return; Object.assign(g, { name: n, title: n, category: c, icon: ic, glyph: ic, logo: pendingEditLogoData || '', html: h, customHtml: h }); saveCustomGames(games); suppressNextGameSnapshot = true; if (isCloudSync && fbRtdb && g.id) fbRtdb.ref('betx/games/' + g.id).update({ name: n, title: n, category: c, icon: ic, glyph: ic, logo: g.logo, html: h, customHtml: h }).catch(function () { suppressNextGameSnapshot = false; }); closeEditGameModal(); renderAdminPanel(); }
+    function saveEditGame() {
+      var idx = Number(document.getElementById('edit-game-idx').value);
+      var targetId = String(document.getElementById('edit-game-id').value || '').trim();
+      var games = getCustomGames();
+      var g = (targetId && games.find(function (item) { return String(item.id) === targetId; })) || games[idx];
+      if (!g) { showToast('Game not found to update.', 'error'); return; }
+      var n = document.getElementById('edit-game-name').value.trim();
+      var c = document.getElementById('edit-game-cat').value;
+      var ic = document.getElementById('edit-game-icon').value.trim() || '🎮';
+      var h = document.getElementById('edit-game-html').value.trim() || extractGameHtml(g);
+      if (!n) { showToast('Game name is required.', 'error'); return; }
+      var id = g.id || ('game_' + Date.now());
+      var isLive = (g.active !== false && g.enabled !== false && g.status !== 'off');
+      var updated = Object.assign({}, g, { id: id, name: n, title: n, category: c, icon: ic, glyph: ic, logo: pendingEditLogoData || '', active: isLive, enabled: isLive, html: h, customHtml: h, updatedAt: Date.now() });
+      var foundIdx = games.findIndex(function (item) { return String(item.id) === String(id); });
+      if (foundIdx !== -1) games[foundIdx] = updated;
+      else if (games[idx]) games[idx] = updated;
+      else games.unshift(updated);
+      saveCustomGames(games);
+      suppressNextGameSnapshot = true;
+      if (isCloudSync && fbRtdb) {
+        fbRtdb.ref('betx/games/' + id).set(updated).then(function () {
+          showToast('Updated "' + n + '" in Firebase!', 'success');
+        }).catch(function (err) {
+          suppressNextGameSnapshot = false;
+          showToast('Firebase update failed: ' + (err && err.message ? err.message : 'check rules'), 'error');
+        });
+      } else {
+        showToast('Updated "' + n + '" locally.', 'warning');
+      }
+      addAuditEntry('Edited Game', n + ' (' + c + ')');
+      closeEditGameModal();
+      renderAdminPanel();
+    }
 
     function getRiskControl() { var def = { rtp: 96, minBet: 10, maxBet: 10000, maxWin: 50000, mode: 'normal', frozen: false }; try { var p = JSON.parse(localStorage.getItem(RISK_KEY) || '{}'); return p && typeof p === 'object' ? Object.assign({}, def, p) : def; } catch (e) { return def; } }
     function renderRiskControlUI() { var te = document.getElementById('adm-risk-target'), t = te.value || 'global', gs = getCustomGames(); if (te.dataset.lastCount !== String(gs.length)) { te.innerHTML = '<option value="global">🌐 All Games</option>' + gs.map(function (g) { return '<option value="' + escHtml(g.id) + '">' + escHtml(g.name || g.title) + '</option>'; }).join(''); te.dataset.lastCount = String(gs.length); } var rc = getRiskControl(), cfg = (t !== 'global' && rc.perGame && rc.perGame[t]) ? Object.assign({}, rc, rc.perGame[t]) : rc; document.getElementById('adm-risk-rtp').value = cfg.rtp; document.getElementById('adm-risk-minbet').value = cfg.minBet; document.getElementById('adm-risk-maxbet').value = cfg.maxBet; document.getElementById('adm-risk-maxwin').value = cfg.maxWin; document.getElementById('adm-risk-mode').value = cfg.mode || 'normal'; document.getElementById('adm-risk-status').textContent = rc.frozen ? 'FROZEN' : 'ACTIVE'; document.getElementById('adm-risk-freeze-btn').textContent = rc.frozen ? 'Resume All Games' : 'Freeze All Games'; }
