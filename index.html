@@ -326,33 +326,61 @@
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Settings Modal (User, Game, More) -->
   <div id="settings-modal" class="fixed inset-0 z-[106] hidden items-center justify-center p-4 modal-backdrop">
-    <div class="w-full max-w-sm rounded-2xl bg-[#16202c] border border-[#243447] p-5 shadow-2xl space-y-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#16202c] border border-[#243447] p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">Settings</h3>
         <button type="button" onclick="closeModal('settings-modal')" class="text-bx-muted hover:text-white text-2xl leading-none">&times;</button>
       </div>
 
-      <div class="p-3.5 rounded-xl bg-[#0d1520] border border-[#243447] flex items-center justify-between">
-        <div>
-          <div class="text-xs font-bold text-white">Game Sound Effects</div>
-          <div class="text-[10px] text-bx-muted">Audio cues for mini-games</div>
-        </div>
-        <input id="set-sound-toggle" type="checkbox" checked onchange="saveUserPreferences()" class="w-4 h-4 accent-[#00e701]" />
+      <div class="grid grid-cols-3 gap-1 bg-[#0d1520] p-1 rounded-xl border border-[#243447] text-[10px] font-bold">
+        <button type="button" id="stab-user" onclick="switchSettingsTab('user')" class="py-1.5 rounded-lg bg-[#1c2a3a] text-white">User</button>
+        <button type="button" id="stab-game" onclick="switchSettingsTab('game')" class="py-1.5 rounded-lg text-bx-muted">Game</button>
+        <button type="button" id="stab-more" onclick="switchSettingsTab('more')" class="py-1.5 rounded-lg text-bx-muted">More</button>
       </div>
 
-      <div class="p-3.5 rounded-xl bg-[#0d1520] border border-[#243447] flex items-center justify-between">
-        <div>
-          <div class="text-xs font-bold text-white">Firebase Live Sync</div>
-          <div id="set-sync-status" class="text-[10px] text-bx-muted">Checking...</div>
+      <div id="spanel-user" class="space-y-3">
+        <div class="p-3.5 rounded-xl bg-[#0d1520] border border-[#243447] space-y-1.5 text-xs">
+          <div class="flex justify-between"><span class="text-bx-muted">Username</span><span id="set-user-name" class="font-bold text-white">Guest</span></div>
+          <div class="flex justify-between"><span class="text-bx-muted">Balance</span><span id="set-user-bal" class="font-extrabold text-[#00e701] tabular-nums">₹0.00</span></div>
+          <div class="flex justify-between"><span class="text-bx-muted">Vault</span><span id="set-user-vault" class="font-bold text-white tabular-nums">₹0.00</span></div>
+          <div class="flex justify-between"><span class="text-bx-muted">Referral Code</span><span id="set-user-ref" class="font-bold text-amber-400">—</span></div>
         </div>
-        <button type="button" onclick="refreshSyncFromSettings()" class="px-3 py-1.5 rounded-lg bg-[#1677ff] text-[11px] font-bold text-white">Refresh</button>
+
+        <form onsubmit="return handleChangePassword(event);" class="p-3.5 rounded-xl bg-[#0d1520] border border-[#243447] space-y-2.5" novalidate>
+          <div class="text-xs font-extrabold text-white">Change Password</div>
+          <input id="set-pw-current" type="password" placeholder="Current password" class="w-full px-3 py-2 rounded-xl bg-[#1c2a3a] border border-[#243447] text-xs font-semibold text-white" />
+          <input id="set-pw-new" type="password" placeholder="New password (min 4 chars)" class="w-full px-3 py-2 rounded-xl bg-[#1c2a3a] border border-[#243447] text-xs font-semibold text-white" />
+          <input id="set-pw-confirm" type="password" placeholder="Confirm new password" class="w-full px-3 py-2 rounded-xl bg-[#1c2a3a] border border-[#243447] text-xs font-semibold text-white" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#1677ff] text-xs font-extrabold text-white">Update Password</button>
+        </form>
+
+        <button type="button" onclick="closeModal('settings-modal'); openProfileModal();" class="w-full py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-xs font-bold text-white">Open Player Profile</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeModal('settings-modal'); openVaultModal();" class="py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-white">Vault PIN</button>
-        <button type="button" onclick="resetLocalGameCache()" class="py-2.5 rounded-xl bg-red-600/20 border border-red-500/40 text-[11px] font-bold text-red-300">Reset Cache</button>
+      <div id="spanel-game" class="hidden space-y-3">
+        <div class="p-3.5 rounded-xl bg-[#0d1520] border border-[#243447] flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-white">Game Sound Effects</div>
+            <div class="text-[10px] text-bx-muted">Audio cues for mini-games</div>
+          </div>
+          <input id="set-sound-toggle" type="checkbox" checked onchange="saveUserPreferences()" class="w-4 h-4 accent-[#00e701]" />
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#0d1520] border border-[#243447] flex items-center justify-between text-xs">
+          <span class="text-bx-muted">Synced Games Loaded</span>
+          <span id="set-game-count" class="font-black text-[#00e701]">0</span>
+        </div>
+        <button type="button" onclick="closeModal('settings-modal'); switchView('games');" class="w-full py-2.5 rounded-xl bg-[#1677ff] text-xs font-extrabold text-white">Browse All Games</button>
+      </div>
+
+      <div id="spanel-more" class="hidden space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeModal('settings-modal'); openReferralModal();" class="py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-white">Refer &amp; Earn</button>
+          <button type="button" onclick="closeModal('settings-modal'); openHistory();" class="py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-white">History</button>
+          <button type="button" onclick="closeModal('settings-modal'); openVaultModal();" class="py-2.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-white">Vault PIN</button>
+          <button type="button" onclick="resetLocalGameCache()" class="py-2.5 rounded-xl bg-red-600/20 border border-red-500/40 text-[11px] font-bold text-red-300">Reset Cache</button>
+        </div>
       </div>
     </div>
   </div>
@@ -439,7 +467,7 @@
     };
 
     var STATE_PREFIX = 'betx_state_', SESSION_KEY = 'betx_session', USERS_KEY = 'betx_users', PENDING_KEY = 'betx_pending_deposits', GAMES_KEY = 'betx_custom_games', CATS_KEY = 'betx_game_categories', GIFTCODES_KEY = 'betx_gift_codes', SETTINGS_KEY = 'betx_admin_settings', RISK_KEY = 'betx_risk_control', ANN_KEY = 'betx_announcement';
-    var fbApp = null, fbRtdb = null, isCloudSync = false, customGamesCache = [];
+    var fbApp = null, fbRtdb = null, isCloudSync = false, customGamesCache = [], refListenerRef = null, refListenerCb = null;
     var GATEWAY_DATA = { upi: { name: 'INR • UPI Instant', label: 'Official Merchant UPI ID', value: 'betxpay@upi', helper: function (a) { return 'Pay exact ₹' + Number(a || 0).toFixed(2); }, wdLabel: 'Your UPI ID *', wdPlaceholder: 'e.g. yourname@okicici' } };
     var DEFAULT_GIFT_CODES = { BETX10: 10, WELCOME20: 20, LUCKY50: 50, VIP100: 100 };
     var balance = 0, vaultBalance = 0, isLoggedIn = false, currentUsername = 'Player', transactions = [], betHistory = [], redeemedCodes = [], activeCategory = 'all', allGamesCategory = 'all';
@@ -460,7 +488,10 @@
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2800);
     }
     function openModal(id) { var el = document.getElementById(id); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); } }
-    function closeModal(id) { var el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } }
+    function closeModal(id) {
+      var el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+      if (id === 'referral-modal' && refListenerRef && refListenerCb) { refListenerRef.off('value', refListenerCb); refListenerRef = null; refListenerCb = null; }
+    }
     function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}') || {}; } catch (e) { return {}; } }
     function saveUsers(u) { try { localStorage.setItem(USERS_KEY, JSON.stringify(u)); } catch (e) {} }
     function getPendingQueue() { try { var q = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
@@ -488,41 +519,78 @@
       openModal('profile-modal');
     }
 
+    function findReferrerKey(usersMap, rawRef) {
+      var clean = String(rawRef || '').trim().toUpperCase();
+      if (!clean) return '';
+      var keys = Object.keys(usersMap || {});
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i], u = usersMap[k] || {};
+        var code = String(u.referralCode || makeReferralCode(u.username || k)).toUpperCase();
+        if (code === clean || k.toUpperCase() === clean) return k;
+      }
+      return '';
+    }
+
+    function renderReferralStats(data) {
+      var d = data || {}, list = Array.isArray(d.referrals) ? d.referrals : [];
+      document.getElementById('ref-stat-count').textContent = String(Math.max(Number(d.referralCount || 0), list.length));
+      document.getElementById('ref-stat-earnings').textContent = fmtINR(d.referralEarnings || 0);
+      if (!list.length) {
+        document.getElementById('ref-recent-list').innerHTML = '<div class="text-center text-bx-muted py-3 bg-[#0d1520] rounded-xl border border-[#243447]">No referrals yet.</div>';
+        return;
+      }
+      document.getElementById('ref-recent-list').innerHTML = list.map(function (r) {
+        return '<div class="flex items-center justify-between bg-[#0d1520] border border-[#243447] rounded-xl px-3 py-2"><span class="font-bold text-white truncate">' + escHtml(r.username || 'Player') + '</span><span class="text-[10px] font-extrabold text-[#00e701]">+' + fmtINR(r.reward || 0) + '</span></div>';
+      }).join('');
+    }
+
     function openReferralModal() {
       if (!requireLogin('Refer & Earn')) return;
-      var code = makeReferralCode(currentUsername);
+      var key = String(currentUsername || '').toLowerCase().trim();
+      var users = getUsers(), localRec = users[key] || {};
+      var code = localRec.referralCode || makeReferralCode(currentUsername);
       var base = (!window.location.origin || window.location.origin === 'null')
         ? window.location.href.split('?')[0].split('#')[0]
         : (window.location.origin + window.location.pathname);
 
       document.getElementById('ref-code-display').value = code;
       document.getElementById('ref-link-display').value = base + '?ref=' + encodeURIComponent(code);
-      document.getElementById('ref-stat-count').textContent = '0';
-      document.getElementById('ref-stat-earnings').textContent = fmtINR(0);
-      document.getElementById('ref-recent-list').innerHTML = '<div class="text-center text-bx-muted py-3 bg-[#0d1520] rounded-xl border border-[#243447]">No referrals yet.</div>';
+      renderReferralStats(localRec);
 
-      if (isCloudSync && fbRtdb && currentUsername) {
-        fbRtdb.ref('users/' + currentUsername.toLowerCase().trim()).once('value').then(function (snap) {
+      if (refListenerRef && refListenerCb) { refListenerRef.off('value', refListenerCb); refListenerRef = null; refListenerCb = null; }
+      if (isCloudSync && fbRtdb && key) {
+        refListenerRef = fbRtdb.ref('users/' + key);
+        refListenerCb = function (snap) {
           var d = snap.val();
           if (!d) return;
-          var list = Array.isArray(d.referrals) ? d.referrals : [];
-          document.getElementById('ref-stat-count').textContent = String(Math.max(Number(d.referralCount || 0), list.length));
-          document.getElementById('ref-stat-earnings').textContent = fmtINR(d.referralEarnings || 0);
-          if (list.length) {
-            document.getElementById('ref-recent-list').innerHTML = list.map(function (r) {
-              return '<div class="flex items-center justify-between bg-[#0d1520] border border-[#243447] rounded-xl px-3 py-2"><span class="font-bold text-white truncate">' + escHtml(r.username || 'Player') + '</span><span class="text-[10px] font-extrabold text-[#00e701]">+' + fmtINR(r.reward || 0) + '</span></div>';
-            }).join('');
-          }
-        }).catch(function () {});
+          users[key] = Object.assign({}, users[key] || {}, d);
+          saveUsers(users);
+          renderReferralStats(users[key]);
+        };
+        refListenerRef.on('value', refListenerCb);
       }
       openModal('referral-modal');
     }
 
     function copyReferralField(id, msg) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      el.select();
-      try { document.execCommand('copy'); showToast(msg || 'Copied!', 'success'); } catch (e) {}
+      var el = document.getElementById(id); if (!el) return;
+      var val = String(el.value || ''); if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(function () { showToast(msg || 'Copied!', 'success'); }).catch(function () {
+          el.select(); try { document.execCommand('copy'); showToast(msg || 'Copied!', 'success'); } catch (e) {}
+        });
+      } else {
+        el.select(); try { document.execCommand('copy'); showToast(msg || 'Copied!', 'success'); } catch (e) {}
+      }
+    }
+
+    function switchSettingsTab(tab) {
+      var target = tab === 'sync' ? 'user' : tab;
+      ['user', 'game', 'more'].forEach(function (t) {
+        var btn = document.getElementById('stab-' + t), panel = document.getElementById('spanel-' + t);
+        if (btn) btn.className = t === target ? 'py-1.5 rounded-lg bg-[#1c2a3a] text-white' : 'py-1.5 rounded-lg text-bx-muted';
+        if (panel) panel.classList.toggle('hidden', t !== target);
+      });
     }
 
     function openSettingsModal() {
@@ -531,9 +599,33 @@
       try { prefs = JSON.parse(localStorage.getItem('betx_prefs_' + currentUsername.toLowerCase()) || '{}'); } catch (e) {}
       var soundEl = document.getElementById('set-sound-toggle');
       if (soundEl) soundEl.checked = prefs.sound !== false;
-      var syncEl = document.getElementById('set-sync-status');
-      if (syncEl) syncEl.textContent = isCloudSync ? 'Connected (Live Sync)' : 'Local fallback';
+      var users = getUsers(), uRec = users[currentUsername.toLowerCase()] || {};
+      document.getElementById('set-user-name').textContent = currentUsername || 'Player';
+      document.getElementById('set-user-bal').textContent = fmtINR(balance);
+      document.getElementById('set-user-vault').textContent = fmtINR(vaultBalance);
+      document.getElementById('set-user-ref').textContent = uRec.referralCode || makeReferralCode(currentUsername);
+      var liveGames = (customGamesCache && customGamesCache.length ? customGamesCache : getStoredCustomGames()).filter(function (g) { return g && g.active !== false; });
+      document.getElementById('set-game-count').textContent = String(liveGames.length);
+      switchSettingsTab('user');
       openModal('settings-modal');
+    }
+
+    function handleChangePassword(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!requireLogin('Change Password')) return false;
+      if (isDemoUser()) { showToast('Demo accounts cannot change passwords.', 'error'); return false; }
+      var cur = String(document.getElementById('set-pw-current').value || '');
+      var next = String(document.getElementById('set-pw-new').value || '');
+      var conf = String(document.getElementById('set-pw-confirm').value || '');
+      var users = getUsers(), key = String(currentUsername || '').toLowerCase().trim(), userRec = users[key];
+      if (!userRec) { showToast('Account record not found.', 'error'); return false; }
+      if (userRec.password !== cur) { showToast('Current password is incorrect.', 'error'); return false; }
+      if (next.length < 4) { showToast('New password must be at least 4 characters.', 'error'); return false; }
+      if (next !== conf) { showToast('New passwords do not match.', 'error'); return false; }
+      userRec.password = next; userRec.updatedAt = Date.now(); users[key] = userRec; saveUsers(users);
+      if (isCloudSync && fbRtdb && key) fbRtdb.ref('users/' + key).update({ password: next, updatedAt: userRec.updatedAt }).catch(function () {});
+      document.getElementById('set-pw-current').value = ''; document.getElementById('set-pw-new').value = ''; document.getElementById('set-pw-confirm').value = '';
+      showToast('Password updated!', 'success'); return false;
     }
 
     function saveUserPreferences() {
@@ -543,44 +635,49 @@
       showToast('Settings saved.', 'success');
     }
 
-    function refreshSyncFromSettings() {
-      startRealtimeGamesSync();
-      renderDynamicGames();
-      renderSyncedCategoryPills();
-      var syncEl = document.getElementById('set-sync-status');
-      if (syncEl) syncEl.textContent = isCloudSync ? 'Connected (Live Sync)' : 'Local fallback';
-      showToast(isCloudSync ? 'Synced with Firebase!' : 'Refreshed local cache.', 'success');
-    }
-
-    function resetLocalGameCache() {
-      try { localStorage.removeItem(GAMES_KEY); localStorage.removeItem(CATS_KEY); } catch (e) {}
-      renderSyncedCategoryPills();
-      renderDynamicGames();
-      if (isCloudSync && fbRtdb) startRealtimeGamesSync();
-      showToast('Local game cache cleared.', 'success');
-    }
+    function refreshSyncFromSettings() { startRealtimeGamesSync(); renderDynamicGames(); renderSyncedCategoryPills(); showToast('Refreshed!', 'success'); }
+    function resetLocalGameCache() { try { localStorage.removeItem(GAMES_KEY); localStorage.removeItem(CATS_KEY); } catch (e) {} renderSyncedCategoryPills(); renderDynamicGames(); if (isCloudSync && fbRtdb) startRealtimeGamesSync(); showToast('Local game cache cleared.', 'success'); }
 
     function openAuthModal(t) { switchAuthTab(t); openModal('auth-modal'); }
     function switchAuthTab(t) { var isIn = t !== 'register'; document.getElementById('auth-form-signin').classList.toggle('hidden', !isIn); document.getElementById('auth-form-register').classList.toggle('hidden', isIn); }
     function handleSignIn(e) { e.preventDefault(); var u = document.getElementById('signin-username').value.trim(), p = document.getElementById('signin-password').value; var users = getUsers(), k = u.toLowerCase(); if (!users[k] || users[k].password !== p) { showToast('Invalid login', 'error'); return false; } isLoggedIn = true; currentUsername = users[k].username || u; localStorage.setItem(SESSION_KEY, currentUsername); loadStateForUser(currentUsername); updateUI(); closeModal('auth-modal'); return false; }
-    function handleRegister(e) { e.preventDefault(); var u = document.getElementById('reg-username').value.trim(), p = document.getElementById('reg-password').value, c = document.getElementById('reg-confirm').value; if (u.length < 3 || p.length < 4 || p !== c) return false; var users = getUsers(), k = u.toLowerCase(); if (users[k]) return false; users[k] = { username: u, password: p, balance: 0 }; saveUsers(users); isLoggedIn = true; currentUsername = u; localStorage.setItem(SESSION_KEY, u); loadStateForUser(u); updateUI(); closeModal('auth-modal'); return false; }
+    function handleRegister(e) {
+      e.preventDefault();
+      var u = document.getElementById('reg-username').value.trim(), p = document.getElementById('reg-password').value, c = document.getElementById('reg-confirm').value;
+      if (u.length < 3 || p.length < 4 || p !== c) { showToast('Check username/password fields.', 'error'); return false; }
+      var users = getUsers(), k = u.toLowerCase();
+      if (users[k]) { showToast('Username already exists.', 'error'); return false; }
+      var rawRef = String((document.getElementById('reg-ref') && document.getElementById('reg-ref').value) || '').trim().toUpperCase();
+      var refKey = findReferrerKey(users, rawRef), welcomeBonus = 100, referrerReward = 50;
+      users[k] = { username: u, password: p, referralCode: makeReferralCode(u), referredBy: refKey || '', balance: refKey ? welcomeBonus : 0, referrals: [], referralCount: 0, referralEarnings: 0 };
+      if (refKey && refKey !== k) {
+        var inviter = users[refKey] || {}, invList = Array.isArray(inviter.referrals) ? inviter.referrals.slice() : [];
+        invList.unshift({ username: u, reward: referrerReward, ts: Date.now() });
+        inviter.referrals = invList;
+        inviter.referralCount = Math.max(Number(inviter.referralCount || 0) + 1, invList.length);
+        inviter.referralEarnings = Number((Number(inviter.referralEarnings || 0) + referrerReward).toFixed(2));
+        inviter.balance = Number((Number(inviter.balance || 0) + referrerReward).toFixed(2));
+        users[refKey] = inviter;
+        try { var invState = JSON.parse(localStorage.getItem(STATE_PREFIX + refKey) || '{}') || {}; invState.balance = inviter.balance; localStorage.setItem(STATE_PREFIX + refKey, JSON.stringify(invState)); } catch (err) {}
+        if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + refKey).update({ referrals: inviter.referrals, referralCount: inviter.referralCount, referralEarnings: inviter.referralEarnings, balance: inviter.balance }).catch(function () {});
+      }
+      saveUsers(users);
+      if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + k).set(users[k]).catch(function () {});
+      isLoggedIn = true; currentUsername = u; localStorage.setItem(SESSION_KEY, u); loadStateForUser(u);
+      balance = Number(users[k].balance || 0); saveUserState(); updateUI(); closeModal('auth-modal');
+      showToast(refKey ? 'Account created! ₹100 referral bonus added.' : 'Account created!', 'success');
+      return false;
+    }
     function submitDemoLogin() { isLoggedIn = true; currentUsername = 'DemoPlayer'; localStorage.setItem(SESSION_KEY, currentUsername); loadStateForUser(currentUsername); if (balance < 100) balance = 10000; saveUserState(); updateUI(); closeModal('auth-modal'); }
     function logoutUser() { saveUserState(); isLoggedIn = false; currentUsername = 'Player'; balance = 0; localStorage.removeItem(SESSION_KEY); switchView('lobby'); updateUI(); }
     function handleBalanceClick() { if (!isLoggedIn) openAuthModal('signin'); else switchView('wallet'); }
     function handleAvatarClick(e) { e.stopPropagation(); if (!isLoggedIn) openAuthModal('signin'); else document.getElementById('account-dropdown').classList.toggle('hidden'); }
     function accountMenuAction(a) {
       document.getElementById('account-dropdown').classList.add('hidden');
-      if (a === 'profile') openProfileModal();
-      else if (a === 'wallet') switchView('wallet');
-      else if (a === 'vault') openVaultModal();
-      else if (a === 'vip') openProfileModal();
-      else if (a === 'affiliate') openReferralModal();
-      else if (a === 'statistics') openProfileModal();
-      else if (a === 'transactions') { openHistory(); switchHistoryTab('tx'); }
-      else if (a === 'mybets') { openHistory(); switchHistoryTab('bets'); }
-      else if (a === 'settings') openSettingsModal();
-      else if (a === 'support') toggleChat();
-      else if (a === 'signout') logoutUser();
+      if (a === 'profile') openProfileModal(); else if (a === 'wallet') switchView('wallet'); else if (a === 'vault') openVaultModal();
+      else if (a === 'vip') openProfileModal(); else if (a === 'affiliate') openReferralModal(); else if (a === 'statistics') openProfileModal();
+      else if (a === 'transactions') { openHistory(); switchHistoryTab('tx'); } else if (a === 'mybets') { openHistory(); switchHistoryTab('bets'); }
+      else if (a === 'settings') openSettingsModal(); else if (a === 'support') toggleChat(); else if (a === 'signout') logoutUser();
     }
     function switchView(v) { if ((v === 'wallet' || v === 'games') && !requireLogin(v)) return; document.getElementById('view-lobby').classList.toggle('hidden', v !== 'lobby'); document.getElementById('view-wallet').classList.toggle('hidden', v !== 'wallet'); document.getElementById('view-games').classList.toggle('hidden', v !== 'games'); }
     function dockAction(a) { if (a === 'home') switchView('lobby'); else if (a === 'games') switchView('games'); else if (a === 'gift') { if (requireLogin('Gift')) { renderRedeemedCodes(); openModal('gift-modal'); } } else if (a === 'wallet') switchView('wallet'); else if (a === 'chat') toggleChat(); else if (a === 'history') openHistory(); }
@@ -628,14 +725,11 @@
         lg.innerHTML = '';
         customGamesCache.forEach(function (g) {
           var title = g.name || g.title || g.id, icon = g.icon || g.glyph || '🎮';
-          var mediaHtml = g.logo
-            ? '<img src="' + escHtml(g.logo) + '" alt="' + escHtml(title) + '" class="w-10 h-10 rounded-xl object-cover" />'
-            : '<span class="text-3xl">' + escHtml(icon) + '</span>';
+          var mediaHtml = g.logo ? '<img src="' + escHtml(g.logo) + '" alt="' + escHtml(title) + '" class="w-10 h-10 rounded-xl object-cover" />' : '<span class="text-3xl">' + escHtml(icon) + '</span>';
           var btn = document.createElement('button'); btn.type = 'button';
           btn.className = 'game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-custom border border-white/10';
           btn.setAttribute('data-game-id', g.id); btn.setAttribute('data-title', String(title).toLowerCase()); btn.setAttribute('data-cat', normalizeCatSlug(g.category));
-          btn.setAttribute('data-live', g.active !== false ? '1' : '0');
-          btn.onclick = function () { openCustomGame(g.id); };
+          btn.setAttribute('data-live', g.active !== false ? '1' : '0'); btn.onclick = function () { openCustomGame(g.id); };
           btn.innerHTML = '<span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic">B</span>' + mediaHtml + '<span class="text-[11px] font-black text-center line-clamp-2">' + escHtml(title) + '</span>';
           lg.appendChild(btn);
         });
@@ -644,14 +738,11 @@
         ag.innerHTML = '';
         customGamesCache.forEach(function (g) {
           var title = g.name || g.title || g.id, icon = g.icon || g.glyph || '🎮';
-          var mediaHtml = g.logo
-            ? '<img src="' + escHtml(g.logo) + '" alt="' + escHtml(title) + '" class="w-11 h-11 rounded-xl object-cover" />'
-            : '<span class="text-4xl">' + escHtml(icon) + '</span>';
+          var mediaHtml = g.logo ? '<img src="' + escHtml(g.logo) + '" alt="' + escHtml(title) + '" class="w-11 h-11 rounded-xl object-cover" />' : '<span class="text-4xl">' + escHtml(icon) + '</span>';
           var btn = document.createElement('button'); btn.type = 'button';
           btn.className = 'all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] text-left';
           btn.setAttribute('data-game-id', g.id); btn.setAttribute('data-title', String(title).toLowerCase()); btn.setAttribute('data-cat', normalizeCatSlug(g.category));
-          btn.setAttribute('data-live', g.active !== false ? '1' : '0');
-          btn.onclick = function () { openCustomGame(g.id); };
+          btn.setAttribute('data-live', g.active !== false ? '1' : '0'); btn.onclick = function () { openCustomGame(g.id); };
           btn.innerHTML = '<div class="w-full h-36 p-3.5 grad-custom flex flex-col items-center justify-between">' + mediaHtml + '<span class="text-xs font-black truncate w-full text-center">' + escHtml(title) + '</span></div><div class="w-full px-3 py-2 flex justify-between text-[11px]"><span class="text-[#00e701] font-bold">● Live</span><span class="text-[#1677ff] font-extrabold">Play →</span></div>';
           ag.appendChild(btn);
         });
@@ -665,8 +756,7 @@
       if (id === 'aviator_crash') { openGame('aviator'); return; }
       if (id === 'mines_deluxe') { openGame('mines'); return; }
       if (id === 'chicken_road') { openGame('chicken'); return; }
-      var list = customGamesCache.length ? customGamesCache : getStoredCustomGames();
-      var f = list.find(function (g) { return String(g.id) === String(id); });
+      var list = customGamesCache.length ? customGamesCache : getStoredCustomGames(), f = list.find(function (g) { return String(g.id) === String(id); });
       if (!f) { showToast('Game not found.', 'error'); return; }
       var code = extractGameHtml(f);
       if (!code && isCloudSync && fbRtdb) {
@@ -674,45 +764,20 @@
           var remoteCode = extractGameHtml(snap.val());
           if (!remoteCode) { showToast('No HTML code saved for this game.', 'error'); return; }
           document.getElementById('custom-game-title').textContent = (f.icon || '🎮') + ' ' + (f.name || id);
-          document.getElementById('custom-game-frame').srcdoc = remoteCode;
-          openModal('modal-custom-game');
+          document.getElementById('custom-game-frame').srcdoc = remoteCode; openModal('modal-custom-game');
         }).catch(function () { showToast('No HTML code saved for this game.', 'error'); });
         return;
       }
       if (!code) { showToast('No HTML code saved for this game.', 'error'); return; }
       document.getElementById('custom-game-title').textContent = (f.icon || '🎮') + ' ' + (f.name || id);
-      document.getElementById('custom-game-frame').srcdoc = code;
-      openModal('modal-custom-game');
+      document.getElementById('custom-game-frame').srcdoc = code; openModal('modal-custom-game');
     }
     function closeCustomGame() { document.getElementById('custom-game-frame').srcdoc = ''; closeModal('modal-custom-game'); }
 
-    function filterGames() {
-      var q = (document.getElementById('game-search').value || '').toLowerCase().trim();
-      var cat = normalizeCatSlug(activeCategory) || 'all';
-      document.querySelectorAll('.game-tile').forEach(function (t) {
-        var isLive = t.getAttribute('data-live') !== '0';
-        var tt = t.getAttribute('data-title') || '';
-        var cc = t.getAttribute('data-cat') || '';
-        var match = isLive && (!q || (tt + ' ' + cc).indexOf(q) !== -1) && (cat === 'all' || cc.indexOf(cat) !== -1);
-        t.style.display = match ? 'flex' : 'none';
-      });
-    }
+    function filterGames() { var q = (document.getElementById('game-search').value || '').toLowerCase().trim(), cat = normalizeCatSlug(activeCategory) || 'all'; document.querySelectorAll('.game-tile').forEach(function (t) { var isLive = t.getAttribute('data-live') !== '0', tt = t.getAttribute('data-title') || '', cc = t.getAttribute('data-cat') || ''; t.style.display = isLive && (!q || (tt + ' ' + cc).indexOf(q) !== -1) && (cat === 'all' || cc.indexOf(cat) !== -1) ? 'flex' : 'none'; }); }
     function filterByCategory(c) { activeCategory = c || 'all'; renderSyncedCategoryPills(); filterGames(); }
     function clearSearch() { document.getElementById('game-search').value = ''; filterByCategory('all'); }
-    function filterAllGames() {
-      var q = (document.getElementById('all-games-search').value || '').toLowerCase().trim();
-      var cat = normalizeCatSlug(allGamesCategory) || 'all', v = 0;
-      document.querySelectorAll('.all-game-tile').forEach(function (t) {
-        var isLive = t.getAttribute('data-live') !== '0';
-        var tt = t.getAttribute('data-title') || '';
-        var cc = t.getAttribute('data-cat') || '';
-        var show = isLive && (!q || (tt + ' ' + cc).indexOf(q) !== -1) && (cat === 'all' || cc.indexOf(cat) !== -1);
-        t.style.display = show ? 'flex' : 'none';
-        if (show) v++;
-      });
-      document.getElementById('all-games-count').textContent = v + ' Games';
-      document.getElementById('all-games-empty').classList.toggle('hidden', v > 0);
-    }
+    function filterAllGames() { var q = (document.getElementById('all-games-search').value || '').toLowerCase().trim(), cat = normalizeCatSlug(allGamesCategory) || 'all', v = 0; document.querySelectorAll('.all-game-tile').forEach(function (t) { var isLive = t.getAttribute('data-live') !== '0', tt = t.getAttribute('data-title') || '', cc = t.getAttribute('data-cat') || '', show = isLive && (!q || (tt + ' ' + cc).indexOf(q) !== -1) && (cat === 'all' || cc.indexOf(cat) !== -1); t.style.display = show ? 'flex' : 'none'; if (show) v++; }); document.getElementById('all-games-count').textContent = v + ' Games'; document.getElementById('all-games-empty').classList.toggle('hidden', v > 0); }
     function filterAllGamesByCategory(c) { allGamesCategory = c || 'all'; renderSyncedCategoryPills(); filterAllGames(); }
     function clearAllGamesSearch() { document.getElementById('all-games-search').value = ''; filterAllGamesByCategory('all'); }
 
@@ -729,8 +794,7 @@
     function startRealtimeGamesSync() {
       if (!isCloudSync || !fbRtdb) return;
       fbRtdb.ref('betx/games').on('value', function (snap) {
-        var data = snap.val();
-        var arr = data && typeof data === 'object' ? Object.keys(data).map(function (k) { return normalizeGameRecord(k, data[k]); }) : [];
+        var data = snap.val(), arr = data && typeof data === 'object' ? Object.keys(data).map(function (k) { return normalizeGameRecord(k, data[k]); }) : [];
         try { localStorage.setItem(GAMES_KEY, JSON.stringify(arr)); } catch (e) {}
         renderDynamicGames();
       }, function () { renderDynamicGames(); });
@@ -741,6 +805,11 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+      try {
+        var refParam = new URLSearchParams(window.location.search).get('ref');
+        var regRefEl = document.getElementById('reg-ref');
+        if (refParam && regRefEl) regRefEl.value = String(refParam).trim().toUpperCase();
+      } catch (e) {}
       loadUserState(); updateUI(); renderSyncedCategoryPills(); renderDynamicGames(); renderRedeemedCodes();
       prependWagerRow('Aviator Crash', 'DevX', 500, 2.1, 1050);
       try {
