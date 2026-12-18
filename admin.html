@@ -172,14 +172,9 @@
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2800);
     }
 
-    function extractGameHtml(g) {
-      if (!g || typeof g !== 'object') return '';
-      return String(g.html || g.customHtml || g.code || g.iframeHtml || '');
-    }
-
+    function extractGameHtml(g) { if (!g || typeof g !== 'object') return ''; return String(g.html || g.customHtml || g.code || g.iframeHtml || ''); }
     function normalizeFirebaseGame(key, g) {
-      var item = g || {}, isActive = (item.active !== false && item.enabled !== false && item.status !== 'off');
-      var code = extractGameHtml(item);
+      var item = g || {}, isActive = (item.active !== false && item.enabled !== false && item.status !== 'off'), code = extractGameHtml(item);
       return Object.assign({ id: item.id || key }, item, { name: item.name || item.title || key, icon: item.icon || item.glyph || '🎮', active: isActive, enabled: isActive, html: code, customHtml: code });
     }
     function syncCategoriesToRtdb(cats) { if (!isCloudSync || !fbRtdb) return; fbRtdb.ref('betx/categories').set(cats).catch(function () {}); fbRtdb.ref('categories').set(cats).catch(function () {}); }
@@ -202,18 +197,9 @@
       fbRtdb.ref('betx/games').on('value', function (gSnap) {
         if (suppressNextGameSnapshot) { suppressNextGameSnapshot = false; return; }
         var v = gSnap.val();
-        if (v && typeof v === 'object') {
-          var remoteList = Object.keys(v).map(function (k) { return normalizeFirebaseGame(k, v[k]); });
-          var localList = getCustomGames(), byId = {};
-          localList.forEach(function (g) { if (g && g.id) byId[String(g.id)] = g; });
-          remoteList.forEach(function (g) {
-            var prev = byId[String(g.id)] || {};
-            var code = extractGameHtml(g) || extractGameHtml(prev);
-            byId[String(g.id)] = Object.assign({}, prev, g, { html: code, customHtml: code });
-          });
-          saveCustomGames(Object.keys(byId).map(function (k) { return byId[k]; }));
-          renderAdminPanel();
-        }
+        var arr = v && typeof v === 'object' ? Object.keys(v).map(function (k) { return normalizeFirebaseGame(k, v[k]); }) : [];
+        saveCustomGames(arr);
+        renderAdminPanel();
       });
       fbRtdb.ref('betx/categories').on('value', function (cSnap) {
         var v = cSnap.val();
@@ -228,7 +214,7 @@
     function savePendingQueue(q) { try { localStorage.setItem(PENDING_KEY, JSON.stringify(q || [])); } catch (e) {} }
     function getDefaultGamesList() { return [{ id: 'aviator_crash', name: 'Aviator Crash', title: 'Aviator Crash', category: 'Crash', icon: '✈️', glyph: '✈️', active: true, enabled: true, html: '', customHtml: '' }, { id: 'mines_deluxe', name: 'Mines Deluxe', title: 'Mines Deluxe', category: 'Originals', icon: '💎', glyph: '💎', active: true, enabled: true, html: '', customHtml: '' }, { id: 'chicken_road', name: 'Chicken Road', title: 'Chicken Road', category: 'Originals', icon: '🐔', glyph: '🐔', active: true, enabled: true, html: '', customHtml: '' }]; }
     function getCustomGames() { try { var r = localStorage.getItem(GAMES_KEY); if (r !== null) { var a = JSON.parse(r); if (Array.isArray(a)) return a.map(function (g, i) { return normalizeFirebaseGame(g.id || ('game_' + i), g); }); } } catch (e) {} var d = getDefaultGamesList(); saveCustomGames(d); return d; }
-    function saveCustomGames(a) { try { localStorage.setItem(GAMES_KEY, JSON.stringify(a || [])); } catch (e) {} }
+    function saveCustomGames(a) { try { localStorage.setItem(GAMES_KEY, JSON.stringify(a || [])); } catch (e) { showToast('Storage quota reached (try smaller logo).', 'error'); } }
     function getGameCategories() { try { var a = JSON.parse(localStorage.getItem(CATS_KEY) || '[]'); if (Array.isArray(a) && a.length > 0) return a; } catch (e) {} return ['Originals', 'Crash', 'Casino', 'Slots']; }
     function saveGameCategories(a) { try { localStorage.setItem(CATS_KEY, JSON.stringify(a || [])); } catch (e) {} }
     function getGiftCodes() { try { var a = JSON.parse(localStorage.getItem(GIFTCODES_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -237,11 +223,11 @@
     function savePaymentGateways(a) { try { localStorage.setItem(GATEWAYS_KEY, JSON.stringify(a || [])); } catch (e) {} }
 
     function handleGwQrUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingGwQrData = String(e.target.result || ''); document.getElementById('adm-gw-qr-preview').src = pendingGwQrData; document.getElementById('adm-gw-qr-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
-    function clearGwQr() { pendingGwQrData = ''; document.getElementById('adm-gw-qr').value = ''; document.getElementById('adm-gw-qr-preview-wrap').classList.add('hidden'); }
+    function clearGwQr() { pendingGwQrData = ''; document.getElementById('adm-gw-qr').value = ''; document.getElementById('adm-gw-qr-preview').src = ''; document.getElementById('adm-gw-qr-preview-wrap').classList.add('hidden'); }
     function handleGameLogoUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingGameLogoData = String(e.target.result || ''); document.getElementById('adm-logo-preview').src = pendingGameLogoData; document.getElementById('adm-logo-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
-    function clearGameLogo() { pendingGameLogoData = ''; document.getElementById('adm-game-logo').value = ''; document.getElementById('adm-logo-preview-wrap').classList.add('hidden'); }
+    function clearGameLogo() { pendingGameLogoData = ''; document.getElementById('adm-game-logo').value = ''; document.getElementById('adm-logo-preview').src = ''; document.getElementById('adm-logo-preview-wrap').classList.add('hidden'); }
     function handleEditGameLogoUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingEditLogoData = String(e.target.result || ''); document.getElementById('edit-logo-preview').src = pendingEditLogoData; document.getElementById('edit-logo-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
-    function clearEditGameLogo() { pendingEditLogoData = ''; document.getElementById('edit-game-logo').value = ''; document.getElementById('edit-logo-preview-wrap').classList.add('hidden'); }
+    function clearEditGameLogo() { pendingEditLogoData = ''; document.getElementById('edit-game-logo').value = ''; document.getElementById('edit-logo-preview').src = ''; document.getElementById('edit-logo-preview-wrap').classList.add('hidden'); }
 
     function adminAddCategory() {
       var input = document.getElementById('adm-new-cat'), name = String(input.value || '').trim();
@@ -260,6 +246,17 @@
       document.getElementById('adm-cat-chips').innerHTML = cats.map(function (c, i) { return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0d1520] border border-[#243447] text-[10px] font-bold text-white">' + escHtml(c) + '<button type="button" onclick="adminDeleteCategory(' + i + ')" class="text-red-400 font-black ml-0.5">×</button></span>'; }).join('');
     }
 
+    function syncGameToFirebase(gameObj, label) {
+      if (!isCloudSync || !fbRtdb || !gameObj || !gameObj.id) { showToast(label + ' saved locally.', 'warning'); return; }
+      suppressNextGameSnapshot = true;
+      fbRtdb.ref('betx/games/' + gameObj.id).set(gameObj).then(function () {
+        showToast(label + ' synced to Firebase!', 'success');
+      }).catch(function (err) {
+        suppressNextGameSnapshot = false;
+        showToast('Firebase sync failed: ' + (err && err.message ? err.message : 'check rules'), 'error');
+      });
+    }
+
     function adminAddGame() {
       var name = String(document.getElementById('adm-game-name').value || '').trim();
       var category = String(document.getElementById('adm-game-cat').value || 'Originals');
@@ -267,43 +264,59 @@
       var html = String(document.getElementById('adm-game-html').value || '').trim();
       if (!name || !html) { showToast('Enter a game name and HTML code.', 'error'); return; }
       var id = 'game_' + Date.now();
-      var gameObj = { id: id, name: name, title: name, category: category, icon: icon, glyph: icon, logo: pendingGameLogoData || '', active: true, enabled: true, html: html, customHtml: html, createdAt: Date.now() };
+      var gameObj = { id: id, name: name, title: name, category: category, icon: icon, glyph: icon, logo: pendingGameLogoData || '', active: true, enabled: true, html: html, customHtml: html, createdAt: Date.now(), updatedAt: Date.now() };
       var games = getCustomGames(); games.unshift(gameObj); saveCustomGames(games);
-      if (isCloudSync && fbRtdb) {
-        suppressNextGameSnapshot = true;
-        fbRtdb.ref('betx/games/' + id).set(gameObj).then(function () {
-          showToast('Published "' + name + '" to Firebase!', 'success');
-        }).catch(function (err) {
-          suppressNextGameSnapshot = false;
-          showToast('Firebase write failed: ' + (err && err.message ? err.message : 'check rules'), 'error');
-        });
-      } else {
-        showToast('Saved locally (Live Sync OFF).', 'warning');
-      }
+      syncGameToFirebase(gameObj, 'Added "' + name + '"');
       document.getElementById('adm-game-name').value = ''; document.getElementById('adm-game-html').value = ''; clearGameLogo();
       addAuditEntry('Added Game', name + ' (' + category + ')'); renderAdminPanel();
     }
     function adminAddSampleGame() {
       var id = 'game_dice_' + Date.now(), html = '<!DOCTYPE html><html><body style="background:#0d1520;color:#fff;font-family:sans-serif;text-align:center;padding:40px 20px;"><h2>🎲 Lucky Dice</h2><div id="num" style="font-size:64px;font-weight:900;margin:24px 0;color:#00e701;">6</div><button onclick="document.getElementById(\'num\').textContent=Math.floor(Math.random()*6)+1;" style="padding:12px 28px;border:none;border-radius:12px;background:#00e701;color:#000;font-weight:900;font-size:16px;cursor:pointer;">Roll Dice</button></body></html>';
-      var gameObj = { id: id, name: 'Lucky Dice', title: 'Lucky Dice', category: 'Originals', icon: '🎲', glyph: '🎲', logo: '', active: true, enabled: true, html: html, customHtml: html, createdAt: Date.now() };
+      var gameObj = { id: id, name: 'Lucky Dice', title: 'Lucky Dice', category: 'Originals', icon: '🎲', glyph: '🎲', logo: '', active: true, enabled: true, html: html, customHtml: html, createdAt: Date.now(), updatedAt: Date.now() };
       var games = getCustomGames(); games.unshift(gameObj); saveCustomGames(games);
+      syncGameToFirebase(gameObj, 'Added "Lucky Dice"');
+      renderAdminPanel();
+    }
+    function adminToggleGame(idx) {
+      var games = getCustomGames(), g = games[idx]; if (!g) return;
+      var next = g.active === false;
+      g.active = next; g.enabled = next; g.updatedAt = Date.now();
+      saveCustomGames(games);
+      if (isCloudSync && fbRtdb && g.id) {
+        suppressNextGameSnapshot = true;
+        fbRtdb.ref('betx/games/' + g.id).update({ active: next, enabled: next, updatedAt: g.updatedAt }).then(function () {
+          showToast((next ? 'Enabled' : 'Disabled') + ' "' + (g.name || g.id) + '"', 'success');
+        }).catch(function (err) { suppressNextGameSnapshot = false; showToast('Toggle failed: ' + (err && err.message ? err.message : 'check rules'), 'error'); });
+      }
+      renderAdminPanel();
+    }
+    function adminDeleteGame(idx) {
+      var games = getCustomGames(), target = games[idx]; if (!target) return;
+      games.splice(idx, 1); saveCustomGames(games);
+      if (isCloudSync && fbRtdb && target.id) {
+        suppressNextGameSnapshot = true;
+        fbRtdb.ref('betx/games/' + target.id).remove().then(function () {
+          showToast('Deleted "' + (target.name || target.id) + '" from Firebase!', 'success');
+        }).catch(function (err) { suppressNextGameSnapshot = false; showToast('Delete failed: ' + (err && err.message ? err.message : 'check rules'), 'error'); });
+      }
+      addAuditEntry('Deleted Game', target.name || target.id);
+      renderAdminPanel();
+    }
+    function adminDeleteAllGames() {
+      saveCustomGames([]);
       if (isCloudSync && fbRtdb) {
         suppressNextGameSnapshot = true;
-        fbRtdb.ref('betx/games/' + id).set(gameObj).catch(function () { suppressNextGameSnapshot = false; });
+        fbRtdb.ref('betx/games').remove().catch(function () { suppressNextGameSnapshot = false; });
       }
-      showToast('Added sample game!', 'success'); renderAdminPanel();
+      renderAdminPanel();
     }
-    function adminToggleGame(idx) { var games = getCustomGames(), g = games[idx]; if (!g) return; var next = g.active === false; g.active = next; g.enabled = next; saveCustomGames(games); if (isCloudSync && fbRtdb && g.id) { suppressNextGameSnapshot = true; fbRtdb.ref('betx/games/' + g.id).update({ active: next, enabled: next }).catch(function () { suppressNextGameSnapshot = false; }); } renderAdminPanel(); }
-    function adminDeleteGame(idx) { var games = getCustomGames(), t = games[idx]; if (!t) return; games.splice(idx, 1); saveCustomGames(games); if (isCloudSync && fbRtdb && t.id) { suppressNextGameSnapshot = true; fbRtdb.ref('betx/games/' + t.id).remove().catch(function () { suppressNextGameSnapshot = false; }); } renderAdminPanel(); }
-    function adminDeleteAllGames() { saveCustomGames([]); if (isCloudSync && fbRtdb) { suppressNextGameSnapshot = true; fbRtdb.ref('betx/games').remove().catch(function () { suppressNextGameSnapshot = false; }); } renderAdminPanel(); }
     function adminRestoreUserGames() { var games = getCustomGames(), added = 0; getDefaultGamesList().forEach(function (dg) { if (!games.some(function (g) { return g.id === dg.id; })) { games.push(dg); added++; if (isCloudSync && fbRtdb) fbRtdb.ref('betx/games/' + dg.id).set(dg).catch(function () {}); } }); saveCustomGames(games); showToast(added ? 'Loaded ' + added + ' games!' : 'Already loaded.', 'success'); renderAdminPanel(); }
     function previewGame(idx) { var g = getCustomGames()[idx]; if (!g) return; document.getElementById('game-preview-title').textContent = (g.icon || g.glyph || '🎮') + ' ' + (g.name || g.title); document.getElementById('game-preview-frame').srcdoc = extractGameHtml(g); document.getElementById('game-preview-modal').classList.remove('hidden'); }
     function closeGamePreview() { document.getElementById('game-preview-frame').srcdoc = ''; document.getElementById('game-preview-modal').classList.add('hidden'); }
 
     function adminEditGame(idx) {
       var games = getCustomGames(), g = games[idx]; if (!g) return;
-      var currentHtml = extractGameHtml(g);
-      var htmlEl = document.getElementById('edit-game-html');
+      var currentHtml = extractGameHtml(g), htmlEl = document.getElementById('edit-game-html');
       document.getElementById('edit-game-idx').value = String(idx);
       document.getElementById('edit-game-id').value = String(g.id || '');
       document.getElementById('edit-game-name').value = g.name || g.title || '';
@@ -319,15 +332,6 @@
       catEl.innerHTML = cats.map(function (c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('');
       catEl.value = g.category || cats[0];
       document.getElementById('game-edit-modal').classList.remove('hidden');
-
-      if (!currentHtml && isCloudSync && fbRtdb && g.id) {
-        fbRtdb.ref('betx/games/' + g.id).once('value').then(function (snap) {
-          var remoteHtml = extractGameHtml(snap.val());
-          if (remoteHtml && document.getElementById('edit-game-id').value === String(g.id)) {
-            htmlEl.value = remoteHtml;
-          }
-        }).catch(function () {});
-      }
     }
     function closeEditGameModal() { document.getElementById('game-edit-modal').classList.add('hidden'); }
     function saveEditGame() {
@@ -349,17 +353,7 @@
       else if (games[idx]) games[idx] = updated;
       else games.unshift(updated);
       saveCustomGames(games);
-      if (isCloudSync && fbRtdb) {
-        suppressNextGameSnapshot = true;
-        fbRtdb.ref('betx/games/' + id).set(updated).then(function () {
-          showToast('Updated "' + n + '" in Firebase!', 'success');
-        }).catch(function (err) {
-          suppressNextGameSnapshot = false;
-          showToast('Firebase update failed: ' + (err && err.message ? err.message : 'check rules'), 'error');
-        });
-      } else {
-        showToast('Updated "' + n + '" locally.', 'warning');
-      }
+      syncGameToFirebase(updated, 'Updated "' + n + '"');
       addAuditEntry('Edited Game', n + ' (' + c + ')');
       closeEditGameModal();
       renderAdminPanel();
@@ -392,7 +386,7 @@
       document.getElementById('adm-panel-users').innerHTML = !uKeys.length ? '<div class="text-center text-xs text-bx-muted py-10 bg-[#16202c] rounded-2xl border border-[#243447]">No users.</div>' : uKeys.map(function (k) { var u = usersMap[k] || {}, st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {} return '<div class="p-3.5 rounded-2xl bg-[#16202c] border border-[#243447] flex justify-between items-center"><div><div class="text-xs font-extrabold text-white">' + escHtml(u.username || k) + '</div><div class="text-[11px] text-bx-muted">' + escHtml(u.referralCode || '—') + '</div></div><div class="flex items-center gap-2"><span class="text-xs font-black text-[#00e701]">' + fmtINR(st.balance != null ? st.balance : (u.balance || 0)) + '</span><button type="button" onclick="adminToggleBan(\'' + escHtml(k) + '\')" class="px-2 py-1 rounded-lg bg-red-600/20 text-red-400 text-[10px] font-bold">' + (u.banned ? 'Unban' : 'Ban') + '</button></div></div>'; }).join('');
       renderCategorySelect(); renderRiskControlUI();
       var gs = getCustomGames();
-      document.getElementById('adm-games-list').innerHTML = !gs.length ? '<div class="text-center text-xs text-bx-muted py-6 bg-[#16202c] rounded-2xl border border-[#243447]">No games.</div>' : gs.map(function (g, i) { var live = g.active !== false; return '<div class="p-3.5 rounded-2xl bg-[#16202c] border border-[#243447] flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl">' + escHtml(g.icon || g.glyph || '🎮') + '</span><div class="min-w-0"><div class="text-xs font-extrabold text-white truncate">' + escHtml(g.name || g.title || g.id) + '</div><div class="text-[10px] text-bx-muted">' + escHtml(g.category || 'Originals') + '</div></div></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="adminToggleGame(' + i + ')" class="px-2 py-1 rounded-lg ' + (live ? 'bg-[#00e701]/20 text-[#00e701]' : 'bg-slate-700 text-slate-300') + ' text-[10px] font-bold">' + (live ? 'LIVE' : 'OFF') + '</button><button type="button" onclick="adminEditGame(' + i + ')" class="px-2 py-1 rounded-lg bg-[#1c2a3a] text-white text-[10px] font-bold">Edit</button><button type="button" onclick="previewGame(' + i + ')" class="px-2 py-1 rounded-lg bg-[#1677ff] text-white text-[10px] font-bold">Play</button><button type="button" onclick="adminDeleteGame(' + i + ')" class="px-2 py-1 rounded-lg bg-red-600 text-white text-[10px] font-bold">Del</button></div></div>'; }).join('');
+      document.getElementById('adm-games-list').innerHTML = !gs.length ? '<div class="text-center text-xs text-bx-muted py-6 bg-[#16202c] rounded-2xl border border-[#243447]">No games.</div>' : gs.map(function (g, i) { var live = g.active !== false; return '<div class="p-3.5 rounded-2xl bg-[#16202c] border border-[#243447] flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0">' + (g.logo ? '<img src="' + g.logo + '" alt="" class="w-8 h-8 rounded-lg object-cover shrink-0" />' : '<span class="text-xl">' + escHtml(g.icon || g.glyph || '🎮') + '</span>') + '<div class="min-w-0"><div class="text-xs font-extrabold text-white truncate">' + escHtml(g.name || g.title || g.id) + '</div><div class="text-[10px] text-bx-muted">' + escHtml(g.category || 'Originals') + '</div></div></div><div class="flex gap-1.5 shrink-0"><button type="button" onclick="adminToggleGame(' + i + ')" class="px-2 py-1 rounded-lg ' + (live ? 'bg-[#00e701]/20 text-[#00e701]' : 'bg-slate-700 text-slate-300') + ' text-[10px] font-bold">' + (live ? 'LIVE' : 'OFF') + '</button><button type="button" onclick="adminEditGame(' + i + ')" class="px-2 py-1 rounded-lg bg-[#1c2a3a] text-white text-[10px] font-bold">Edit</button><button type="button" onclick="previewGame(' + i + ')" class="px-2 py-1 rounded-lg bg-[#1677ff] text-white text-[10px] font-bold">Play</button><button type="button" onclick="adminDeleteGame(' + i + ')" class="px-2 py-1 rounded-lg bg-red-600 text-white text-[10px] font-bold">Del</button></div></div>'; }).join('');
       document.getElementById('adm-giftcodes-list').innerHTML = getGiftCodes().map(function (c, i) { return '<div class="flex justify-between px-3 py-2 rounded-xl bg-[#0d1520] text-xs"><span>' + escHtml(c.code) + ' • ' + fmtINR(c.amount) + '</span><button type="button" onclick="adminDeleteGiftCode(' + i + ')" class="text-red-400">Delete</button></div>'; }).join('');
       document.getElementById('adm-gateways-list').innerHTML = getPaymentGateways().map(function (g, i) { return '<div class="flex justify-between px-3 py-2 rounded-xl bg-[#0d1520] text-xs"><span>' + escHtml(g.name) + ' • ' + escHtml(g.upi) + '</span><button type="button" onclick="adminDeleteGateway(' + i + ')" class="text-red-400">Delete</button></div>'; }).join('');
       document.getElementById('adm-audit-list').innerHTML = getAuditLog().map(function (l) { return '<div class="flex justify-between px-3 py-2 rounded-xl bg-[#0d1520] text-[11px]"><span><strong>' + escHtml(l.action) + ':</strong> ' + escHtml(l.detail) + '</span><span class="text-bx-muted">' + new Date(l.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</span></div>'; }).join('');
@@ -401,7 +395,7 @@
     function seedDemoData() { saveAllUsersMap({ shadowrr: { username: 'shadowrr', referralCode: 'BETX-SHADOWRR', balance: 450 } }); savePendingQueue([{ id: 'dep_demo_1', type: 'Deposit', username: 'shadowrr', amount: 500, ref: 'UTR1234567890', status: 'Pending', createdAt: Date.now() }]); renderAdminPanel(); }
     function adminHandleRequest(idx, action) { var q = getPendingQueue(), r = q[idx]; if (!r || r.status !== 'Pending') return; var k = String(r.username || '').toLowerCase(), a = Number(r.amount || 0), st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {} var cur = Number(st.balance || 0); if (action === 'approve') { r.status = 'Completed'; if (r.type === 'Deposit') cur += a; } else { r.status = 'Rejected'; if (r.type === 'Withdraw') cur += a; } st.balance = Number(cur.toFixed(2)); localStorage.setItem(STATE_PREFIX + k, JSON.stringify(st)); if (isCloudSync && fbRtdb) { fbRtdb.ref('users/' + k).update({ balance: st.balance }).catch(function () {}); if (r.id) fbRtdb.ref('pendingRequests/' + r.id).update({ status: r.status }).catch(function () {}); } savePendingQueue(q); renderAdminPanel(); }
     function adminAdjustBalance(mode) { var u = document.getElementById('adm-bal-user').value.trim(), k = u.toLowerCase(), a = Number(document.getElementById('adm-bal-amt').value || 0); if (!k || !a) return; var st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {} var next = Number((mode === 'add' ? Number(st.balance || 0) + a : Math.max(0, Number(st.balance || 0) - a)).toFixed(2)); st.balance = next; localStorage.setItem(STATE_PREFIX + k, JSON.stringify(st)); if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + k).update({ balance: next }).catch(function () {}); addAuditEntry(mode === 'add' ? 'Added Balance' : 'Deducted Balance', u + ' • ' + fmtINR(a)); document.getElementById('adm-bal-amt').value = ''; renderAdminPanel(); }
-    function syncLiveNow() { if (!isCloudSync || !fbRtdb) { showToast('Firebase not connected.', 'warning'); return; } Promise.all([fbRtdb.ref('betx/games').once('value').catch(function () { return null; }), fbRtdb.ref('betx/categories').once('value').catch(function () { return null; })]).then(function (r) { if (r[0] && r[0].val()) saveCustomGames(Object.keys(r[0].val()).map(function (k) { return normalizeFirebaseGame(k, r[0].val()[k]); })); if (r[1] && Array.isArray(r[1].val()) && r[1].val().length) saveGameCategories(r[1].val()); renderAdminPanel(); showToast('Synced!', 'success'); }); }
+    function syncLiveNow() { if (!isCloudSync || !fbRtdb) { showToast('Firebase not connected.', 'warning'); return; } Promise.all([fbRtdb.ref('betx/games').once('value').catch(function () { return null; }), fbRtdb.ref('betx/categories').once('value').catch(function () { return null; })]).then(function (r) { var gamesVal = r[0] && r[0].val ? r[0].val() : null; saveCustomGames(gamesVal && typeof gamesVal === 'object' ? Object.keys(gamesVal).map(function (k) { return normalizeFirebaseGame(k, gamesVal[k]); }) : []); if (r[1] && Array.isArray(r[1].val()) && r[1].val().length) saveGameCategories(r[1].val()); renderAdminPanel(); showToast('Synced!', 'success'); }); }
 
     document.addEventListener('DOMContentLoaded', function () { initFirebaseSync(); switchAdminTab('games'); });
   </script>
