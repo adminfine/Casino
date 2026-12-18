@@ -82,6 +82,7 @@
             <button type="button" onclick="setAdminReqFilter('Pending')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0d1520] text-bx-muted border border-[#243447]" data-rf="Pending">Pending</button>
             <button type="button" onclick="setAdminReqFilter('Deposit')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0d1520] text-bx-muted border border-[#243447]" data-rf="Deposit">Deposits</button>
             <button type="button" onclick="setAdminReqFilter('Withdraw')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0d1520] text-bx-muted border border-[#243447]" data-rf="Withdraw">Withdraws</button>
+            <button type="button" onclick="setAdminReqFilter('Proof')" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#0d1520] text-bx-muted border border-[#243447]" data-rf="Proof">With Proof</button>
           </div>
         </div>
         <div id="adm-requests-list" class="space-y-2.5"></div>
@@ -117,7 +118,7 @@
         <div class="rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3">
           <h2 class="text-sm font-extrabold text-white">🎮 Games Catalog</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="adm-game-name" type="text" placeholder="Game Name" class="px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
+            <input id="adm-game-name" type="text" placeholder="Game Name (e.g. Aviator Crash)" class="px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
             <input id="adm-game-cat" type="text" value="Originals" placeholder="Category" class="px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" />
           </div>
           <textarea id="adm-game-html" rows="4" placeholder="Paste full game HTML..." class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] font-mono text-white"></textarea>
@@ -173,7 +174,7 @@
 
     function fmtINR(v) { var n = Number(v || 0); return '₹' + (isNaN(n) ? 0 : n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-    function showToast(msg, type) { var c = document.getElementById('toast-container'); if (!c) return; var cls = type === 'success' ? 'bg-[#0d2417] border-[#00e701]/60 text-[#00e701]' : (type === 'error' ? 'bg-[#261116] border-red-500/60 text-red-200' : 'bg-[#16202c] border-[#243447] text-white'); var el = document.createElement('div'); el.className = 'px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl ' + cls; el.textContent = msg; c.appendChild(el); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2800); }
+    function showToast(msg, type) { var c = document.getElementById('toast-container'); if (!c) return; var cls = type === 'success' ? 'bg-[#0d2417] border-[#00e701]/60 text-[#00e701]' : (type === 'error' ? 'bg-[#261116] border-red-500/60 text-red-200' : (type === 'warning' ? 'bg-[#241c0c] border-amber-500/60 text-amber-200' : 'bg-[#16202c] border-[#243447] text-white')); var el = document.createElement('div'); el.className = 'px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl ' + cls; el.textContent = msg; c.appendChild(el); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2800); }
     function getAllUsersMap() { try { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}') || {}; } catch (e) { return {}; } }
     function saveAllUsersMap(m) { try { localStorage.setItem(USERS_KEY, JSON.stringify(m || {})); } catch (e) {} }
     function getPendingQueue() { try { var q = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
@@ -190,18 +191,44 @@
     function openProofModal(idx) { var r = getPendingQueue()[idx]; if (!r || !r.proof) { showToast('No screenshot attached.', 'warning'); return; } document.getElementById('proof-modal-title').textContent = (r.username || 'Player') + ' • ' + (r.proofName || r.ref || 'Proof'); document.getElementById('proof-modal-img').src = r.proof; document.getElementById('proof-preview-modal').classList.remove('hidden'); }
     function closeProofModal() { document.getElementById('proof-preview-modal').classList.add('hidden'); document.getElementById('proof-modal-img').src = ''; }
 
-    function adminAddGateway() { var type = document.getElementById('adm-gw-type').value || 'upi', rawNet = String(document.getElementById('adm-gw-net').value || 'UPI').toUpperCase(), n = document.getElementById('adm-gw-name').value.trim(), u = document.getElementById('adm-gw-upi').value.trim(); if (!n || !u) { showToast('Enter label and UPI ID or address.', 'error'); return; } var isCrypto = type === 'usdt', net = (!isCrypto && (rawNet === 'TRC20' || rawNet === 'BEP20' || rawNet === 'ETH')) ? (type === 'bank' ? 'BANK' : 'UPI') : rawNet; var gw = { id: 'gw_' + Date.now(), type: type, currency: isCrypto ? 'USDT' : 'INR', network: net, name: n, upi: u, qr: pendingGwQrData || '', active: true, createdAt: Date.now() }; var l = getPaymentGateways(); l.unshift(gw); savePaymentGateways(l); syncGatewaysToRtdb(l); pendingGwQrData = ''; document.getElementById('adm-gw-name').value = ''; document.getElementById('adm-gw-upi').value = ''; document.getElementById('adm-gw-qr').value = ''; renderAdminPanel(); showToast('Gateway added!', 'success'); }
+    function extractRefCode(r) { return String((r && (r.utr || r.ref)) || '').replace(/\s*\([^)]*\)\s*$/, '').trim(); }
+    function isValidRefCode(raw) { var c = String(raw || '').trim(); return /^[0-9]{12}$/.test(c) || /^[A-Za-z0-9_-]{6,32}$/.test(c); }
+
+    function adminAddGateway() {
+      var type = document.getElementById('adm-gw-type').value || 'upi';
+      var rawNet = String(document.getElementById('adm-gw-net').value || 'UPI').toUpperCase();
+      var n = document.getElementById('adm-gw-name').value.trim();
+      var u = document.getElementById('adm-gw-upi').value.trim();
+      if (!n || !u) { showToast('Enter label and UPI ID or address.', 'error'); return; }
+      var isCrypto = type === 'usdt';
+      var net = (!isCrypto && (rawNet === 'TRC20' || rawNet === 'BEP20' || rawNet === 'ETH')) ? (type === 'bank' ? 'BANK' : 'UPI') : rawNet;
+      var gw = { id: 'gw_' + Date.now(), type: type, currency: isCrypto ? 'USDT' : 'INR', network: net, name: n, upi: u, qr: pendingGwQrData || '', active: true, createdAt: Date.now() };
+      var l = getPaymentGateways(); l.unshift(gw); savePaymentGateways(l); syncGatewaysToRtdb(l);
+      pendingGwQrData = ''; document.getElementById('adm-gw-name').value = ''; document.getElementById('adm-gw-upi').value = ''; document.getElementById('adm-gw-qr').value = '';
+      renderAdminPanel(); showToast('Gateway added!', 'success');
+    }
     function adminDeleteGateway(i) { var l = getPaymentGateways(); l.splice(i, 1); savePaymentGateways(l); syncGatewaysToRtdb(l); renderAdminPanel(); }
 
-    function adminAddGame() { var name = document.getElementById('adm-game-name').value.trim(), cat = document.getElementById('adm-game-cat').value.trim() || 'Originals', html = document.getElementById('adm-game-html').value.trim(); if (!name || !html) { showToast('Enter game name and HTML.', 'error'); return; } var id = 'game_' + Date.now(), item = { id: id, name: name, title: name, category: cat, icon: '🎮', active: true, enabled: true, html: html, customHtml: html, updatedAt: Date.now() }, list = getCustomGames(); list.unshift(item); saveCustomGames(list); if (isCloudSync && fbRtdb) { suppressNextGameSnapshot = true; fbRtdb.ref('betx/games/' + id).set(item).catch(function () { suppressNextGameSnapshot = false; }); } document.getElementById('adm-game-name').value = ''; document.getElementById('adm-game-html').value = ''; renderAdminPanel(); showToast('Game published!', 'success'); }
+    function adminAddGame() {
+      var name = document.getElementById('adm-game-name').value.trim();
+      var cat = document.getElementById('adm-game-cat').value.trim() || 'Originals';
+      var html = document.getElementById('adm-game-html').value.trim();
+      if (!name || !html) { showToast('Enter game name and HTML.', 'error'); return; }
+      var id = 'game_' + Date.now();
+      var item = { id: id, name: name, title: name, category: cat, icon: '🎮', active: true, enabled: true, html: html, customHtml: html, updatedAt: Date.now() };
+      var list = getCustomGames(); list.unshift(item); saveCustomGames(list);
+      if (isCloudSync && fbRtdb) { suppressNextGameSnapshot = true; fbRtdb.ref('betx/games/' + id).set(item).catch(function () { suppressNextGameSnapshot = false; }); }
+      document.getElementById('adm-game-name').value = ''; document.getElementById('adm-game-html').value = '';
+      renderAdminPanel(); showToast('Game published!', 'success');
+    }
     function adminToggleGame(i) { var list = getCustomGames(), g = list[i]; if (!g) return; g.active = g.active === false; g.enabled = g.active; saveCustomGames(list); if (isCloudSync && fbRtdb && g.id) { suppressNextGameSnapshot = true; fbRtdb.ref('betx/games/' + g.id).update({ active: g.active, enabled: g.enabled }).catch(function () { suppressNextGameSnapshot = false; }); } renderAdminPanel(); }
     function adminDeleteGame(i) { var list = getCustomGames(), g = list[i]; if (!g) return; list.splice(i, 1); saveCustomGames(list); if (isCloudSync && fbRtdb && g.id) { suppressNextGameSnapshot = true; fbRtdb.ref('betx/games/' + g.id).remove().catch(function () { suppressNextGameSnapshot = false; }); } renderAdminPanel(); }
 
     function adminHandleRequest(idx, action) {
       var q = getPendingQueue(), r = q[idx]; if (!r || r.status !== 'Pending') return;
-      if (action === 'approve' && r.type === 'Deposit' && !r.proof) {
-        showToast('Deposit denied: missing payment screenshot.', 'error');
-        return;
+      if (action === 'approve' && r.type === 'Deposit') {
+        if (!r.proof) { showToast('Deposit denied: missing payment screenshot.', 'error'); return; }
+        if (!isValidRefCode(extractRefCode(r))) { showToast('Deposit denied: missing or invalid UTR/TxID.', 'error'); return; }
       }
       var k = String(r.username || '').toLowerCase().trim(), a = Number(r.amount || 0), users = getAllUsersMap(), st = {};
       try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}') || {}; } catch (e) {}
@@ -224,11 +251,11 @@
       savePendingQueue(q); renderAdminPanel(); showToast(r.type + ' ' + r.status.toLowerCase() + '.', 'success');
     }
 
-    function adminApproveAllPending(typeFilter) { var q = getPendingQueue(); for (var i = 0; i < q.length; i++) { var r = q[i]; if (!r || r.status !== 'Pending') continue; if (typeFilter && typeFilter !== 'all' && typeFilter !== 'Pending' && r.type !== typeFilter) continue; adminHandleRequest(i, 'approve'); } }
+    function adminApproveAllPending(typeFilter) { var q = getPendingQueue(); for (var i = 0; i < q.length; i++) { var r = q[i]; if (!r || r.status !== 'Pending') continue; if (typeFilter && typeFilter !== 'all' && typeFilter !== 'Pending' && typeFilter !== 'Proof' && r.type !== typeFilter) continue; adminHandleRequest(i, 'approve'); } }
     function adminAdjustBalance(mode) { var u = document.getElementById('adm-bal-user').value.trim(), k = u.toLowerCase(), a = Number(document.getElementById('adm-bal-amt').value || 0); if (!k || !a) return; var st = {}; try { st = JSON.parse(localStorage.getItem(STATE_PREFIX + k) || '{}'); } catch (e) {} var next = Number((mode === 'add' ? Number(st.balance || 0) + a : Math.max(0, Number(st.balance || 0) - a)).toFixed(2)); st.balance = next; localStorage.setItem(STATE_PREFIX + k, JSON.stringify(st)); if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + k).update({ balance: next }).catch(function () {}); renderAdminPanel(); showToast('Balance updated!', 'success'); }
     function adminClearSettledLiveBets() { liveBetsCache = liveBetsCache.filter(function (b) { return b && b.status === 'Running'; }); renderLiveBetsMonitor(); }
     function renderLiveBetsMonitor() { var el = document.getElementById('adm-livebets-list'); if (!el) return; var running = liveBetsCache.filter(function (b) { return b && b.status === 'Running'; }); document.getElementById('adm-livebet-exposure').textContent = fmtINR(running.reduce(function (s, b) { return s + Number(b.betAmount || 0); }, 0)); document.getElementById('adm-livebet-running').textContent = String(running.length); el.innerHTML = !liveBetsCache.length ? '<div class="text-center text-xs text-bx-muted py-6 bg-[#0d1520] rounded-xl border border-[#243447]">No live bets.</div>' : liveBetsCache.map(function (b) { return '<div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447] flex justify-between text-xs"><span>' + escHtml(b.gameName || b.gameId) + ' • ' + escHtml(b.username || 'Guest') + '</span><span class="font-bold text-[#00e701]">' + fmtINR(b.betAmount) + ' (' + escHtml(b.status) + ')</span></div>'; }).join(''); }
-    function seedDemoData() { saveAllUsersMap({ shadowrr: { username: 'shadowrr', balance: 450 } }); savePendingQueue([{ id: 'dep_demo_1', type: 'Deposit', username: 'shadowrr', amount: 500, ref: 'UTR1234567890', status: 'Pending', createdAt: Date.now() }]); renderAdminPanel(); }
+    function seedDemoData() { saveAllUsersMap({ shadowrr: { username: 'shadowrr', balance: 450 } }); savePendingQueue([{ id: 'dep_demo_1', type: 'Deposit', username: 'shadowrr', amount: 500, utr: '123456789012', ref: '123456789012 (UPI)', status: 'Pending', createdAt: Date.now() }]); renderAdminPanel(); }
 
     function renderAdminPanel() {
       var users = getAllUsersMap(), uKeys = Object.keys(users), q = getPendingQueue(), totalBal = 0;
@@ -239,11 +266,20 @@
       document.getElementById('adm-stat-totalbal').textContent = fmtINR(totalBal);
 
       var search = String((document.getElementById('adm-req-search') && document.getElementById('adm-req-search').value) || '').toLowerCase().trim();
-      var rows = q.map(function (r, idx) { return { r: r, idx: idx }; }).filter(function (item) { var r = item.r; if (adminReqFilter === 'Pending' && r.status !== 'Pending') return false; if ((adminReqFilter === 'Deposit' || adminReqFilter === 'Withdraw') && r.type !== adminReqFilter) return false; if (search && (String(r.username || '') + ' ' + String(r.ref || '')).toLowerCase().indexOf(search) === -1) return false; return true; });
+      var rows = q.map(function (r, idx) { return { r: r, idx: idx }; }).filter(function (item) {
+        var r = item.r;
+        if (adminReqFilter === 'Pending' && r.status !== 'Pending') return false;
+        if (adminReqFilter === 'Proof' && !r.proof) return false;
+        if ((adminReqFilter === 'Deposit' || adminReqFilter === 'Withdraw') && r.type !== adminReqFilter) return false;
+        if (search && (String(r.username || '') + ' ' + String(r.ref || '') + ' ' + String(r.utr || '')).toLowerCase().indexOf(search) === -1) return false;
+        return true;
+      });
       document.getElementById('adm-requests-list').innerHTML = !rows.length ? '<div class="text-center text-xs text-bx-muted py-10 bg-[#16202c] rounded-2xl border border-[#243447]">No matching requests.</div>' : rows.map(function (item) {
         var r = item.r, idx = item.idx, p = r.status === 'Pending';
         var badge = p ? 'text-amber-300 bg-[#241c0c] border-amber-500/40' : (r.status === 'Completed' ? 'text-[#00e701] bg-[#0d2417] border-[#00e701]/40' : 'text-red-300 bg-[#261116] border-red-500/40');
-        return '<div class="p-4 rounded-2xl bg-[#16202c] border border-[#243447] space-y-2"><div class="flex justify-between text-xs"><span class="font-extrabold text-white">' + escHtml(r.type) + ' • ' + escHtml(r.username) + '</span><span class="px-2 py-0.5 rounded-full border font-bold ' + badge + '">' + escHtml(r.status) + '</span></div><div class="flex justify-between text-xs text-bx-muted"><span>' + fmtINR(r.amount) + '</span><span>' + escHtml(r.ref || '') + '</span></div>' + (r.proof ? '<button type="button" onclick="openProofModal(' + idx + ')" class="w-full py-1.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-[#1677ff]">🖼️ View Payment Screenshot</button>' : '') + (p ? '<div class="grid grid-cols-2 gap-2 pt-2"><button type="button" onclick="adminHandleRequest(' + idx + ',\'approve\')" class="py-2 rounded-xl bg-[#00e701] text-black text-xs font-black">Approve</button><button type="button" onclick="adminHandleRequest(' + idx + ',\'reject\')" class="py-2 rounded-xl bg-[#261116] border border-red-500/50 text-red-300 text-xs font-black">Reject</button></div>' : '') + '</div>';
+        var hasProof = !!r.proof, hasRef = isValidRefCode(extractRefCode(r));
+        var metaTag = r.type === 'Deposit' ? ('<span class="text-[10px] ' + (hasProof && hasRef ? 'text-[#00e701]' : 'text-red-300') + '">' + (hasProof ? '✓ Proof' : '✗ No Proof') + ' • ' + (hasRef ? '✓ UTR' : '✗ No UTR') + '</span>') : '';
+        return '<div class="p-4 rounded-2xl bg-[#16202c] border border-[#243447] space-y-2"><div class="flex justify-between text-xs"><span class="font-extrabold text-white">' + escHtml(r.type) + ' • ' + escHtml(r.username) + '</span><span class="px-2 py-0.5 rounded-full border font-bold ' + badge + '">' + escHtml(r.status) + '</span></div><div class="flex justify-between text-xs text-bx-muted"><span>' + fmtINR(r.amount) + '</span><span>' + escHtml(r.ref || '') + '</span></div>' + metaTag + (hasProof ? '<button type="button" onclick="openProofModal(' + idx + ')" class="w-full py-1.5 rounded-xl bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-[#1677ff]">🖼️ View Payment Screenshot</button>' : '') + (p ? '<div class="grid grid-cols-2 gap-2 pt-2"><button type="button" onclick="adminHandleRequest(' + idx + ',\'approve\')" class="py-2 rounded-xl bg-[#00e701] text-black text-xs font-black">Approve</button><button type="button" onclick="adminHandleRequest(' + idx + ',\'reject\')" class="py-2 rounded-xl bg-[#261116] border border-red-500/50 text-red-300 text-xs font-black">Reject</button></div>' : '') + '</div>';
       }).join('');
 
       var uSearch = String((document.getElementById('adm-user-search') && document.getElementById('adm-user-search').value) || '').toLowerCase().trim();
