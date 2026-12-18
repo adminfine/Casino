@@ -250,22 +250,10 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]">
-          <div class="text-[10px] font-semibold text-bx-muted uppercase">Total Bets</div>
-          <div id="stat-total-bets" class="text-sm font-black text-white tabular-nums mt-0.5">0</div>
-        </div>
-        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]">
-          <div class="text-[10px] font-semibold text-bx-muted uppercase">Total Wagered</div>
-          <div id="stat-total-wagered" class="text-sm font-black text-white tabular-nums mt-0.5">₹0.00</div>
-        </div>
-        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]">
-          <div class="text-[10px] font-semibold text-bx-muted uppercase">Biggest Win</div>
-          <div id="stat-biggest-win" class="text-sm font-black text-[#00e701] tabular-nums mt-0.5">₹0.00</div>
-        </div>
-        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]">
-          <div class="text-[10px] font-semibold text-bx-muted uppercase">Gift Codes Used</div>
-          <div id="stat-gift-codes" class="text-sm font-black text-amber-400 tabular-nums mt-0.5">0</div>
-        </div>
+        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]"><div class="text-[10px] font-semibold text-bx-muted uppercase">Total Bets</div><div id="stat-total-bets" class="text-sm font-black text-white tabular-nums mt-0.5">0</div></div>
+        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]"><div class="text-[10px] font-semibold text-bx-muted uppercase">Total Wagered</div><div id="stat-total-wagered" class="text-sm font-black text-white tabular-nums mt-0.5">₹0.00</div></div>
+        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]"><div class="text-[10px] font-semibold text-bx-muted uppercase">Biggest Win</div><div id="stat-biggest-win" class="text-sm font-black text-[#00e701] tabular-nums mt-0.5">₹0.00</div></div>
+        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]"><div class="text-[10px] font-semibold text-bx-muted uppercase">Gift Codes Used</div><div id="stat-gift-codes" class="text-sm font-black text-amber-400 tabular-nums mt-0.5">0</div></div>
       </div>
 
       <div class="grid grid-cols-3 gap-2">
@@ -309,14 +297,8 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]">
-          <div class="text-[10px] font-semibold text-bx-muted uppercase">Total Referrals</div>
-          <div id="ref-stat-count" class="text-base font-black text-white tabular-nums mt-0.5">0</div>
-        </div>
-        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]">
-          <div class="text-[10px] font-semibold text-bx-muted uppercase">Total Earnings</div>
-          <div id="ref-stat-earnings" class="text-base font-black text-[#00e701] tabular-nums mt-0.5">₹0.00</div>
-        </div>
+        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]"><div class="text-[10px] font-semibold text-bx-muted uppercase">Total Referrals</div><div id="ref-stat-count" class="text-base font-black text-white tabular-nums mt-0.5">0</div></div>
+        <div class="p-3 rounded-xl bg-[#0d1520] border border-[#243447]"><div class="text-[10px] font-semibold text-bx-muted uppercase">Total Earnings</div><div id="ref-stat-earnings" class="text-base font-black text-[#00e701] tabular-nums mt-0.5">₹0.00</div></div>
       </div>
 
       <div class="space-y-1.5">
@@ -361,16 +343,10 @@
 
       <div id="spanel-game" class="hidden space-y-3">
         <div class="p-3.5 rounded-xl bg-[#0d1520] border border-[#243447] flex items-center justify-between">
-          <div>
-            <div class="text-xs font-bold text-white">Game Sound Effects</div>
-            <div class="text-[10px] text-bx-muted">Audio cues for mini-games</div>
-          </div>
+          <div><div class="text-xs font-bold text-white">Game Sound Effects</div><div class="text-[10px] text-bx-muted">Audio cues for mini-games</div></div>
           <input id="set-sound-toggle" type="checkbox" checked onchange="saveUserPreferences()" class="w-4 h-4 accent-[#00e701]" />
         </div>
-        <div class="p-3.5 rounded-xl bg-[#0d1520] border border-[#243447] flex items-center justify-between text-xs">
-          <span class="text-bx-muted">Synced Games Loaded</span>
-          <span id="set-game-count" class="font-black text-[#00e701]">0</span>
-        </div>
+        <div class="p-3.5 rounded-xl bg-[#0d1520] border border-[#243447] flex items-center justify-between text-xs"><span class="text-bx-muted">Synced Games Loaded</span><span id="set-game-count" class="font-black text-[#00e701]">0</span></div>
         <button type="button" onclick="closeModal('settings-modal'); switchView('games');" class="w-full py-2.5 rounded-xl bg-[#1677ff] text-xs font-extrabold text-white">Browse All Games</button>
       </div>
 
@@ -475,6 +451,7 @@
     function fmtINR(v) { var n = Number(v || 0); return '₹' + (isNaN(n) ? 0 : n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
     function normalizeCatSlug(v) { return String(v || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, ' ').trim(); }
+    function normalizeRefCode(raw) { return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''); }
     function extractGameHtml(g) { if (!g || typeof g !== 'object') return ''; return String(g.html || g.customHtml || g.code || g.iframeHtml || ''); }
     function normalizeGameRecord(key, g) {
       var item = g || {}, isActive = (item.active !== false && item.enabled !== false && item.status !== 'off'), code = extractGameHtml(item);
@@ -519,16 +496,34 @@
       openModal('profile-modal');
     }
 
-    function findReferrerKey(usersMap, rawRef) {
-      var clean = String(rawRef || '').trim().toUpperCase();
-      if (!clean) return '';
+    function findReferrerKeyInMap(usersMap, rawRef) {
+      var clean = normalizeRefCode(rawRef);
+      if (!clean) return null;
+      var stripped = clean.replace(/^BETX-/, '');
       var keys = Object.keys(usersMap || {});
       for (var i = 0; i < keys.length; i++) {
         var k = keys[i], u = usersMap[k] || {};
-        var code = String(u.referralCode || makeReferralCode(u.username || k)).toUpperCase();
-        if (code === clean || k.toUpperCase() === clean) return k;
+        var code = normalizeRefCode(u.referralCode || makeReferralCode(u.username || k));
+        if (code === clean || k.toUpperCase() === clean || k.toUpperCase() === stripped) return { key: k, record: u };
       }
-      return '';
+      return null;
+    }
+
+    function resolveReferrerForCode(rawRef, localUsersMap) {
+      var clean = normalizeRefCode(rawRef);
+      if (!clean) return Promise.resolve(null);
+      var localMatch = findReferrerKeyInMap(localUsersMap, clean);
+      if (!isCloudSync || !fbRtdb) return Promise.resolve(localMatch);
+      return fbRtdb.ref('users').once('value').then(function (snap) {
+        var cloudUsers = snap.val();
+        if (cloudUsers && typeof cloudUsers === 'object') {
+          var merged = Object.assign({}, localUsersMap || {}, cloudUsers);
+          saveUsers(merged);
+          var cloudMatch = findReferrerKeyInMap(merged, clean);
+          if (cloudMatch) return cloudMatch;
+        }
+        return localMatch;
+      }).catch(function () { return localMatch; });
     }
 
     function renderReferralStats(data) {
@@ -647,25 +642,54 @@
       if (u.length < 3 || p.length < 4 || p !== c) { showToast('Check username/password fields.', 'error'); return false; }
       var users = getUsers(), k = u.toLowerCase();
       if (users[k]) { showToast('Username already exists.', 'error'); return false; }
-      var rawRef = String((document.getElementById('reg-ref') && document.getElementById('reg-ref').value) || '').trim().toUpperCase();
-      var refKey = findReferrerKey(users, rawRef), welcomeBonus = 100, referrerReward = 50;
-      users[k] = { username: u, password: p, referralCode: makeReferralCode(u), referredBy: refKey || '', balance: refKey ? welcomeBonus : 0, referrals: [], referralCount: 0, referralEarnings: 0 };
-      if (refKey && refKey !== k) {
-        var inviter = users[refKey] || {}, invList = Array.isArray(inviter.referrals) ? inviter.referrals.slice() : [];
-        invList.unshift({ username: u, reward: referrerReward, ts: Date.now() });
-        inviter.referrals = invList;
-        inviter.referralCount = Math.max(Number(inviter.referralCount || 0) + 1, invList.length);
-        inviter.referralEarnings = Number((Number(inviter.referralEarnings || 0) + referrerReward).toFixed(2));
-        inviter.balance = Number((Number(inviter.balance || 0) + referrerReward).toFixed(2));
-        users[refKey] = inviter;
-        try { var invState = JSON.parse(localStorage.getItem(STATE_PREFIX + refKey) || '{}') || {}; invState.balance = inviter.balance; localStorage.setItem(STATE_PREFIX + refKey, JSON.stringify(invState)); } catch (err) {}
-        if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + refKey).update({ referrals: inviter.referrals, referralCount: inviter.referralCount, referralEarnings: inviter.referralEarnings, balance: inviter.balance }).catch(function () {});
-      }
-      saveUsers(users);
-      if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + k).set(users[k]).catch(function () {});
-      isLoggedIn = true; currentUsername = u; localStorage.setItem(SESSION_KEY, u); loadStateForUser(u);
-      balance = Number(users[k].balance || 0); saveUserState(); updateUI(); closeModal('auth-modal');
-      showToast(refKey ? 'Account created! ₹100 referral bonus added.' : 'Account created!', 'success');
+      var rawRef = normalizeRefCode(document.getElementById('reg-ref') && document.getElementById('reg-ref').value);
+
+      resolveReferrerForCode(rawRef, users).then(function (match) {
+        users = getUsers();
+        var refKey = (match && match.key && match.key.toLowerCase() !== k) ? match.key.toLowerCase() : '';
+        var welcomeBonus = refKey ? 100 : 0;
+        var settings = {};
+        try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (err) {}
+        var refPct = Number(settings.referralPct != null ? settings.referralPct : 10);
+        var signupReward = refKey ? (Number(((welcomeBonus * refPct) / 100).toFixed(2)) || 50) : 0;
+
+        users[k] = { username: u, password: p, referralCode: makeReferralCode(u), referredBy: refKey || '', referredByCode: refKey ? rawRef : '', balance: welcomeBonus, referrals: [], referralCount: 0, referralEarnings: 0, createdAt: Date.now() };
+        saveUsers(users);
+
+        balance = welcomeBonus; vaultBalance = 0;
+        transactions = refKey ? [{ id: 'ref_welcome_' + Date.now(), type: 'Referral Bonus', username: u, amount: welcomeBonus, ref: rawRef, status: 'Completed', createdAt: Date.now() }] : [];
+        betHistory = []; redeemedCodes = []; isLoggedIn = true; currentUsername = u;
+        localStorage.setItem(SESSION_KEY, u); saveUserState();
+
+        if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + k).set(users[k]).catch(function () {});
+
+        if (refKey) {
+          var inviter = users[refKey] || (match && match.record) || {};
+          var invList = Array.isArray(inviter.referrals) ? inviter.referrals.slice() : [];
+          invList.unshift({ username: u, reward: signupReward, type: 'signup', ts: Date.now() });
+          inviter.username = inviter.username || refKey;
+          inviter.referralCode = inviter.referralCode || makeReferralCode(inviter.username);
+          inviter.referrals = invList;
+          inviter.referralCount = Math.max(Number(inviter.referralCount || 0) + 1, invList.length);
+          inviter.referralEarnings = Number((Number(inviter.referralEarnings || 0) + signupReward).toFixed(2));
+          inviter.balance = Number((Number(inviter.balance || 0) + signupReward).toFixed(2));
+          users[refKey] = inviter;
+          saveUsers(users);
+          try { var invState = JSON.parse(localStorage.getItem(STATE_PREFIX + refKey) || '{}') || {}; invState.balance = inviter.balance; localStorage.setItem(STATE_PREFIX + refKey, JSON.stringify(invState)); } catch (err) {}
+
+          if (isCloudSync && fbRtdb) {
+            fbRtdb.ref('users/' + refKey).update({ referrals: inviter.referrals, referralCount: inviter.referralCount, referralEarnings: inviter.referralEarnings, balance: inviter.balance }).catch(function () {
+              var claim = { id: 'ref_' + k, type: 'Referral', username: inviter.username, referrerKey: refKey, referredUser: u, amount: signupReward, ref: rawRef, status: 'Pending', createdAt: Date.now() };
+              var q = getPendingQueue();
+              if (!q.some(function (item) { return item.id === claim.id; })) { q.unshift(claim); savePendingQueue(q); }
+              fbRtdb.ref('pendingRequests/' + claim.id).set(claim).catch(function () {});
+            });
+          }
+        }
+
+        updateUI(); closeModal('auth-modal');
+        showToast(refKey ? ('Account created! ₹' + welcomeBonus + ' referral bonus credited.') : (rawRef ? 'Account created (referral code not found).' : 'Account created!'), refKey ? 'success' : 'info');
+      });
       return false;
     }
     function submitDemoLogin() { isLoggedIn = true; currentUsername = 'DemoPlayer'; localStorage.setItem(SESSION_KEY, currentUsername); loadStateForUser(currentUsername); if (balance < 100) balance = 10000; saveUserState(); updateUI(); closeModal('auth-modal'); }
@@ -808,7 +832,7 @@
       try {
         var refParam = new URLSearchParams(window.location.search).get('ref');
         var regRefEl = document.getElementById('reg-ref');
-        if (refParam && regRefEl) regRefEl.value = String(refParam).trim().toUpperCase();
+        if (refParam && regRefEl) regRefEl.value = normalizeRefCode(refParam);
       } catch (e) {}
       loadUserState(); updateUI(); renderSyncedCategoryPills(); renderDynamicGames(); renderRedeemedCodes();
       prependWagerRow('Aviator Crash', 'DevX', 500, 2.1, 1050);
