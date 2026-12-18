@@ -235,23 +235,7 @@
             <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">🔥 Games For You</h2>
             <button type="button" id="cat-reset-btn" onclick="clearSearch()" class="hidden text-[11px] font-bold text-[#1677ff] hover:underline">Show All</button>
           </div>
-          <div id="lobby-games-grid" class="grid grid-cols-3 gap-2.5">
-            <button type="button" data-game-id="aviator_crash" data-title="aviator crash" data-cat="originals crash" onclick="openGame('aviator')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-aviator border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
-              <span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
-              <span class="text-3xl drop-shadow-md">✈️</span>
-              <span class="text-[11px] font-black text-center leading-tight text-white">AVIATOR<br/>CRASH</span>
-            </button>
-            <button type="button" data-game-id="mines_deluxe" data-title="mines deluxe" data-cat="originals instant" onclick="openGame('mines')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-mines border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
-              <span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
-              <span class="text-3xl drop-shadow-md">💎</span>
-              <span class="text-[11px] font-black text-center leading-tight text-white">MINES<br/>DELUXE</span>
-            </button>
-            <button type="button" data-game-id="chicken_road" data-title="chicken road" data-cat="casino instant" onclick="openGame('chicken')" class="game-tile flex flex-col items-center justify-between h-36 p-3 rounded-2xl grad-chicken border border-white/10 hover:scale-[1.02] active:scale-[0.97] transition-transform">
-              <span class="self-start px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
-              <span class="text-3xl drop-shadow-md">🐔</span>
-              <span class="text-[11px] font-black text-center leading-tight text-white">CHICKEN<br/>ROAD</span>
-            </button>
-          </div>
+          <div id="lobby-games-grid" class="grid grid-cols-3 gap-2.5"></div>
         </div>
 
         <!-- Live Casino Wagers Table -->
@@ -434,7 +418,7 @@
         <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#243447]">
           <div class="flex items-center gap-2.5 min-w-0">
             <h2 class="text-base font-extrabold text-white tracking-tight">All Games</h2>
-            <span id="all-games-count" class="px-2 py-0.5 rounded-full bg-[#16202c] border border-[#243447] text-[10px] font-bold text-[#00e701] tabular-nums">3 Games</span>
+            <span id="all-games-count" class="px-2 py-0.5 rounded-full bg-[#16202c] border border-[#243447] text-[10px] font-bold text-[#00e701] tabular-nums">0 Games</span>
           </div>
           <button type="button" onclick="switchView('lobby')" class="px-3 py-1.5 rounded-xl bg-[#16202c] hover:bg-[#1c2a3a] border border-[#243447] text-[11px] font-bold text-white transition-colors shrink-0">← Back to Lobby</button>
         </div>
@@ -453,52 +437,7 @@
           <button type="button" data-all-cat-btn="instant" onclick="filterAllGamesByCategory('instant')" class="all-cat-pill px-3.5 py-1.5 rounded-full bg-[#16202c] text-bx-muted hover:text-white text-[11px] font-semibold whitespace-nowrap border border-[#243447] transition-colors shrink-0">Instant Win</button>
         </div>
 
-        <div id="all-games-grid" class="grid grid-cols-2 gap-3">
-          <button type="button" data-game-id="aviator_crash" data-title="aviator crash" data-cat="originals crash" onclick="openGame('aviator')" class="all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left">
-            <div class="w-full h-36 p-3.5 grad-aviator flex flex-col items-center justify-between">
-              <div class="w-full flex items-center justify-between">
-                <span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
-                <span class="px-2 py-0.5 rounded-full bg-black/35 text-[9px] font-bold text-white uppercase tracking-wide">Crash</span>
-              </div>
-              <span class="text-4xl">✈️</span>
-              <span class="text-xs font-black text-center leading-tight text-white tracking-wide">AVIATOR CRASH</span>
-            </div>
-            <div class="w-full px-3 py-2 flex items-center justify-between text-[11px]">
-              <span class="flex items-center gap-1.5 text-bx-muted"><span class="w-1.5 h-1.5 rounded-full bg-[#00e701] animate-pulse"></span><span class="font-bold text-white">12,480</span></span>
-              <span class="text-[#1677ff] font-extrabold">Play →</span>
-            </div>
-          </button>
-
-          <button type="button" data-game-id="mines_deluxe" data-title="mines deluxe" data-cat="originals instant" onclick="openGame('mines')" class="all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left">
-            <div class="w-full h-36 p-3.5 grad-mines flex flex-col items-center justify-between">
-              <div class="w-full flex items-center justify-between">
-                <span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
-                <span class="px-2 py-0.5 rounded-full bg-black/35 text-[9px] font-bold text-white uppercase tracking-wide">Originals</span>
-              </div>
-              <span class="text-4xl">💎</span>
-              <span class="text-xs font-black text-center leading-tight text-white tracking-wide">MINES DELUXE</span>
-            </div>
-            <div class="w-full px-3 py-2 flex items-center justify-between text-[11px]">
-              <span class="flex items-center gap-1.5 text-bx-muted"><span class="w-1.5 h-1.5 rounded-full bg-[#00e701] animate-pulse"></span><span class="font-bold text-white">8,734</span></span>
-              <span class="text-[#1677ff] font-extrabold">Play →</span>
-            </div>
-          </button>
-
-          <button type="button" data-game-id="chicken_road" data-title="chicken road" data-cat="casino instant" onclick="openGame('chicken')" class="all-game-tile flex flex-col justify-between rounded-2xl overflow-hidden bg-[#16202c] border border-[#243447] hover:border-[#1677ff] hover:scale-[1.01] transition-all text-left">
-            <div class="w-full h-36 p-3.5 grad-chicken flex flex-col items-center justify-between">
-              <div class="w-full flex items-center justify-between">
-                <span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px] font-black italic text-white">B</span>
-                <span class="px-2 py-0.5 rounded-full bg-black/35 text-[9px] font-bold text-white uppercase tracking-wide">Instant Win</span>
-              </div>
-              <span class="text-4xl">🐔</span>
-              <span class="text-xs font-black text-center leading-tight text-white tracking-wide">CHICKEN ROAD</span>
-            </div>
-            <div class="w-full px-3 py-2 flex items-center justify-between text-[11px]">
-              <span class="flex items-center gap-1.5 text-bx-muted"><span class="w-1.5 h-1.5 rounded-full bg-[#00e701] animate-pulse"></span><span class="font-bold text-white">6,192</span></span>
-              <span class="text-[#1677ff] font-extrabold">Play →</span>
-            </div>
-          </button>
-        </div>
+        <div id="all-games-grid" class="grid grid-cols-2 gap-3"></div>
 
         <div id="all-games-empty" class="hidden py-10 text-center rounded-2xl bg-[#16202c] border border-[#243447] space-y-2">
           <div class="text-2xl">🎮</div>
@@ -2228,14 +2167,16 @@
     }
 
     function renderDynamicGames() {
-      var builtInIds = { aviator_crash: true, mines_deluxe: true, chicken_road: true };
       var allStored = getStoredCustomGames();
-      customGamesCache = allStored.filter(function (g) { return g && g.id && !builtInIds[g.id]; });
+      customGamesCache = allStored.filter(function (g) {
+        if (!g || !g.id) return false;
+        return String(g.id).indexOf('sample_dice_') !== 0;
+      });
 
       var lobbyGrid = document.getElementById('lobby-games-grid');
       var allGrid = document.getElementById('all-games-grid');
       if (lobbyGrid) {
-        lobbyGrid.querySelectorAll('.dynamic-game-tile').forEach(function (el) { el.remove(); });
+        lobbyGrid.innerHTML = '';
         customGamesCache.forEach(function (g) {
           var isActive = (g.active !== false && g.enabled !== false && g.status !== 'off');
           var title = g.name || g.title || g.id;
@@ -2259,7 +2200,7 @@
       }
 
       if (allGrid) {
-        allGrid.querySelectorAll('.dynamic-all-tile').forEach(function (el) { el.remove(); });
+        allGrid.innerHTML = '';
         customGamesCache.forEach(function (g) {
           var isActive = (g.active !== false && g.enabled !== false && g.status !== 'off');
           var title = g.name || g.title || g.id;
@@ -2303,6 +2244,9 @@
         if (customGamesCache[i].id === gameId) { found = customGamesCache[i]; break; }
       }
       if (!found) { showToast('Game not found.', 'error'); return; }
+      if (gameId === 'aviator_crash') { openGame('aviator'); return; }
+      if (gameId === 'mines_deluxe') { openGame('mines'); return; }
+      if (gameId === 'chicken_road') { openGame('chicken'); return; }
       var title = found.name || found.title || found.id;
       var icon = found.icon || found.glyph || '🎮';
       var htmlCode = found.html || found.customHtml || '';
