@@ -310,7 +310,7 @@
   <script>
     var FIREBASE_CONFIG = { apiKey: "AIzaSyBRbDSQRSdIAkhGMLS5uMjuCRGdiY9zhpU", authDomain: "live-site-sync.firebaseapp.com", databaseURL: "https://live-site-sync-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "live-site-sync", storageBucket: "live-site-sync.firebasestorage.app", messagingSenderId: "53319468946", appId: "1:53319468946:web:e26a40fdbb3b8d3bebe34b" };
     var STATE_PREFIX = 'betx_state_', SESSION_KEY = 'betx_session', USERS_KEY = 'betx_users', PENDING_KEY = 'betx_pending_deposits', GAMES_KEY = 'betx_custom_games', CATS_KEY = 'betx_game_categories', SETTINGS_KEY = 'betx_admin_settings', RISK_KEY = 'betx_risk_control', LIVE_BETS_KEY = 'betx_live_bets', GATEWAYS_KEY = 'betx_payment_gateways';
-    var fbApp = null, fbRtdb = null, isCloudSync = false, customGamesCache = [], gatewaysCache = [], refListenerRef = null, refListenerCb = null, userWalletListenerRef = null, userWalletListenerCb = null, userReqListenerRef = null, userReqListenerCb = null, vaultMode = 'deposit', depositMode = 'local', processedBetEvents = {}, betxAckedEvents = {}, pendingDepositProofData = '', pendingDepositProofName = '', lastSubmittedProofName = '';
+    var fbApp = null, fbRtdb = null, isCloudSync = false, customGamesCache = [], gatewaysCache = [], refListenerRef = null, refListenerCb = null, userWalletListenerRef = null, userWalletListenerCb = null, userReqListenerRef = null, userReqListenerCb = null, vaultMode = 'deposit', depositMode = 'local', processedBetEvents = {}, betxAckedEvents = {}, pendingDepositProofData = '', pendingDepositProofName = '', lastSubmittedProofName = '', frameSyncTimer = null;
     var DEFAULT_GIFT_CODES = { BETX10: 10, WELCOME20: 20, LUCKY50: 50, VIP100: 100 };
     var balance = 0, vaultBalance = 0, isLoggedIn = false, currentUsername = 'Player', transactions = [], betHistory = [], redeemedCodes = [], creditedRefIds = [], activeCategory = 'all', allGamesCategory = 'all';
 
@@ -350,6 +350,16 @@
       if (!frame || !frame.contentWindow) return;
       frame.contentWindow.postMessage({ type: 'SET_BALANCE', balance: Number(balance || 0), username: currentUsername, currency: 'INR' }, '*');
     }
+    function startFrameBalanceHandshake() {
+      clearInterval(frameSyncTimer);
+      var attempts = 0;
+      sendBalanceToGameFrame();
+      frameSyncTimer = setInterval(function () {
+        attempts++;
+        sendBalanceToGameFrame();
+        if (attempts >= 12) clearInterval(frameSyncTimer);
+      }, 250);
+    }
     function syncBalanceToStorageAndCloud(nextBalance) {
       balance = Number(Math.max(0, Number(nextBalance || 0)).toFixed(2));
       try { saveUserState(); } catch (e) {}
@@ -371,7 +381,11 @@
       var frame = document.getElementById('custom-game-frame');
       if (frame && frame.contentWindow && ev.source !== frame.contentWindow) return;
 
-      if (data.type === 'GAME_READY') { sendBalanceToGameFrame(); return; }
+      if (data.type === 'GAME_READY') {
+        clearInterval(frameSyncTimer);
+        sendBalanceToGameFrame();
+        return;
+      }
 
       var eventId = String(data.eventId || '');
       if (eventId && betxAckedEvents[eventId]) {
@@ -465,7 +479,7 @@
     function handleSignIn(e) { e.preventDefault(); var u = document.getElementById('signin-username').value.trim(), p = document.getElementById('signin-password').value; var users = getUsers(), k = u.toLowerCase(); if (!users[k] || users[k].password !== p) { showToast('Invalid login', 'error'); return false; } isLoggedIn = true; currentUsername = users[k].username || u; localStorage.setItem(SESSION_KEY, currentUsername); loadStateForUser(currentUsername); startUserWalletSync(); updateUI(); closeModal('auth-modal'); return false; }
     function handleRegister(e) { e.preventDefault(); var u = document.getElementById('reg-username').value.trim(), p = document.getElementById('reg-password').value, c = document.getElementById('reg-confirm').value; if (u.length < 3 || p.length < 4 || p !== c) { showToast('Check username/password fields.', 'error'); return false; } var users = getUsers(), k = u.toLowerCase(); if (users[k]) { showToast('Username already exists.', 'error'); return false; } var rawRef = normalizeRefCode(document.getElementById('reg-ref') && document.getElementById('reg-ref').value); resolveReferrerForCode(rawRef, users).then(function (match) { users = getUsers(); var refKey = (match && match.key && match.key.toLowerCase() !== k) ? match.key.toLowerCase() : '', welcomeBonus = refKey ? 100 : 0, settings = {}; try { settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (err) {} var refPct = Number(settings.referralPct != null ? settings.referralPct : 10), signupReward = refKey ? (Number(((welcomeBonus * refPct) / 100).toFixed(2)) || 50) : 0; users[k] = { username: u, password: p, referralCode: makeReferralCode(u), referredBy: refKey || '', referredByCode: refKey ? rawRef : '', balance: welcomeBonus, referrals: [], referralCount: 0, referralEarnings: 0, createdAt: Date.now() }; saveUsers(users); balance = welcomeBonus; vaultBalance = 0; transactions = refKey ? [{ id: 'ref_welcome_' + Date.now(), type: 'Referral Bonus', username: u, amount: welcomeBonus, ref: rawRef, status: 'Completed', createdAt: Date.now() }] : []; betHistory = []; redeemedCodes = []; creditedRefIds = []; isLoggedIn = true; currentUsername = u; localStorage.setItem(SESSION_KEY, u); try { saveUserState(); } catch (e) {} if (isCloudSync && fbRtdb) fbRtdb.ref('users/' + k).set(users[k]).catch(function () {}); if (refKey) { var inviter = users[refKey] || (match && match.record) || {}, invList = Array.isArray(inviter.referrals) ? inviter.referrals.slice() : []; invList.unshift({ username: u, reward: signupReward, type: 'signup', ts: Date.now() }); inviter.username = inviter.username || refKey; inviter.referralCode = inviter.referralCode || makeReferralCode(inviter.username); inviter.referrals = invList; inviter.referralCount = Math.max(Number(inviter.referralCount || 0) + 1, invList.length); inviter.referralEarnings = Number((Number(inviter.referralEarnings || 0) + signupReward).toFixed(2)); inviter.balance = Number((Number(inviter.balance || 0) + signupReward).toFixed(2)); users[refKey] = inviter; saveUsers(users); try { var invState = JSON.parse(localStorage.getItem(STATE_PREFIX + refKey) || '{}') || {}; invState.balance = inviter.balance; localStorage.setItem(STATE_PREFIX + refKey, JSON.stringify(invState)); } catch (err) {} if (isCloudSync && fbRtdb) { fbRtdb.ref('users/' + refKey).update({ referrals: inviter.referrals, referralCount: inviter.referralCount, referralEarnings: inviter.referralEarnings, balance: inviter.balance }).catch(function () { var claim = { id: 'ref_' + k, type: 'Referral', username: inviter.username, referrerKey: refKey, referredUser: u, amount: signupReward, ref: rawRef, status: 'Pending', createdAt: Date.now() }; var q = getPendingQueue(); if (!q.some(function (item) { return item.id === claim.id; })) { q.unshift(claim); try { savePendingQueue(q); } catch (e) {} } fbRtdb.ref('pendingRequests/' + claim.id).set(claim).catch(function () {}); }); } } startUserWalletSync(); updateUI(); closeModal('auth-modal'); showToast(refKey ? ('Account created! ₹' + welcomeBonus + ' referral bonus credited.') : 'Account created!', refKey ? 'success' : 'info'); }); return false; }
     function submitDemoLogin() { isLoggedIn = true; currentUsername = 'DemoPlayer'; localStorage.setItem(SESSION_KEY, currentUsername); loadStateForUser(currentUsername); if (balance < 100) balance = 10000; try { saveUserState(); } catch (e) {} updateUI(); closeModal('auth-modal'); }
-    function logoutUser() { try { saveUserState(); } catch (e) {} if (userWalletListenerRef && userWalletListenerCb) { userWalletListenerRef.off('value', userWalletListenerCb); userWalletListenerRef = null; userWalletListenerCb = null; } if (userReqListenerRef && userReqListenerCb) { userReqListenerRef.off('value', userReqListenerCb); userReqListenerRef = null; userReqListenerCb = null; } isLoggedIn = false; currentUsername = 'Player'; balance = 0; localStorage.removeItem(SESSION_KEY); switchView('lobby'); updateUI(); }
+    function logoutUser() { clearInterval(frameSyncTimer); try { saveUserState(); } catch (e) {} if (userWalletListenerRef && userWalletListenerCb) { userWalletListenerRef.off('value', userWalletListenerCb); userWalletListenerRef = null; userWalletListenerCb = null; } if (userReqListenerRef && userReqListenerCb) { userReqListenerRef.off('value', userReqListenerCb); userReqListenerRef = null; userReqListenerCb = null; } isLoggedIn = false; currentUsername = 'Player'; balance = 0; localStorage.removeItem(SESSION_KEY); switchView('lobby'); updateUI(); }
     function handleBalanceClick() { if (!isLoggedIn) openAuthModal('signin'); else switchView('wallet'); }
     function handleAvatarClick(e) { e.stopPropagation(); if (!isLoggedIn) openAuthModal('signin'); else document.getElementById('account-dropdown').classList.toggle('hidden'); }
     function accountMenuAction(a) { document.getElementById('account-dropdown').classList.add('hidden'); if (a === 'profile') openProfileModal(); else if (a === 'wallet') switchView('wallet'); else if (a === 'vault') openVaultModal(); else if (a === 'vip') openProfileModal(); else if (a === 'affiliate') openReferralModal(); else if (a === 'statistics') openProfileModal(); else if (a === 'transactions') { openHistory(); switchHistoryTab('tx'); } else if (a === 'mybets') { openHistory(); switchHistoryTab('bets'); } else if (a === 'settings') openSettingsModal(); else if (a === 'support') toggleChat(); else if (a === 'signout') logoutUser(); }
@@ -496,42 +510,17 @@
       var id = 'dep_' + Date.now(), key = getCurrentUserKey();
       var proofToSend = pendingDepositProofData, proofNameToSend = pendingDepositProofName || 'payment-proof.jpg';
 
-      var req = {
-        id: id,
-        type: 'Deposit',
-        username: currentUsername,
-        amount: a,
-        utr: u,
-        ref: u + (net ? ' (' + net + ')' : ''),
-        proof: proofToSend,
-        proofName: proofNameToSend,
-        status: 'Pending',
-        createdAt: Date.now()
-      };
-
+      var req = { id: id, type: 'Deposit', username: currentUsername, amount: a, utr: u, ref: u + (net ? ' (' + net + ')' : ''), proof: proofToSend, proofName: proofNameToSend, status: 'Pending', createdAt: Date.now() };
       transactions = [req].concat(transactions || []).slice(0, 80);
       var q = [req].concat(getPendingQueue() || []).slice(0, 80);
       var savedProofLocally = true;
-      try { savePendingQueue(q); saveUserState(); } catch (e) {
-        savedProofLocally = false;
-        var localReq = Object.assign({}, req);
-        delete localReq.proof; delete localReq.proofName;
-        q[0] = localReq; transactions[0] = localReq;
-        try { savePendingQueue(q); saveUserState(); } catch (e2) {}
-        showToast('Local storage full; retrying cloud upload with screenshot.', 'warning');
-      }
+      try { savePendingQueue(q); saveUserState(); } catch (e) { savedProofLocally = false; var localReq = Object.assign({}, req); delete localReq.proof; delete localReq.proofName; q[0] = localReq; transactions[0] = localReq; try { savePendingQueue(q); saveUserState(); } catch (e2) {} showToast('Local storage full; retrying cloud upload with screenshot.', 'warning'); }
       if (isCloudSync && fbRtdb) {
         var cloudReq = Object.assign({}, req);
-        fbRtdb.ref('pendingRequests/' + id).set(cloudReq).then(function () {
-          lastSubmittedProofName = proofNameToSend; renderLastProofNote();
-          showToast(savedProofLocally ? 'Deposit, UTR & screenshot submitted & synced!' : 'Deposit, UTR & screenshot synced to cloud!', 'success');
-        }).catch(function (err) {
-          showToast('RTDB blocked: ' + (err && err.message ? err.message : 'check rules'), 'error');
-        });
+        fbRtdb.ref('pendingRequests/' + id).set(cloudReq).then(function () { lastSubmittedProofName = proofNameToSend; renderLastProofNote(); showToast(savedProofLocally ? 'Deposit, UTR & screenshot submitted & synced!' : 'Deposit, UTR & screenshot synced to cloud!', 'success'); }).catch(function (err) { showToast('RTDB blocked: ' + (err && err.message ? err.message : 'check rules'), 'error'); });
         fbRtdb.ref('users/' + key + '/transactions/' + id).set(cloudReq).catch(function () {});
       } else {
-        lastSubmittedProofName = savedProofLocally ? proofNameToSend : ''; renderLastProofNote();
-        showToast('Deposit submitted (local mode).', 'success');
+        lastSubmittedProofName = savedProofLocally ? proofNameToSend : ''; renderLastProofNote(); showToast('Deposit submitted (local mode).', 'success');
       }
       if (utrEl) utrEl.value = '';
       clearDepositProof();
@@ -556,16 +545,17 @@
       if (f && code) {
         var frame = document.getElementById('custom-game-frame');
         document.getElementById('custom-game-title').textContent = (f.icon || '🎮') + ' ' + (f.name || id);
-        frame.onload = function () { sendBalanceToGameFrame(); };
+        frame.onload = function () { startFrameBalanceHandshake(); };
         frame.srcdoc = code;
         openModal('modal-custom-game');
+        startFrameBalanceHandshake();
         return;
       }
       if (id === 'aviator_crash') { openGame('aviator'); return; }
       if (id === 'mines_deluxe') { openGame('mines'); return; }
       if (id === 'chicken_road') { openGame('chicken'); return; }
     }
-    function closeCustomGame() { var frame = document.getElementById('custom-game-frame'); frame.onload = null; frame.srcdoc = ''; closeModal('modal-custom-game'); }
+    function closeCustomGame() { clearInterval(frameSyncTimer); var frame = document.getElementById('custom-game-frame'); frame.onload = null; frame.srcdoc = ''; closeModal('modal-custom-game'); }
     function filterGames() { var q = (document.getElementById('game-search').value || '').toLowerCase().trim(), cat = normalizeCatSlug(activeCategory) || 'all'; document.querySelectorAll('.game-tile').forEach(function (t) { var isLive = t.getAttribute('data-live') !== '0', tt = t.getAttribute('data-title') || '', cc = t.getAttribute('data-cat') || ''; t.style.display = isLive && (!q || (tt + ' ' + cc).indexOf(q) !== -1) && (cat === 'all' || cc.indexOf(cat) !== -1) ? 'flex' : 'none'; }); }
     function filterByCategory(c) { activeCategory = c || 'all'; renderSyncedCategoryPills(); filterGames(); }
     function clearSearch() { document.getElementById('game-search').value = ''; filterByCategory('all'); }
