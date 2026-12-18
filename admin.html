@@ -147,7 +147,7 @@
 
   <div id="game-preview-modal" class="hidden fixed inset-0 z-[150] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-[600px] h-[80vh] rounded-2xl bg-[#16202c] border border-[#243447] flex flex-col overflow-hidden"><div class="px-4 py-3 border-b border-[#243447] flex justify-between"><div id="game-preview-title" class="text-sm font-extrabold text-white">Game Preview</div><button type="button" onclick="closeGamePreview()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white">Close</button></div><iframe id="game-preview-frame" class="w-full flex-1 bg-[#0d1520] border-0" sandbox="allow-scripts allow-same-origin"></iframe></div></div>
 
-  <div id="game-edit-modal" class="hidden fixed inset-0 z-[160] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-md rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><div class="flex justify-between border-b border-[#243447] pb-2.5"><div class="text-sm font-extrabold text-white">Edit Game</div><button type="button" onclick="closeEditGameModal()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white">Close</button></div><input type="hidden" id="edit-game-idx" value="-1" /><input type="hidden" id="edit-game-id" value="" /><input id="edit-game-name" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><select id="edit-game-cat" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white"></select><input id="edit-game-icon" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><input id="edit-game-logo" type="file" accept="image/*" onchange="handleEditGameLogoUpload(this)" class="w-full text-[11px] text-bx-muted" /><div id="edit-logo-preview-wrap" class="hidden flex items-center gap-2"><img id="edit-logo-preview" src="" alt="" class="w-10 h-10 rounded" /><button type="button" onclick="clearEditGameLogo()" class="text-[11px] text-red-400">Remove</button></div><textarea id="edit-game-html" rows="5" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] font-mono text-white"></textarea><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="closeEditGameModal()" class="py-2.5 rounded-xl bg-[#243447] text-white text-xs font-bold">Cancel</button><button type="button" onclick="saveEditGame()" class="py-2.5 rounded-xl bg-[#00e701] text-black text-xs font-black">Save Changes</button></div></div></div>
+  <div id="game-edit-modal" class="hidden fixed inset-0 z-[160] bg-black/80 flex items-center justify-center p-4"><div class="w-full max-w-md rounded-2xl bg-[#16202c] border border-[#243447] p-4 space-y-3"><div class="flex justify-between border-b border-[#243447] pb-2.5"><div class="text-sm font-extrabold text-white">Edit Game</div><button type="button" onclick="closeEditGameModal()" class="px-2.5 py-1 rounded-lg bg-[#243447] text-xs font-bold text-white">Close</button></div><input type="hidden" id="edit-game-idx" value="-1" /><input type="hidden" id="edit-game-id" value="" /><input id="edit-game-name" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><select id="edit-game-cat" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white"></select><input id="edit-game-icon" type="text" class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-xs font-bold text-white" /><input id="edit-game-logo" type="file" accept="image/*" onchange="handleEditGameLogoUpload(this)" class="w-full text-[11px] text-bx-muted" /><div id="edit-logo-preview-wrap" class="hidden flex items-center gap-2"><img id="edit-logo-preview" src="" alt="" class="w-10 h-10 rounded" /><button type="button" onclick="clearEditGameLogo()" class="text-[11px] text-red-400">Remove</button></div><textarea id="edit-game-html" rows="5" placeholder="Paste HTML code here..." class="w-full px-3 py-2 rounded-xl bg-[#0d1520] border border-[#243447] text-[11px] font-mono text-white"></textarea><div class="grid grid-cols-2 gap-2.5"><button type="button" onclick="closeEditGameModal()" class="py-2.5 rounded-xl bg-[#243447] text-white text-xs font-bold">Cancel</button><button type="button" onclick="saveEditGame()" class="py-2.5 rounded-xl bg-[#00e701] text-black text-xs font-black">Save Changes</button></div></div></div>
 
   <script>
     var FIREBASE_CONFIG = {
@@ -226,11 +226,11 @@
     function savePaymentGateways(a) { try { localStorage.setItem(GATEWAYS_KEY, JSON.stringify(a || [])); } catch (e) {} }
 
     function handleGwQrUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingGwQrData = String(e.target.result || ''); document.getElementById('adm-gw-qr-preview').src = pendingGwQrData; document.getElementById('adm-gw-qr-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
-    function clearGwQr() { pendingGwQrData = ''; document.getElementById('adm-gw-qr').value = ''; document.getElementById('adm-gw-qr-preview-wrap').classList.add('hidden'); }
+    function clearGwQr() { pendingGwQrData = ''; document.getElementById('adm-gw-qr').value = ''; document.getElementById('adm-gw-qr-preview').src = ''; document.getElementById('adm-gw-qr-preview-wrap').classList.add('hidden'); }
     function handleGameLogoUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingGameLogoData = String(e.target.result || ''); document.getElementById('adm-logo-preview').src = pendingGameLogoData; document.getElementById('adm-logo-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
-    function clearGameLogo() { pendingGameLogoData = ''; document.getElementById('adm-game-logo').value = ''; document.getElementById('adm-logo-preview-wrap').classList.add('hidden'); }
+    function clearGameLogo() { pendingGameLogoData = ''; document.getElementById('adm-game-logo').value = ''; document.getElementById('adm-logo-preview').src = ''; document.getElementById('adm-logo-preview-wrap').classList.add('hidden'); }
     function handleEditGameLogoUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingEditLogoData = String(e.target.result || ''); document.getElementById('edit-logo-preview').src = pendingEditLogoData; document.getElementById('edit-logo-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
-    function clearEditGameLogo() { pendingEditLogoData = ''; document.getElementById('edit-game-logo').value = ''; document.getElementById('edit-logo-preview-wrap').classList.add('hidden'); }
+    function clearEditGameLogo() { pendingEditLogoData = ''; document.getElementById('edit-game-logo').value = ''; document.getElementById('edit-logo-preview').src = ''; document.getElementById('edit-logo-preview-wrap').classList.add('hidden'); }
 
     function adminAddCategory() {
       var input = document.getElementById('adm-new-cat'), name = String(input.value || '').trim();
@@ -288,11 +288,13 @@
     function adminEditGame(idx) {
       var games = getCustomGames(), g = games[idx]; if (!g) return;
       var currentHtml = extractGameHtml(g);
+      var htmlEl = document.getElementById('edit-game-html');
       document.getElementById('edit-game-idx').value = String(idx);
       document.getElementById('edit-game-id').value = String(g.id || '');
       document.getElementById('edit-game-name').value = g.name || g.title || '';
       document.getElementById('edit-game-icon').value = g.icon || g.glyph || '🎮';
-      document.getElementById('edit-game-html').value = currentHtml;
+      htmlEl.value = currentHtml;
+      htmlEl.placeholder = currentHtml ? 'Paste HTML code here...' : 'No HTML saved yet (built-in game). Paste HTML here to override.';
       pendingEditLogoData = g.logo || '';
       var wrap = document.getElementById('edit-logo-preview-wrap'), img = document.getElementById('edit-logo-preview');
       if (pendingEditLogoData && wrap && img) { img.src = pendingEditLogoData; wrap.classList.remove('hidden'); }
@@ -305,10 +307,9 @@
 
       if (!currentHtml && isCloudSync && fbRtdb && g.id) {
         fbRtdb.ref('betx/games/' + g.id).once('value').then(function (snap) {
-          var remote = snap.val();
-          var remoteHtml = extractGameHtml(remote);
+          var remoteHtml = extractGameHtml(snap.val());
           if (remoteHtml && document.getElementById('edit-game-id').value === String(g.id)) {
-            document.getElementById('edit-game-html').value = remoteHtml;
+            htmlEl.value = remoteHtml;
           }
         }).catch(function () {});
       }
