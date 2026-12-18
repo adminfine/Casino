@@ -202,7 +202,18 @@
       fbRtdb.ref('betx/games').on('value', function (gSnap) {
         if (suppressNextGameSnapshot) { suppressNextGameSnapshot = false; return; }
         var v = gSnap.val();
-        if (v && typeof v === 'object') { saveCustomGames(Object.keys(v).map(function (k) { return normalizeFirebaseGame(k, v[k]); })); renderAdminPanel(); }
+        if (v && typeof v === 'object') {
+          var remoteList = Object.keys(v).map(function (k) { return normalizeFirebaseGame(k, v[k]); });
+          var localList = getCustomGames(), byId = {};
+          localList.forEach(function (g) { if (g && g.id) byId[String(g.id)] = g; });
+          remoteList.forEach(function (g) {
+            var prev = byId[String(g.id)] || {};
+            var code = extractGameHtml(g) || extractGameHtml(prev);
+            byId[String(g.id)] = Object.assign({}, prev, g, { html: code, customHtml: code });
+          });
+          saveCustomGames(Object.keys(byId).map(function (k) { return byId[k]; }));
+          renderAdminPanel();
+        }
       });
       fbRtdb.ref('betx/categories').on('value', function (cSnap) {
         var v = cSnap.val();
@@ -226,11 +237,11 @@
     function savePaymentGateways(a) { try { localStorage.setItem(GATEWAYS_KEY, JSON.stringify(a || [])); } catch (e) {} }
 
     function handleGwQrUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingGwQrData = String(e.target.result || ''); document.getElementById('adm-gw-qr-preview').src = pendingGwQrData; document.getElementById('adm-gw-qr-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
-    function clearGwQr() { pendingGwQrData = ''; document.getElementById('adm-gw-qr').value = ''; document.getElementById('adm-gw-qr-preview').src = ''; document.getElementById('adm-gw-qr-preview-wrap').classList.add('hidden'); }
+    function clearGwQr() { pendingGwQrData = ''; document.getElementById('adm-gw-qr').value = ''; document.getElementById('adm-gw-qr-preview-wrap').classList.add('hidden'); }
     function handleGameLogoUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingGameLogoData = String(e.target.result || ''); document.getElementById('adm-logo-preview').src = pendingGameLogoData; document.getElementById('adm-logo-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
-    function clearGameLogo() { pendingGameLogoData = ''; document.getElementById('adm-game-logo').value = ''; document.getElementById('adm-logo-preview').src = ''; document.getElementById('adm-logo-preview-wrap').classList.add('hidden'); }
+    function clearGameLogo() { pendingGameLogoData = ''; document.getElementById('adm-game-logo').value = ''; document.getElementById('adm-logo-preview-wrap').classList.add('hidden'); }
     function handleEditGameLogoUpload(i) { if (!i.files || !i.files[0]) return; var r = new FileReader(); r.onload = function (e) { pendingEditLogoData = String(e.target.result || ''); document.getElementById('edit-logo-preview').src = pendingEditLogoData; document.getElementById('edit-logo-preview-wrap').classList.remove('hidden'); }; r.readAsDataURL(i.files[0]); }
-    function clearEditGameLogo() { pendingEditLogoData = ''; document.getElementById('edit-game-logo').value = ''; document.getElementById('edit-logo-preview').src = ''; document.getElementById('edit-logo-preview-wrap').classList.add('hidden'); }
+    function clearEditGameLogo() { pendingEditLogoData = ''; document.getElementById('edit-game-logo').value = ''; document.getElementById('edit-logo-preview-wrap').classList.add('hidden'); }
 
     function adminAddCategory() {
       var input = document.getElementById('adm-new-cat'), name = String(input.value || '').trim();
@@ -273,7 +284,7 @@
       addAuditEntry('Added Game', name + ' (' + category + ')'); renderAdminPanel();
     }
     function adminAddSampleGame() {
-      var id = 'sample_dice_' + Date.now(), html = '<!DOCTYPE html><html><body style="background:#0d1520;color:#fff;font-family:sans-serif;text-align:center;padding:40px 20px;"><h2>🎲 Lucky Dice</h2><div id="num" style="font-size:64px;font-weight:900;margin:24px 0;color:#00e701;">6</div><button onclick="document.getElementById(\'num\').textContent=Math.floor(Math.random()*6)+1;" style="padding:12px 28px;border:none;border-radius:12px;background:#00e701;color:#000;font-weight:900;font-size:16px;cursor:pointer;">Roll Dice</button></body></html>';
+      var id = 'game_dice_' + Date.now(), html = '<!DOCTYPE html><html><body style="background:#0d1520;color:#fff;font-family:sans-serif;text-align:center;padding:40px 20px;"><h2>🎲 Lucky Dice</h2><div id="num" style="font-size:64px;font-weight:900;margin:24px 0;color:#00e701;">6</div><button onclick="document.getElementById(\'num\').textContent=Math.floor(Math.random()*6)+1;" style="padding:12px 28px;border:none;border-radius:12px;background:#00e701;color:#000;font-weight:900;font-size:16px;cursor:pointer;">Roll Dice</button></body></html>';
       var gameObj = { id: id, name: 'Lucky Dice', title: 'Lucky Dice', category: 'Originals', icon: '🎲', glyph: '🎲', logo: '', active: true, enabled: true, html: html, customHtml: html, createdAt: Date.now() };
       var games = getCustomGames(); games.unshift(gameObj); saveCustomGames(games);
       if (isCloudSync && fbRtdb) {
